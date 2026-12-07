@@ -1,0 +1,15 @@
+runConfig:
+  minInstances: 0
+  maxInstances: 2
+
+env:
+  - variable: NEXT_PUBLIC_API_URL
+    value: https://sjb-vila-guarani-api-451336205960.southamerica-east1.run.app
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: API_URL
+    value: https://sjb-vila-guarani-api-451336205960.southamerica-east1.run.app
+    availability:
+      - BUILD
+      - RUNTIME

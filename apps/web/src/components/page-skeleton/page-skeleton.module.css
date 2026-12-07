@@ -1,0 +1,46 @@
+.skeletonWrapper {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.skeletonLine {
+  height: 16px;
+  border-radius: 4px;
+  margin: 0 auto 12px;
+}
+
+.skeletonTitle {
+  width: 260px;
+  height: 28px;
+  margin: 0 auto 24px;
+}
+
+.skeletonRow {
+  display: flex;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.skeletonCard {
+  flex: 1;
+  height: 180px;
+  border-radius: 6px;
+}
+
+.skeletonTitle,
+.skeletonLine,
+.skeletonCard {
+  background: linear-gradient(90deg, #eeeeee 25%, #f5f5f5 37%, #eeeeee 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}

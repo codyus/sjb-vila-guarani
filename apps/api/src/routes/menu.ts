@@ -26,8 +26,8 @@ router.get("/", (_req, res) => {
       { label: "Contato", href: "/contato" },
     ],
     social: [
-      { label: "Instagram", href: "https://www.instagram.com/", icon: "instagram" },
-      { label: "Facebook", href: "https://www.facebook.com/", icon: "facebook" },
+      { label: "Instagram", href: "https://www.instagram.com/saojoaobatistavilaguarani/", icon: "instagram" },
+      { label: "Facebook", href: "https://www.facebook.com/Par%C3%B3quia-S%C3%A3o-Jo%C3%A3o-Batista-da-Vila-Guarani-260455654400210/", icon: "facebook" },
     ],
   });
 });

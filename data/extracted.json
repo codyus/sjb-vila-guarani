@@ -1,0 +1,399 @@
+{
+  "home": {
+    "id": "home",
+    "banners": [
+      {
+        "id": "banner-1",
+        "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-06-at-11.45.09.jpeg",
+        "order": 1
+      },
+      {
+        "id": "banner-2",
+        "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-05-at-11.39.11-1.png",
+        "order": 2
+      },
+      {
+        "id": "banner-3",
+        "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-15-at-19.48.52-1.jpeg",
+        "order": 3
+      },
+      {
+        "id": "banner-4",
+        "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-15-at-19.04.17.jpeg",
+        "order": 4
+      },
+      {
+        "id": "banner-5",
+        "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-05-at-11.31.46.jpeg",
+        "order": 5
+      },
+      {
+        "id": "banner-6",
+        "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-15-at-09.44.06-2.jpeg",
+        "order": 6
+      },
+      {
+        "id": "banner-7",
+        "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/01/WhatsApp-Image-2026-01-29-at-08.50.01.jpeg",
+        "order": 7
+      },
+      {
+        "id": "banner-8",
+        "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2022/10/WhatsApp-Image-2022-10-26-at-10.03.42.jpeg",
+        "order": 8
+      },
+      {
+        "id": "banner-9",
+        "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2022/12/WhatsApp-Image-2022-12-19-at-17.13.23.jpeg",
+        "order": 9
+      },
+      {
+        "id": "banner-10",
+        "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2022/12/WhatsApp-Image-2022-12-19-at-09.43.42-1.jpeg",
+        "order": 10
+      },
+      {
+        "id": "banner-11",
+        "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/04/WhatsApp-Image-2026-04-01-at-10.41.29.jpeg",
+        "order": 11
+      },
+      {
+        "id": "banner-12",
+        "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-18-at-09.32.43.jpeg",
+        "order": 12
+      }
+    ],
+    "carousels": [
+      {
+        "id": "carousel-1",
+        "images": [
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-08-at-09.27.03.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-08-at-09.27.04.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-08-at-09.35.05.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-08-at-09.35.06.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-08-at-09.35.07.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-08-at-09.35.07-1.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-08-at-09.35.08.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-08-at-09.35.08-1.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-08-at-09.35.09.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-08-at-09.35.10.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-08-at-09.35.10-1.jpeg"
+        ]
+      },
+      {
+        "id": "carousel-2",
+        "images": [
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.14.52-4.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.14.56.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.14.56-1.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.14.56-2.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.14.57.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.14.57-1.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.14.57-2.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.14.58.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.14.58-1.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.14.58-2.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.14.58-3.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.14.59.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.14.59-1.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.14.59-2.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.15.00.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.15.00-1.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.15.01.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.15.01-1.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.15.02.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.15.02-1.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.15.03.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.15.03-1.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.15.04.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.15.04-1.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.15.05.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.15.05-1.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.15.06.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.15.06-1.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.15.07.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.15.07-1.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-10.15.07-2.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-09.53.40.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-09.53.40-1.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-09.53.40-2.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-09.53.40-3.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-09.53.41.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-09.53.41-1.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-09.53.41-2.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-09.53.42.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-09.53.42-1.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-09.53.42-2.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-09.53.43.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-09.53.43-1.jpeg",
+          "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-09.53.43-2.jpeg"
+        ]
+      }
+    ],
+    "headings": [
+      "Nossa paróquia",
+      "Comunidade que cresce na fé, na esperança e no amor. Conscientes do desafio da evangelização no mundo urbano, assumimos ser uma “Igreja em saída”, voltada para todos, tendo Jesus Cristo como centro da vida pessoal e fraterna.",
+      "Galeria de fotos : FESTA DE SÃO JOÃO BATISTA Principais Momentos de 2026",
+      "FESTA DE SÃO JOÃO BATISTA Principais Momentos de 2026",
+      "Sobre os Padres",
+      "Padre Antônio José Laureano de Souza e Padre Wendel Quintino da Silva",
+      "Horário das Missas",
+      "Durante a Semana 3° Feira – 4° Feira – 5° Feira – 6° Feira às 19 horas",
+      "Aos Sábado às 17 horas",
+      "Aos Domingo às 07 horas e 30 min ( com a comunidade) às 10 horas ( com as Crianças) às 12 horas ( com Adolescentes, Crismando e Jovens) às 19 horas ( com a comunidade)",
+      "Às 5° feiras às 20 horas Adoração ao Santíssímo"
+    ],
+    "paragraphs": [
+      "Final de Semana 06 e 07 de Junho",
+      "Final de Semana 13 e 14 de Junho",
+      "Pe. ANTONIO JOSÉ LAUREANO DE SOUZA, nascido em 27/12/1975 em BELÉM – PA, recebeu a Ordenação Presbiteral 18/01/2009 em BELÉM – PA. Está como Pároco na Igreja São João Batista – Região Episcopal Ipiranga – Setor Imigrantes, desde fevereiro de 2026.",
+      "© 2026 Todos direitos reservados"
+    ],
+    "horarioMissas": {
+      "title": "Horário das Missas",
+      "schedule": [
+        "Durante a Semana 3° Feira – 4° Feira – 5° Feira – 6° Feira às 19 horas",
+        "Aos Sábado às 17 horas",
+        "Aos Domingo às 07 horas e 30 min ( com a comunidade) às 10 horas ( com as Crianças) às 12 horas ( com Adolescentes, Crismando e Jovens) às 19 horas ( com a comunidade)",
+        "Às 5° feiras às 20 horas Adoração ao Santíssímo"
+      ]
+    },
+    "sourceUrl": "https://saojoaobatistavilaguarani.com.br/"
+  },
+  "missaPresencial": {
+    "id": "missa-presencial",
+    "title": "Missa presencial",
+    "body": "Missa Presencial\n“Ficai preparados! Na hora em que menos pensais,\no Filho do Homem virá!”\n(Mt 24, 44)\nAos Sábados\n– missa às 17 horas;\nAos Domingos\n-missa às 07:30 horas;\n-missa às 10 horas;\n-missa às 12 horas;\n–\nmissa às 19 horas.\nAdoração ao Santíssimo\nTodas as 5ª feiras às 20 horas\n.",
+    "images": [
+      "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2022/11/WhatsApp-Image-2022-11-24-at-18.28.18.jpeg",
+      "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2022/10/WhatsApp-Image-2022-10-19-at-11.30.14.jpeg",
+      "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2020/11/WhatsApp-Image-2020-11-04-at-12.15.47-1024x768.jpeg"
+    ],
+    "sourceUrl": "https://saojoaobatistavilaguarani.com.br/missa-presencial/"
+  },
+  "pastorais": [
+    {
+      "id": "acao-social",
+      "title": "AÇÃO SOCIAL",
+      "description": "Profissionais voluntários acolhem pessoas necessitadas de serviços de Fisioterapia, Advocacia, Odontologia, Oftalmologia, Psicologia, e Assistência Social, Alfabetização de Adultos, Ginástica da Terceira Idade, Bazar Solidário, Oficinas de Costura e Artesanato, e o evento anual BEM ESTAR NA VILA. Ações que transformam!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/acao-social/"
+    },
+    {
+      "id": "ecc-encontro-de-casais-em-cristo",
+      "title": "ECC – ENCONTRO DE CASAIS COM CRISTO",
+      "description": "Promove encontros anuais para renovação da vocação matrimonial e, mensalmente, aprofundamento de temas e oração para a família cristã, inserindo os casais nas diversas atividades pastorais.\nProfundo encontro da família com Cristo!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/ecc-encontro-de-casais-em-cristo/"
+    },
+    {
+      "id": "catequese",
+      "title": "INICIAÇÃO À VIDA CRISTÃ – CATEQUESE EUCARISTIA",
+      "description": "Dedicados catequistas, sempre em aperfeiçoamento, realizam alegre itinerário\ndoutrinal, orante e vivencial com crianças para a 1a Eucaristia e a participação\ndas crianças com as famílias na vida da Igreja. Uma estrada de luz que se abre!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/catequese/"
+    },
+    {
+      "id": "pastoral-da-crisma",
+      "title": "INICIAÇÃO À VIDA CRISTÃ – CATEQUESE CRISMA",
+      "description": "Encontros com conteúdo para o crescimento de jovens na fé batismal e na missão.\nCom oração, dinâmicas e iniciativas, a equipe de animadores é sempre fraterna e\ncriativa.\nVale a pena viver essa experiência para a confirmação da fé, no Espírito!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-da-crisma/"
+    },
+    {
+      "id": "iniciacao-a-vida-crista-catequese-adultos",
+      "title": "INICIAÇÃO À VIDA CRISTÃ – CATEQUESE ADULTOS",
+      "description": "Encontros periódicos com dinâmica e conteúdo para pessoas acima de 18 anos conhecerem,\naprofundarem a doutrina Católica e a vida eclesial.",
+      "images": [],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/iniciacao-a-vida-crista-catequese-adultos/"
+    },
+    {
+      "id": "pastoral-do-batismo",
+      "title": "PASTORAL DO BATISMO",
+      "description": "Equipe dedicada no acolhimento aos pais e padrinhos, para refletir o sentido do\nSacramento do Batismo e o caminho de crescimento na fé.\nAs celebrações dos\nbatizados são acolhedoras, profundas e festivas.\nAfinal, é o início da vida cristã!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-do-batismo/"
+    },
+    {
+      "id": "pascom-pastoral-da-comunicacao",
+      "title": "PASTORAL DA COMUNICAÇÃO – PASCOM",
+      "description": "Gente que gosta de mídias e compartilha ideias para melhorar a comunicação entre as pessoas, Pastorais e Movimentos.\nDão maior visibilidade à vida da Paróquia através do site, redes sociais e impressos.\nVale a pena conectar-se nessa ‘vibe’!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pascom-pastoral-da-comunicacao/"
+    },
+    {
+      "id": "pastoral-da-crianca",
+      "title": "PASTORAL DA CRIANÇA",
+      "description": "Os encontros e acompanhamento, resgatam vidas de crianças e gestantes,\nfortalecendo vínculos afetivos nas famílias.\nPromovem ações básicas de nutrição,\neducação, cidadania e melhoria da qualidade de vida.\nÉ “vida plena” para todos!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-da-crianca/"
+    },
+    {
+      "id": "pastoral-do-dizimo",
+      "title": "PASTORAL DO DÍZIMO",
+      "description": "Ajudam a termos consciência de que o Dízimo existe para uma experiência de Deus, pela comunhão entre todos, e para manter as estruturas patrimoniais e pastorais da Paróquia funcionando.\nO bem estar dos paroquianos é o sentido maior!\nTelefone:(11) 2639-7511 ou  (11) 2275-4651\nWhatsApp: (11) 99166-5132",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-do-dizimo/"
+    },
+    {
+      "id": "pastoral-familiar",
+      "title": "PASTORAL FAMILIAR",
+      "description": "Orienta e apoia as famílias nas realidades em que se encontram.\nPromovem momentos de formação e oração, semanas temáticas e retiros. Auxiliam na preparação de namorados, noivos e na celebração dos Matrimônios. Deus é a “rocha” da família!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-familiar/"
+    },
+    {
+      "id": "pastoral-da-liturgia",
+      "title": "PASTORAL DA LITURGIA E ACOLHIDA",
+      "description": "Organiza e cuida das celebrações, do espaço litúrgico, da acolhida e da participação da Assembléia de acordo com cada Tempo Litúrgico.\nPrepara os leitores e os outros serviços visando o bem estar e a harmonia nas celebrações.\nExperiência viva de Deus!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-da-liturgia/"
+    },
+    {
+      "id": "pastoral-da-musica",
+      "title": "PASTORAL DA MÚSICA LITÚRGICA",
+      "description": "Anima a vida litúrgica atenta aos Tempos Litúrgicos com música e alegria.\nGente que gosta de tocar e cantar para Deus ajudando a comunidade a celebrar com beleza e profundidade.\nQue o nosso canto chegue ao coração de Deus!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-da-musica/"
+    },
+    {
+      "id": "mesc-ministros-extraordinarios-da-santa-comunhao",
+      "title": "MESC – MINISTROS EXTRAORD. DA COMUNHÃO",
+      "description": "Dedicam-se ao serviço no Altar nas celebrações, levam a Eucaristia aos enfermos que não podem vir à Igreja, animam as Celebrações da Palavra e visitam as famílias enlutadas.\nSão ‘profetas’ da comunhão fraterna para toda a comunidade.",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/mesc-ministros-extraordinarios-da-santa-comunhao/"
+    },
+    {
+      "id": "campanha-da-mae-peregrina",
+      "title": "MOVIMENTO DE SCHOENSTATT  Campanha Mãe Rainha",
+      "description": "MOVIMENTO DE SCHOENSTATT Campanha Mãe Rainha\nPromove a evangelização das famílias com a visita mensal em suas casas da Imagem da Mãe Peregrina.\nGraças especiais são derramadas nas famílias através dessa bela Mãe!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/campanha-da-mae-peregrina/"
+    },
+    {
+      "id": "legiao-de-maria",
+      "title": "LEGIÃO DE MARIA",
+      "description": "Contribuem para a ação evangelizadora da Igreja.\nRealizam encontros semanais de formação e oração e, com jeito mariano, vão ao encontro dos doentes, famílias enlutadas e necessitados de esperança e vida. Salve, Maria!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/legiao-de-maria/"
+    },
+    {
+      "id": "jb-teen",
+      "title": "JB.TEEN",
+      "description": "Casais ajudam adolescentes após a 1a. Eucaristia a se reunirem semanalmente.\nDinâmicas com linguagens novas e atraentes são usadas nos conteúdos para\najudá-los no caminho para a Crisma.\nOs ‘clãs’ são super animados! Dizem!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/jb-teen/"
+    },
+    {
+      "id": "setor-juventude",
+      "title": "SETOR JUVENTUDE",
+      "description": "Jovens se encontram para retiros de formação humana e espiritual.\nEventos solidários e momentos de lazer também acontecem.\nAmizades verdadeiras, sonhos e energia nunca faltam nessa “galera”!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/setor-juventude/"
+    },
+    {
+      "id": "tecelas-do-amor-maior",
+      "title": "TECELÃS DO AMOR  MAIOR",
+      "description": "TECELÃS DO AMOR MAIOR\nMulheres que tecem com amor roupinhas e mantas, em tricô e crochê, para recém nascidos de gestantes assistidas pelo Amparo Maternal.\nAtividade que faz crescer a solidariedade e cura tantos males.\nTecer ou doar linhas e lãs… é sempre amor!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/tecelas-do-amor-maior/"
+    },
+    {
+      "id": "pastoral-dos-vicentinos",
+      "title": "VICENTINOS",
+      "description": "Dedicam-se, por causa do Evangelho, a aliviar o sofrimento social e\nespiritual dos desfavorecidos.\nVisitam famílias, recolhem doações, preparam e distribuem mensalmente cestas básicas e outros ítens.\nSão movidos somente pela caridade!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-dos-vicentinos/"
+    },
+    {
+      "id": "terco-dos-homens",
+      "title": "TERÇO DOS HOMENS",
+      "description": "Homens de todas as idades reúnem-se para crescerem na amizade e na oração.\nRezam pelas necessidades das famílias e da comunidade em geral.\nAjudam em atividades paroquiais, estando sempre a serviço.\nLembre: toda terça tem Terço!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/terco-dos-homens/"
+    },
+    {
+      "id": "apostolado-da-oracao",
+      "title": "APOSTOLADO DA ORAÇÃO",
+      "description": "Buscam a evangelização e a santificação dos participantes.\nOferecem no dia a dia oração e sacrifícios pessoais pelo Papa, pela Igreja e pela salvação do mundo.\n“Sagrado Coração de Jesus, nós temos confiança em Vós!”",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/apostolado-da-oracao/"
+    },
+    {
+      "id": "oficina-de-oracao-e-vida",
+      "title": "OFICINA DE ORAÇÃO E VIDA",
+      "description": "Percurso para aprender a orar e a se relacionar profundamente com Deus.\nQuem participa readquire alegria de viver!\nUma nova experiência de Deus para você!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/oficina-de-oracao-e-vida/"
+    },
+    {
+      "id": "comunidade-nossa-senhora-da-esperanca",
+      "title": "COMUNIDADE NOSSA SENHORA DA ESPERANÇA",
+      "description": "Apoio espiritual, religioso e vivencial para viúvas, viúvos e pessoas sós, com\nencontros mensais de reflexão, passeios e momentos fraternos.\nUm espaço de fé, acolhida, esperança e muita alegria!",
+      "images": [
+        "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
+      ],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/comunidade-nossa-senhora-da-esperanca/"
+    },
+    {
+      "id": "renovacao-carismatica-catolica-rcc",
+      "title": "RENOVAÇÃO CARISMÁTICA CATÓLICA – RCC",
+      "description": "Através do Grupo de Oração semanal, retiros, momentos de formação e intercessão,\nproporcionam o aprofundamento e desenvolvimento dos dons e carismas que cada\num recebe para edificar a comunidade.\nO Espírito Santo faz novas todas as coisas!",
+      "images": [],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/renovacao-carismatica-catolica-rcc/"
+    },
+    {
+      "id": "projeto-bazar-solidario",
+      "title": "PROJETO BAZAR SOLIDÁRIO",
+      "description": "Triagem e organização que disponibiliza a todos as roupas, sapatos, objetos, móveis…\ndoados à Paróquia.\nMais que ‘vender’, desejam acolher e ajudar cada pessoa nas\nnecessidades materiais, sociais e espirituais.\nA equipe é super entusiasmada.",
+      "images": [],
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/projeto-bazar-solidario/"
+    }
+  ],
+  "meta": {
+    "sourceSite": "https://saojoaobatistavilaguarani.com.br",
+    "extractedPastoraisCount": 25
+  }
+}

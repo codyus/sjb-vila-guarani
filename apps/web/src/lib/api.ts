@@ -3,7 +3,14 @@
  * rede do front-end passa por aqui — nenhuma URL do domínio antigo
  * (saojoaobatistavilaguarani.com.br) é usada em nenhum lugar do projeto.
  */
-import type { HomeData, MenuData, MissaPresencialData, Pastoral } from "./types";
+import type {
+  HomeData,
+  MenuData,
+  MissaPresencialData,
+  Pastoral,
+  PostDetail,
+  PostSummary,
+} from "./types";
 
 const API_BASE_URL =
   process.env.API_URL ??
@@ -34,4 +41,12 @@ export function getMissaPresencial(): Promise<MissaPresencialData> {
 
 export function getPastorais(): Promise<Pastoral[]> {
   return apiFetch<Pastoral[]>("/api/pastorais");
+}
+
+export function getPosts(): Promise<PostSummary[]> {
+  return apiFetch<PostSummary[]>("/api/posts");
+}
+
+export function getPostBySlug(slug: string): Promise<PostDetail> {
+  return apiFetch<PostDetail>(`/api/posts/${slug}`);
 }

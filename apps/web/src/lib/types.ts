@@ -58,3 +58,22 @@ export interface Pastoral {
   description: string;
   images: string[];
 }
+
+export interface PostSummary {
+  id: string;
+  slug: string;
+  title: string;
+  dateText: string;
+  excerpt: string;
+  image: string | null;
+}
+
+export interface PostDetail {
+  id: string;
+  slug: string;
+  title: string;
+  dateText: string;
+  author: string | null;
+  contentText: string;
+  images: string[];
+}

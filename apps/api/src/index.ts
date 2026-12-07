@@ -13,6 +13,7 @@ import homeRouter from "./routes/home";
 import menuRouter from "./routes/menu";
 import missaPresencialRouter from "./routes/missaPresencial";
 import pastoraisRouter from "./routes/pastorais";
+import postsRouter from "./routes/posts";
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.use("/api/home", homeRouter);
 app.use("/api/menu", menuRouter);
 app.use("/api/missa-presencial", missaPresencialRouter);
 app.use("/api/pastorais", pastoraisRouter);
+app.use("/api/posts", postsRouter);
 
 if (!fs.existsSync(MEDIA_DIR)) {
   // eslint-disable-next-line no-console

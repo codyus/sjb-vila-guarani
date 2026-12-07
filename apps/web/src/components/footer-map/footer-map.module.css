@@ -15,6 +15,6 @@
   display: inline-block;
   margin-top: 8px;
   font-size: 13px;
-  color: #f5f1f1;
+  color: var(--color-accent);
   text-decoration: underline;
 }

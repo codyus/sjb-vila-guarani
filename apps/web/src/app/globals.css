@@ -1,5 +1,16 @@
 :root {
   --font-montserrat: "Montserrat", sans-serif;
+  --font-open-sans: "Open Sans", sans-serif;
+
+  /* Paleta extraída do tema original (Grace Church / skin.css):
+     marrom-avermelhado como cor primária (botões, destaques, rodapé) e
+     verde-azulado como cor de acento secundária. */
+  --color-primary: #78403f;
+  --color-primary-hover: #a95c5b;
+  --color-accent: #20c7ca;
+  --color-accent-hover: #189799;
+  --color-text: #3b3b42;
+  --color-text-muted: #9fa0a3;
 }
 
 * {
@@ -8,9 +19,26 @@
 
 body {
   margin: 0;
-  font-family: var(--font-montserrat), sans-serif;
-  color: rgb(59, 59, 66);
+  font-family: var(--font-open-sans), sans-serif;
+  color: var(--color-text);
   background-color: #ffffff;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-montserrat), sans-serif;
+  font-weight: 700;
+}
+
+h1,
+h2,
+h3,
+h6 {
+  text-transform: uppercase;
 }
 
 a {

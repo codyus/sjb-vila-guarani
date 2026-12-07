@@ -61,7 +61,13 @@
   border-radius: 50%;
   border: 1px solid #dddddd;
   background-color: #ffffff;
-  color: rgb(59, 59, 66);
+  color: var(--color-primary);
   font-size: 18px;
   cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.navButton:hover {
+  background-color: var(--color-primary);
+  color: #ffffff;
 }

@@ -3,6 +3,5 @@ node_modules/
 apps/*/node_modules/
 apps/web/.next/
 apps/web/
-data/media/
 *.log
 .DS_Store

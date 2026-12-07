@@ -8,7 +8,7 @@ RUN cd apps/api && npm install --omit=dev=false
 COPY apps/api ./apps/api
 COPY data/extracted.json ./data/extracted.json
 COPY data/blog_posts.json ./data/blog_posts.json
-RUN mkdir -p ./data/media
+COPY data/media ./data/media
 
 WORKDIR /app/apps/api
 RUN npm run build

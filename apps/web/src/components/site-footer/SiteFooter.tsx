@@ -1,5 +1,6 @@
 import type { MenuData } from "@/lib/types";
 import styles from "./site-footer.module.css";
+import FooterMap from "@/components/footer-map/FooterMap";
 
 interface SiteFooterProps {
   menu: MenuData;
@@ -9,6 +10,7 @@ interface SiteFooterProps {
 export default function SiteFooter({ menu, copyright }: SiteFooterProps) {
   return (
     <footer className={styles.wrapper}>
+      <FooterMap />
       <div className={styles.content}>
         <div className={styles.column}>
           <h3>{menu.logo.title}</h3>

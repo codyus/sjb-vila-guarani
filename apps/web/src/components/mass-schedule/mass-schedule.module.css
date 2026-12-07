@@ -1,0 +1,38 @@
+.section {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 48px 24px 64px;
+  text-align: center;
+  font-family: var(--font-montserrat), sans-serif;
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 700;
+  color: rgb(59, 59, 66);
+  margin-bottom: 24px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background-color: #f8f6f4;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.day {
+  font-weight: 700;
+  color: rgb(59, 59, 66);
+  margin-bottom: 8px;
+}
+
+.time {
+  color: rgb(159, 160, 163);
+  font-size: 14px;
+  line-height: 1.6;
+}

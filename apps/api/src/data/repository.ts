@@ -1,0 +1,93 @@
+/**
+ * Camada de acesso a dados: lê data/extracted.json (fonte somente leitura,
+ * mantida pelo processo de scraping) e expõe tipos + getters usados pelas
+ * rotas da API. Nunca escreve nesses arquivos.
+ */
+import fs from "fs";
+import { EXTRACTED_JSON_PATH } from "../config";
+
+export interface Banner {
+  id: string;
+  imageUrl?: string;
+  order: number;
+  localPath?: string;
+}
+
+export interface Carousel {
+  id: string;
+  images: string[];
+  localPaths?: string[];
+}
+
+export interface HorarioMissas {
+  title: string;
+  schedule: string[];
+}
+
+export interface HomeData {
+  id: string;
+  banners: Banner[];
+  carousels: Carousel[];
+  headings: string[];
+  paragraphs: string[];
+  horarioMissas: HorarioMissas;
+  sourceUrl?: string;
+}
+
+export interface MissaPresencial {
+  id: string;
+  title: string;
+  body: string;
+  images: string[];
+  sourceUrl?: string;
+  localPaths?: string[];
+}
+
+export interface Pastoral {
+  id: string;
+  title: string;
+  description: string;
+  images: string[];
+  sourceUrl?: string;
+  localPaths?: string[];
+}
+
+export interface ExtractedData {
+  home: HomeData;
+  missaPresencial: MissaPresencial;
+  pastorais: Pastoral[];
+  meta: Record<string, unknown>;
+}
+
+let cache: ExtractedData | null = null;
+
+export function loadExtractedData(): ExtractedData {
+  // Pequeno cache em memória; o processo de scraping roda em paralelo e
+  // pode reescrever o arquivo, então o cache é invalidado por mtime.
+  const stat = fs.statSync(EXTRACTED_JSON_PATH);
+  const cacheKey = stat.mtimeMs;
+  if (cache && (cache as any).__mtime === cacheKey) {
+    return cache;
+  }
+  const raw = fs.readFileSync(EXTRACTED_JSON_PATH, "utf-8");
+  const parsed = JSON.parse(raw) as ExtractedData;
+  (parsed as any).__mtime = cacheKey;
+  cache = parsed;
+  return parsed;
+}
+
+export function getHome(): HomeData {
+  return loadExtractedData().home;
+}
+
+export function getMissaPresencial(): MissaPresencial {
+  return loadExtractedData().missaPresencial;
+}
+
+export function getPastorais(): Pastoral[] {
+  return loadExtractedData().pastorais;
+}
+
+export function getPastoralById(id: string): Pastoral | undefined {
+  return getPastorais().find((p) => p.id === id);
+}

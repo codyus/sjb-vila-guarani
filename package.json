@@ -1,0 +1,19 @@
+{
+  "name": "sjb-vila-guarani-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Monorepo do novo site da Paróquia São João Batista da Vila Guarani (fase 2: front-end Next.js + back-end Node.js consumindo os dados extraídos em data/).",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c blue,green \"npm run dev --workspace apps/api\" \"npm run dev --workspace apps/web\"",
+    "dev:api": "npm run dev --workspace apps/api",
+    "dev:web": "npm run dev --workspace apps/web",
+    "build": "npm run build --workspace apps/api && npm run build --workspace apps/web",
+    "start": "concurrently -n API,WEB -c blue,green \"npm run start --workspace apps/api\" \"npm run start --workspace apps/web\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

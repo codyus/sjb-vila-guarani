@@ -2,3 +2,9 @@
 __pycache__/
 *.pyc
 .DS_Store
+node_modules/
+apps/*/node_modules/
+apps/api/dist/
+apps/web/.next/
+apps/web/.env
+apps/api/.env

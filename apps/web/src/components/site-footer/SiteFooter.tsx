@@ -1,0 +1,43 @@
+import type { MenuData } from "@/lib/types";
+import styles from "./site-footer.module.css";
+
+interface SiteFooterProps {
+  menu: MenuData;
+  copyright?: string;
+}
+
+export default function SiteFooter({ menu, copyright }: SiteFooterProps) {
+  return (
+    <footer className={styles.wrapper}>
+      <div className={styles.content}>
+        <div className={styles.column}>
+          <h3>{menu.logo.title}</h3>
+          <p>{menu.logo.subtitle}</p>
+          <p>{menu.topBar.address}</p>
+          <p>{menu.topBar.phone}</p>
+        </div>
+        <div className={styles.column}>
+          <h3>Navegação</h3>
+          {menu.items.map((item) => (
+            <p key={item.href}>
+              <a href={item.href}>{item.label}</a>
+            </p>
+          ))}
+        </div>
+        <div className={styles.column}>
+          <h3>Redes sociais</h3>
+          <div className={styles.socialLinks}>
+            {menu.social.map((social) => (
+              <a key={social.href} href={social.href}>
+                {social.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+      <p className={styles.copyright}>
+        {copyright || `© ${new Date().getFullYear()} Todos direitos reservados`}
+      </p>
+    </footer>
+  );
+}

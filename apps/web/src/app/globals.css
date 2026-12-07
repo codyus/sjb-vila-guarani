@@ -1,0 +1,22 @@
+:root {
+  --font-montserrat: "Montserrat", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-montserrat), sans-serif;
+  color: rgb(59, 59, 66);
+  background-color: #ffffff;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+}

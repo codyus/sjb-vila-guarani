@@ -1,0 +1,60 @@
+/**
+ * Tipos compartilhados do front-end, espelhando o formato retornado pela
+ * API própria (apps/api). Nenhum campo aqui referencia o domínio antigo.
+ */
+export interface MenuItem {
+  label: string;
+  href: string;
+}
+
+export interface SocialLink {
+  label: string;
+  href: string;
+  icon: string;
+}
+
+export interface MenuData {
+  logo: { title: string; subtitle: string };
+  topBar: { address: string; phone: string; whatsapp: string };
+  items: MenuItem[];
+  social: SocialLink[];
+}
+
+export interface Banner {
+  id: string;
+  order: number;
+  image: string | null;
+}
+
+export interface Carousel {
+  id: string;
+  images: string[];
+}
+
+export interface HorarioMissas {
+  title: string;
+  schedule: string[];
+}
+
+export interface HomeData {
+  id: string;
+  banners: Banner[];
+  carousels: Carousel[];
+  headings: string[];
+  paragraphs: string[];
+  horarioMissas: HorarioMissas;
+}
+
+export interface MissaPresencialData {
+  id: string;
+  title: string;
+  body: string;
+  images: string[];
+}
+
+export interface Pastoral {
+  id: string;
+  title: string;
+  description: string;
+  images: string[];
+}

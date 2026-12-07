@@ -1,0 +1,67 @@
+.section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 24px;
+  font-family: var(--font-montserrat), sans-serif;
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 700;
+  color: rgb(59, 59, 66);
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.eventDates {
+  text-align: center;
+  color: rgb(159, 160, 163);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.carouselRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 8px;
+}
+
+.track::-webkit-scrollbar {
+  height: 6px;
+}
+
+.item {
+  position: relative;
+  flex: 0 0 auto;
+  width: 260px;
+  height: 180px;
+  scroll-snap-align: start;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #eeeeee;
+}
+
+.item :global(img) {
+  object-fit: cover;
+}
+
+.navButton {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #dddddd;
+  background-color: #ffffff;
+  color: rgb(59, 59, 66);
+  font-size: 18px;
+  cursor: pointer;
+}

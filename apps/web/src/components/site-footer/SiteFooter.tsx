@@ -1,6 +1,7 @@
 import type { MenuData } from "@/lib/types";
 import styles from "./site-footer.module.css";
 import FooterMap from "@/components/footer-map/FooterMap";
+import SocialIcon, { type SocialIconName } from "@/components/social-icon/SocialIcon";
 
 interface SiteFooterProps {
   menu: MenuData;
@@ -30,8 +31,16 @@ export default function SiteFooter({ menu, copyright }: SiteFooterProps) {
           <h3>Redes sociais</h3>
           <div className={styles.socialLinks}>
             {menu.social.map((social) => (
-              <a key={social.href} href={social.href}>
-                {social.label}
+              <a
+                key={social.href}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={social.label}
+                title={social.label}
+                className={styles.socialIconLink}
+              >
+                <SocialIcon name={social.icon as SocialIconName} />
               </a>
             ))}
           </div>

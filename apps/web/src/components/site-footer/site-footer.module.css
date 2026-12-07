@@ -31,12 +31,23 @@
 
 .socialLinks {
   display: flex;
-  gap: 16px;
+  gap: 12px;
 }
 
-.socialLinks a {
+.socialIconLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.12);
   color: #f5f1f1;
-  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.socialIconLink:hover {
+  background-color: rgba(255, 255, 255, 0.25);
 }
 
 .copyright {

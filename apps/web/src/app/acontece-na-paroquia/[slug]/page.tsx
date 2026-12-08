@@ -12,10 +12,7 @@ interface PageProps {
 }
 
 export default async function Page({ params }: PageProps) {
-  const [menu, post] = await Promise.all([
-    getMenu(),
-    getPostBySlug(params.slug).catch(() => null),
-  ]);
+  const [menu, post] = await Promise.all([getMenu(), getPostBySlug(params.slug)]);
 
   if (!post) {
     notFound();

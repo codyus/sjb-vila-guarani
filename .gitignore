@@ -9,3 +9,7 @@ apps/web/.next/
 apps/web/.env
 apps/api/.env
 *.tsbuildinfo
+
+# Mídia (fotos, logos) vive no bucket GCS paroquia-sbj-vila-guarani-media,
+# nunca mais no git (ver apps/api/src/utils/mediaUrl.ts).
+data/media/

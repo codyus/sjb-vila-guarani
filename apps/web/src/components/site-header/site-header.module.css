@@ -73,9 +73,55 @@
   display: none;
   background: none;
   border: none;
-  font-size: 24px;
   cursor: pointer;
   color: #3b3b42;
+  padding: 10px;
+  margin: -10px;
+}
+
+/* Ícone de hambúrguer que se transforma em "X" ao abrir, com transição. */
+.menuIcon,
+.menuIcon::before,
+.menuIcon::after {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background-color: currentColor;
+  border-radius: 1px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.menuIcon {
+  position: relative;
+}
+
+.menuIcon::before,
+.menuIcon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.menuIcon::before {
+  top: -7px;
+}
+
+.menuIcon::after {
+  top: 7px;
+}
+
+.menuIconOpen {
+  background-color: transparent;
+}
+
+.menuIconOpen::before {
+  top: 0;
+  transform: rotate(45deg);
+}
+
+.menuIconOpen::after {
+  top: 0;
+  transform: rotate(-45deg);
 }
 
 .links {
@@ -96,9 +142,27 @@
   color: var(--color-primary);
 }
 
+/* Endereço reaparece só dentro do menu mobile aberto; em desktop (e
+   quando o menu mobile está fechado) fica sempre oculto. */
+.mobileAddress {
+  display: none;
+}
+
 @media (max-width: 860px) {
   .menuToggle {
     display: block;
+  }
+
+  .topBarAddress {
+    display: none;
+  }
+
+  .topBar {
+    justify-content: center;
+  }
+
+  .nav {
+    padding: 12px 20px;
   }
 
   .links {
@@ -107,18 +171,42 @@
     left: 0;
     right: 0;
     flex-direction: column;
+    align-items: stretch;
     gap: 0;
     background-color: #ffffff;
     border-top: 1px solid #ececec;
-    display: none;
+    box-shadow: 0 12px 20px rgba(0, 0, 0, 0.08);
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: max-height 0.28s ease, opacity 0.22s ease, transform 0.22s ease;
   }
 
   .linksOpen {
-    display: flex;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .links li {
+    width: 100%;
   }
 
   .links a {
-    padding: 14px 24px;
+    display: block;
+    padding: 16px 24px;
     border-bottom: 1px solid #f2f2f2;
+  }
+
+  .mobileAddress {
+    display: block;
+    padding: 16px 24px 20px;
+    font-size: 13px;
+    color: #8a8a90;
+    line-height: 1.5;
   }
 }

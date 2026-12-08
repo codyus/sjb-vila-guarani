@@ -13,7 +13,7 @@ export default function SiteHeader({ menu }: SiteHeaderProps) {
   const { isOpen, toggle } = useMobileMenu();
 
   return (
-    <header className={styles.wrapper}>
+    <header id="site-header" className={styles.wrapper}>
       <div className={styles.topBar}>
         <span>{menu.topBar.address}</span>
         <span>{menu.topBar.phone}</span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import type { Banner } from "@/lib/types";
 import styles from "./banner-slider.module.css";
@@ -12,10 +13,13 @@ interface BannerSliderProps {
 export default function BannerSlider({ banners }: BannerSliderProps) {
   const slides = banners.filter((banner) => Boolean(banner.image));
   const { activeIndex, next, prev, goTo, intervalMs } = useBannerSlider(slides.length);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   if (slides.length === 0) {
     return null;
   }
+
+  const activeSlide = slides[activeIndex];
 
   return (
     <div className={styles.wrapper}>
@@ -34,6 +38,18 @@ export default function BannerSlider({ banners }: BannerSliderProps) {
             />
           </div>
         ))}
+
+        <button
+          type="button"
+          className={styles.zoomButton}
+          onClick={() => setLightboxOpen(true)}
+          aria-label="Ampliar banner em destaque"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+            <line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
 
         <button
           type="button"
@@ -95,6 +111,60 @@ export default function BannerSlider({ banners }: BannerSliderProps) {
           </button>
         ))}
       </div>
+
+      {lightboxOpen && (
+        <div
+          className={styles.lightboxOverlay}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Banner ampliado"
+          onClick={() => setLightboxOpen(false)}
+        >
+          <button
+            type="button"
+            className={styles.lightboxClose}
+            onClick={() => setLightboxOpen(false)}
+            aria-label="Fechar"
+          >
+            ×
+          </button>
+          <button
+            type="button"
+            className={`${styles.lightboxNav} ${styles.lightboxNavPrev}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              prev();
+            }}
+            aria-label="Banner anterior"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          <div className={styles.lightboxImageWrap} onClick={(event) => event.stopPropagation()}>
+            <Image
+              src={activeSlide.image as string}
+              alt={`Banner da paróquia ${activeSlide.order} ampliado`}
+              fill
+              sizes="90vw"
+              className={styles.lightboxImage}
+            />
+          </div>
+          <button
+            type="button"
+            className={`${styles.lightboxNav} ${styles.lightboxNavNext}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              next();
+            }}
+            aria-label="Próximo banner"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

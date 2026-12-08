@@ -1,0 +1,23 @@
+.section {
+  max-width: 800px;
+  margin: 48px auto 0;
+  padding: 24px 24px 0;
+  border-top: 1px solid #e3e3e3;
+}
+
+.title {
+  font-size: 1.3rem;
+  margin-bottom: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

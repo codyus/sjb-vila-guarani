@@ -12,7 +12,7 @@ interface PhotoCarouselProps {
 }
 
 export default function PhotoCarousel({ title, eventDates, images }: PhotoCarouselProps) {
-  const { trackRef, scrollNext, scrollPrev, canScroll } = usePhotoCarousel(images.length);
+  const { trackRef, scrollNext, scrollPrev } = usePhotoCarousel(images.length);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   if (images.length === 0) {
@@ -32,29 +32,24 @@ export default function PhotoCarousel({ title, eventDates, images }: PhotoCarous
         <p className={styles.eventDates}>{eventDates.join(" · ")}</p>
       )}
       <div className={styles.carouselRow}>
-        {canScroll && (
-          <button
-            type="button"
-            className={styles.navButton}
-            onClick={scrollPrev}
-            aria-label="Fotos anteriores"
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-              <path
-                d="M15 4l-8 8 8 8"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-        )}
-        <div
-          className={`${styles.track} ${canScroll ? "" : styles.trackCentered}`}
-          ref={trackRef}
+        <button
+          type="button"
+          className={styles.navButton}
+          onClick={scrollPrev}
+          aria-label="Fotos anteriores"
         >
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path
+              d="M15 4l-8 8 8 8"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+        <div className={styles.track} ref={trackRef}>
           {images.map((image, index) => (
             <button
               type="button"
@@ -79,25 +74,23 @@ export default function PhotoCarousel({ title, eventDates, images }: PhotoCarous
             </button>
           ))}
         </div>
-        {canScroll && (
-          <button
-            type="button"
-            className={styles.navButton}
-            onClick={scrollNext}
-            aria-label="Próximas fotos"
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-              <path
-                d="M9 4l8 8-8 8"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-        )}
+        <button
+          type="button"
+          className={styles.navButton}
+          onClick={scrollNext}
+          aria-label="Próximas fotos"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path
+              d="M9 4l8 8-8 8"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
       </div>
 
       {lightboxIndex !== null && (

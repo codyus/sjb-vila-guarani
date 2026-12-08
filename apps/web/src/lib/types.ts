@@ -67,6 +67,7 @@ export interface PostSummary {
   dateRelative: string | null;
   dateISO: string | null;
   excerpt: string;
+  summary: string | null;
   image: string | null;
 }
 
@@ -80,4 +81,5 @@ export interface PostDetail {
   author: string | null;
   contentText: string;
   images: string[];
+  relatedPosts: PostSummary[];
 }

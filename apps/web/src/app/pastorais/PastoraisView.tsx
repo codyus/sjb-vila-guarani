@@ -1,13 +1,14 @@
 import { getMenu, getPastorais } from "@/lib/api";
 import SiteHeader from "@/components/site-header/SiteHeader";
 import SiteFooter from "@/components/site-footer/SiteFooter";
-import PastoralCard from "@/components/pastoral-card/PastoralCard";
+import PastoraisLayout from "./PastoraisLayout";
 import styles from "./pastorais.module.css";
 
 /**
  * Componente de servidor que busca a lista de pastorais na API própria e
  * monta a página. Isolado para poder ficar em <Suspense> com skeleton
- * visível em app/pastorais/page.tsx.
+ * visível em app/pastorais/page.tsx. O menu lateral com scroll fica em
+ * PastoraisLayout (client component).
  */
 export default async function PastoraisView() {
   const [menu, pastorais] = await Promise.all([getMenu(), getPastorais()]);
@@ -17,9 +18,7 @@ export default async function PastoraisView() {
       <SiteHeader menu={menu} />
       <main>
         <h1 className={styles.pageTitle}>Pastorais</h1>
-        {pastorais.map((pastoral) => (
-          <PastoralCard key={pastoral.id} pastoral={pastoral} />
-        ))}
+        <PastoraisLayout pastorais={pastorais} />
       </main>
       <SiteFooter menu={menu} />
     </>

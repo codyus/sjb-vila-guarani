@@ -64,6 +64,8 @@ export interface PostSummary {
   slug: string;
   title: string;
   dateText: string;
+  dateRelative: string | null;
+  dateISO: string | null;
   excerpt: string;
   image: string | null;
 }
@@ -73,6 +75,8 @@ export interface PostDetail {
   slug: string;
   title: string;
   dateText: string;
+  dateRelative: string | null;
+  dateISO: string | null;
   author: string | null;
   contentText: string;
   images: string[];

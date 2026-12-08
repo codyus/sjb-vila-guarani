@@ -22,7 +22,10 @@ export default function PostCard({ post }: PostCardProps) {
         )}
       </div>
       <div className={styles.body}>
-        <span className={styles.date}>{post.dateText}</span>
+        <span className={styles.date}>
+          {post.dateText}
+          {post.dateRelative && <> · {post.dateRelative}</>}
+        </span>
         <h2 className={styles.title}>{post.title}</h2>
         <p className={styles.excerpt}>{post.excerpt}</p>
       </div>

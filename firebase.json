@@ -16,5 +16,8 @@
       "/package.json",
       "/package-lock.json"
     ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
   }
 }

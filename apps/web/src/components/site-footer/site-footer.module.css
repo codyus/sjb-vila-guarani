@@ -21,6 +21,12 @@
   margin-bottom: 12px;
 }
 
+.logoImage {
+  max-width: 220px;
+  height: auto;
+  margin-bottom: 16px;
+}
+
 .column p,
 .column a {
   color: rgb(210, 195, 195);

@@ -3,6 +3,7 @@
  * rede do front-end passa por aqui — nenhuma URL do domínio antigo
  * (saojoaobatistavilaguarani.com.br) é usada em nenhum lugar do projeto.
  */
+import { notFound } from "next/navigation";
 import type {
   HomeData,
   MenuData,
@@ -17,12 +18,31 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ??
   "http://localhost:4000";
 
+/** Erro de uma chamada à API própria que não é 404 (tratado por error.tsx). */
+export class ApiError extends Error {
+  constructor(public status: number, path: string) {
+    super(`Falha ao buscar ${path}: ${status}`);
+    this.name = "ApiError";
+  }
+}
+
 async function apiFetch<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     next: { revalidate: 60 },
   });
+
   if (!res.ok) {
-    throw new Error(`Falha ao buscar ${path}: ${res.status}`);
+    // 404 não é um "erro" de verdade: é o conteúdo que não existe.
+    // notFound() troca o conteúdo pela página not-found.tsx mantendo
+    // o status HTTP 404 na mesma URL (não é um redirect).
+    if (res.status === 404) {
+      notFound();
+    }
+    // Qualquer outro 4xx/5xx (API fora do ar, erro inesperado etc.)
+    // sobe para o error.tsx mais próximo, que o Next.js responde com
+    // status HTTP 500 — mantendo a resposta HTTP do erro, só troca o
+    // conteúdo visual.
+    throw new ApiError(res.status, path);
   }
   return res.json() as Promise<T>;
 }

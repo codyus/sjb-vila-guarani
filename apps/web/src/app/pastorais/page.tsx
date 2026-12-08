@@ -1,13 +1,12 @@
-import { Suspense } from "react";
 import PastoraisView from "./PastoraisView";
-import PageSkeleton from "@/components/page-skeleton/PageSkeleton";
 
 export const dynamic = "force-dynamic";
 
 export default function Page() {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <PastoraisView />
-    </Suspense>
-  );
+  // Sem <Suspense>: a View já é async e busca os dados antes de
+  // renderizar. Isso é necessário para que notFound()/erros de fetch
+  // decidam o status HTTP (404/500) ANTES do primeiro byte ser
+  // enviado — com Suspense, o Next.js já teria mandado 200 junto
+  // com o skeleton, e não dá mais para trocar o status depois.
+  return <PastoraisView />;
 }

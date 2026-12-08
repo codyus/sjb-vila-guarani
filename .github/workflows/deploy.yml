@@ -1,0 +1,93 @@
+name: Deploy
+
+# Dispara em cada push na main (ou seja, a cada merge de PR aprovada).
+# Detecta o que mudou e builda/deploya só o necessário:
+# - mudanças em apps/api/**, data/** ou no Dockerfile -> redeploy do backend (Cloud Run)
+# - mudanças em apps/web/** -> redeploy do frontend (Firebase App Hosting)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {} # escape hatch manual para redeploy
+
+permissions:
+  contents: read
+  id-token: write # necessário para o login via Workload Identity Federation (sem chave)
+
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - id: filter
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          BEFORE="${{ github.event.before }}"
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            CHANGED=$(git show --name-only --pretty="" HEAD)
+          else
+            CHANGED=$(git diff --name-only "$BEFORE" "${{ github.sha }}")
+          fi
+          echo "Arquivos alterados:"
+          echo "$CHANGED"
+          if echo "$CHANGED" | grep -Eq '^(apps/api/|data/|Dockerfile)'; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "backend=false" >> "$GITHUB_OUTPUT"
+          fi
+          if echo "$CHANGED" | grep -Eq '^apps/web/'; then
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "frontend=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy-backend:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v5
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Deploy no Cloud Run (usa o Dockerfile da raiz do repo)
+        run: |
+          gcloud run deploy sjb-vila-guarani-api \
+            --source . \
+            --region southamerica-east1 \
+            --project "${{ vars.GCP_PROJECT_ID }}" \
+            --quiet
+
+  deploy-frontend:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v5
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Deploy no Firebase App Hosting
+        run: |
+          npx --yes firebase-tools@latest deploy \
+            --only apphosting:sjb-vila-guarani-web \
+            --project "${{ vars.GCP_PROJECT_ID }}" \
+            --non-interactive

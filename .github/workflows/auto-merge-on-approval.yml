@@ -1,0 +1,27 @@
+name: Auto-merge on approval
+
+# Fluxo "codyus": card -> branch -> PR -> aprovação manual do Alexandre.
+# Este workflow cobre só o último passo: quando a PR é aprovada
+# (review "Approve"), faz o squash-merge automaticamente para a main.
+# O push resultante na main dispara o workflow deploy.yml.
+on:
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  automerge:
+    if: github.event.review.state == 'approved'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Squash-merge a PR aprovada
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr merge "${{ github.event.pull_request.number }}" \
+            --squash \
+            --repo "${{ github.repository }}" \
+            --delete-branch

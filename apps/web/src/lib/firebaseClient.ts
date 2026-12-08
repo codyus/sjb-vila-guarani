@@ -1,0 +1,41 @@
+"use client";
+
+import { getApps, initializeApp, type FirebaseApp } from "firebase/app";
+import { getAuth, GoogleAuthProvider, type Auth } from "firebase/auth";
+
+/**
+ * Config pública do Firebase (apiKey aqui NÃO é segredo — é o
+ * identificador do projeto usado pelo client SDK, protegido pelas
+ * Authorized Domains do Firebase Auth e pelas regras do Firestore,
+ * não por estar oculto). Valores injetados via env no build.
+ *
+ * A inicialização é LAZY (só roda quando algo pedir `getFirebaseAuth()`
+ * dentro do navegador) porque o Next.js executa o módulo também
+ * durante a geração estática no build, onde as env vars de runtime do
+ * App Hosting ainda não existem — inicializar no top-level quebrava o
+ * build com "auth/invalid-api-key".
+ */
+function getFirebaseApp(): FirebaseApp {
+  const existing = getApps();
+  if (existing.length > 0) return existing[0];
+
+  return initializeApp({
+    apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+    authDomain:
+      process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ?? "paroquia-sbj-vila-guarani.firebaseapp.com",
+    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? "paroquia-sbj-vila-guarani",
+  });
+}
+
+let cachedAuth: Auth | null = null;
+
+export function getFirebaseAuth(): Auth {
+  if (!cachedAuth) {
+    cachedAuth = getAuth(getFirebaseApp());
+  }
+  return cachedAuth;
+}
+
+export function createGoogleProvider(): GoogleAuthProvider {
+  return new GoogleAuthProvider();
+}

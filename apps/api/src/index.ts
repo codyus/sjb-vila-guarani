@@ -14,10 +14,12 @@ import menuRouter from "./routes/menu";
 import missaPresencialRouter from "./routes/missaPresencial";
 import pastoraisRouter from "./routes/pastorais";
 import postsRouter from "./routes/posts";
+import adminRouter from "./routes/admin";
 
 const app = express();
 
 app.use(cors({ origin: WEB_ORIGIN }));
+app.use(express.json());
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
@@ -28,6 +30,7 @@ app.use("/api/menu", menuRouter);
 app.use("/api/missa-presencial", missaPresencialRouter);
 app.use("/api/pastorais", pastoraisRouter);
 app.use("/api/posts", postsRouter);
+app.use("/api/admin", adminRouter);
 
 if (!fs.existsSync(MEDIA_DIR)) {
   // eslint-disable-next-line no-console

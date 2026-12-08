@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import styles from "./pastorais.module.css";
 import PastoralCard from "@/components/pastoral-card/PastoralCard";
 import type { Pastoral } from "@/lib/types";
@@ -8,26 +9,65 @@ interface PastoraisLayoutProps {
   pastorais: Pastoral[];
 }
 
+// Espaçamento extra (px) além da altura do header sticky, para o
+// título da pastoral não ficar colado na borda inferior do header.
+const SCROLL_EXTRA_GAP = 16;
+
 /**
- * Client component: precisa rodar no navegador para fazer o scroll suave
- * até cada pastoral quando o item do menu lateral é clicado.
+ * Client component: precisa rodar no navegador para busca, ordenação e
+ * para fazer o scroll suave até cada pastoral quando o item do menu
+ * lateral é clicado, considerando a altura do header sticky (senão o
+ * título fica escondido atrás dele).
  */
 export default function PastoraisLayout({ pastorais }: PastoraisLayoutProps) {
+  const [search, setSearch] = useState("");
+
+  const sortedPastorais = useMemo(
+    () =>
+      [...pastorais].sort((a, b) =>
+        a.title.localeCompare(b.title, "pt-BR", { sensitivity: "base" })
+      ),
+    [pastorais]
+  );
+
+  const filteredSorted = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    if (!term) return sortedPastorais;
+    return sortedPastorais.filter((pastoral) =>
+      pastoral.title.toLowerCase().includes(term)
+    );
+  }, [sortedPastorais, search]);
+
   const handleNavClick = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     event.preventDefault();
     const target = document.getElementById(id);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-      history.replaceState(null, "", `#${id}`);
-    }
+    if (!target) return;
+
+    const header = document.getElementById("site-header");
+    const headerHeight = header?.getBoundingClientRect().height ?? 0;
+    const targetTop = target.getBoundingClientRect().top + window.scrollY;
+
+    window.scrollTo({
+      top: targetTop - headerHeight - SCROLL_EXTRA_GAP,
+      behavior: "smooth",
+    });
+    history.replaceState(null, "", `#${id}`);
   };
 
   return (
     <div className={styles.layout}>
       <nav className={styles.sidebar} aria-label="Lista de pastorais">
         <h2 className={styles.sidebarTitle}>Pastorais</h2>
+        <input
+          type="search"
+          placeholder="Buscar pastoral..."
+          className={styles.sidebarSearch}
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          aria-label="Buscar pastoral"
+        />
         <ul className={styles.sidebarList}>
-          {pastorais.map((pastoral) => (
+          {filteredSorted.map((pastoral) => (
             <li key={pastoral.id}>
               <a
                 href={`#${pastoral.id}`}
@@ -38,10 +78,13 @@ export default function PastoraisLayout({ pastorais }: PastoraisLayoutProps) {
               </a>
             </li>
           ))}
+          {filteredSorted.length === 0 && (
+            <li className={styles.sidebarEmpty}>Nenhuma pastoral encontrada.</li>
+          )}
         </ul>
       </nav>
       <div className={styles.content}>
-        {pastorais.map((pastoral) => (
+        {sortedPastorais.map((pastoral) => (
           <div key={pastoral.id} id={pastoral.id} className={styles.anchor}>
             <PastoralCard pastoral={pastoral} />
           </div>

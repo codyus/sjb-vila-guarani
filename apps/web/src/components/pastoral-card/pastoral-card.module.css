@@ -1,16 +1,21 @@
 .card {
   max-width: 1100px;
-  margin: 0 auto 48px;
+  margin: 0 auto 56px;
   padding: 0 24px;
 }
 
 .title {
-  font-size: 1.5rem;
-  margin-bottom: 8px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  letter-spacing: -0.01em;
+  margin-bottom: 10px;
 }
 
 .description {
-  color: #444;
-  line-height: 1.6;
+  font-size: 0.95rem;
+  color: #6b6b6b;
+  font-weight: 400;
+  line-height: 1.7;
   margin-bottom: 16px;
 }

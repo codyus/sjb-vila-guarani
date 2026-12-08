@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getMenu, getPostBySlug } from "@/lib/api";
 import SiteHeader from "@/components/site-header/SiteHeader";
 import SiteFooter from "@/components/site-footer/SiteFooter";
-import PhotoCarousel from "@/components/photo-carousel/PhotoCarousel";
+import PostGallery from "@/components/post-gallery/PostGallery";
 import styles from "./post-detail.module.css";
 
 export const dynamic = "force-dynamic";
@@ -26,10 +26,13 @@ export default async function Page({ params }: PageProps) {
       <SiteHeader menu={menu} />
       <main>
         <article className={styles.article}>
-          <span className={styles.date}>{post.dateText}</span>
+          <span className={styles.date}>
+            {post.dateText}
+            {post.dateRelative && <> · {post.dateRelative}</>}
+          </span>
           <h1 className={styles.title}>{post.title}</h1>
           {post.author && <p className={styles.author}>Por {post.author}</p>}
-          <PhotoCarousel images={post.images} />
+          <PostGallery images={post.images} />
           <div className={styles.content}>
             {post.contentText
               .split("\n")

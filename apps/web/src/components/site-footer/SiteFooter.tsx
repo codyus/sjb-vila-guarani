@@ -10,6 +10,8 @@ interface SiteFooterProps {
 }
 
 export default function SiteFooter({ menu, copyright }: SiteFooterProps) {
+  const whatsappDigits = menu.topBar.whatsapp.replace(/\D/g, "");
+
   return (
     <footer className={styles.wrapper}>
       <FooterMap />
@@ -23,6 +25,19 @@ export default function SiteFooter({ menu, copyright }: SiteFooterProps) {
           />
           <p>{menu.topBar.address}</p>
           <p>{menu.topBar.phone}</p>
+          <p>
+            <a
+              href={`https://wa.me/55${whatsappDigits}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.whatsappLink}
+            >
+              <span className={styles.whatsappIcon}>
+                <SocialIcon name="whatsapp" />
+              </span>
+              <span>{menu.topBar.whatsapp}</span>
+            </a>
+          </p>
         </div>
         <div className={styles.column}>
           <h3>Navegação</h3>

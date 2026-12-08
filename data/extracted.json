@@ -5,62 +5,74 @@
       {
         "id": "banner-1",
         "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-06-at-11.45.09.jpeg",
-        "order": 1
+        "order": 1,
+        "localPath": "data/media/home/WhatsApp-Image-2026-11-06-at-11.45.09.jpeg"
       },
       {
         "id": "banner-2",
         "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-05-at-11.39.11-1.png",
-        "order": 2
+        "order": 2,
+        "localPath": "data/media/home/WhatsApp-Image-2026-11-05-at-11.39.11-1.png"
       },
       {
         "id": "banner-3",
         "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-15-at-19.48.52-1.jpeg",
-        "order": 3
+        "order": 3,
+        "localPath": "data/media/home/WhatsApp-Image-2026-10-15-at-19.48.52-1.jpeg"
       },
       {
         "id": "banner-4",
         "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-15-at-19.04.17.jpeg",
-        "order": 4
+        "order": 4,
+        "localPath": "data/media/home/WhatsApp-Image-2026-10-15-at-19.04.17.jpeg"
       },
       {
         "id": "banner-5",
         "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-05-at-11.31.46.jpeg",
-        "order": 5
+        "order": 5,
+        "localPath": "data/media/home/WhatsApp-Image-2026-10-05-at-11.31.46.jpeg"
       },
       {
         "id": "banner-6",
         "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/10/WhatsApp-Image-2026-10-15-at-09.44.06-2.jpeg",
-        "order": 6
+        "order": 6,
+        "localPath": "data/media/home/WhatsApp-Image-2026-10-15-at-09.44.06-2.jpeg"
       },
       {
         "id": "banner-7",
         "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/01/WhatsApp-Image-2026-01-29-at-08.50.01.jpeg",
-        "order": 7
+        "order": 7,
+        "localPath": "data/media/home/WhatsApp-Image-2026-01-29-at-08.50.01.jpeg"
       },
       {
         "id": "banner-8",
         "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2022/10/WhatsApp-Image-2022-10-26-at-10.03.42.jpeg",
-        "order": 8
+        "order": 8,
+        "localPath": "data/media/home/WhatsApp-Image-2022-10-26-at-10.03.42.jpeg"
       },
       {
         "id": "banner-9",
         "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2022/12/WhatsApp-Image-2022-12-19-at-17.13.23.jpeg",
-        "order": 9
+        "order": 9,
+        "localPath": "data/media/home/WhatsApp-Image-2022-12-19-at-17.13.23.jpeg"
       },
       {
         "id": "banner-10",
         "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2022/12/WhatsApp-Image-2022-12-19-at-09.43.42-1.jpeg",
-        "order": 10
+        "order": 10,
+        "localPath": "data/media/home/WhatsApp-Image-2022-12-19-at-09.43.42-1.jpeg"
       },
       {
         "id": "banner-11",
         "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/04/WhatsApp-Image-2026-04-01-at-10.41.29.jpeg",
-        "order": 11
+        "order": 11,
+        "localPath": "data/media/home/WhatsApp-Image-2026-04-01-at-10.41.29.jpeg"
       },
       {
         "id": "banner-12",
         "imageUrl": "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/11/WhatsApp-Image-2026-11-18-at-09.32.43.jpeg",
-        "order": 12
+        "order": 12,
+        "localPath": "data/media/home/WhatsApp-Image-2026-11-18-at-09.32.43.jpeg"
       }
     ],
     "carousels": [
@@ -78,6 +90,19 @@
           "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-08-at-09.35.09.jpeg",
           "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-08-at-09.35.10.jpeg",
           "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-08-at-09.35.10-1.jpeg"
+        ],
+        "localPaths": [
+          "data/media/home/WhatsApp-Image-2026-06-08-at-09.27.03.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-08-at-09.27.04.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-08-at-09.35.05.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-08-at-09.35.06.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-08-at-09.35.07.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-08-at-09.35.07-1.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-08-at-09.35.08.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-08-at-09.35.08-1.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-08-at-09.35.09.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-08-at-09.35.10.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-08-at-09.35.10-1.jpeg"
         ]
       },
       {
@@ -127,6 +152,52 @@
           "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-09.53.43.jpeg",
           "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-09.53.43-1.jpeg",
           "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-14-at-09.53.43-2.jpeg"
+        ],
+        "localPaths": [
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.14.52-4.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.14.56.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.14.56-1.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.14.56-2.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.14.57.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.14.57-1.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.14.57-2.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.14.58.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.14.58-1.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.14.58-2.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.14.58-3.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.14.59.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.14.59-1.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.14.59-2.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.15.00.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.15.00-1.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.15.01.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.15.01-1.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.15.02.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.15.02-1.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.15.03.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.15.03-1.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.15.04.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.15.04-1.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.15.05.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.15.05-1.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.15.06.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.15.06-1.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.15.07.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.15.07-1.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.15.07-2.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.15.04.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-09.53.40-1.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-09.53.40-2.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-09.53.40-3.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-09.53.41.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-09.53.41-1.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-09.53.41-2.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-09.53.42.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-09.53.42-1.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-09.53.42-2.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-09.53.43.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-09.53.43-1.jpeg",
+          "data/media/home/WhatsApp-Image-2026-06-14-at-10.14.58.jpeg"
         ]
       }
     ],
@@ -169,7 +240,12 @@
       "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2022/10/WhatsApp-Image-2022-10-19-at-11.30.14.jpeg",
       "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2020/11/WhatsApp-Image-2020-11-04-at-12.15.47-1024x768.jpeg"
     ],
-    "sourceUrl": "https://saojoaobatistavilaguarani.com.br/missa-presencial/"
+    "sourceUrl": "https://saojoaobatistavilaguarani.com.br/missa-presencial/",
+    "localPaths": [
+      "data/media/missa-presencial/WhatsApp-Image-2022-11-24-at-18.28.18.jpeg",
+      "data/media/missa-presencial/WhatsApp-Image-2022-10-19-at-11.30.14.jpeg",
+      "data/media/missa-presencial/WhatsApp-Image-2020-11-04-at-12.15.47-1024x768.jpeg"
+    ]
   },
   "pastorais": [
     {
@@ -179,7 +255,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/acao-social/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/acao-social/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "ecc-encontro-de-casais-em-cristo",
@@ -188,7 +267,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/ecc-encontro-de-casais-em-cristo/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/ecc-encontro-de-casais-em-cristo/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "catequese",
@@ -197,7 +279,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/catequese/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/catequese/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "pastoral-da-crisma",
@@ -206,7 +291,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-da-crisma/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-da-crisma/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "iniciacao-a-vida-crista-catequese-adultos",
@@ -222,7 +310,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-do-batismo/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-do-batismo/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "pascom-pastoral-da-comunicacao",
@@ -231,7 +322,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pascom-pastoral-da-comunicacao/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pascom-pastoral-da-comunicacao/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "pastoral-da-crianca",
@@ -240,7 +334,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-da-crianca/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-da-crianca/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "pastoral-do-dizimo",
@@ -249,7 +346,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-do-dizimo/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-do-dizimo/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "pastoral-familiar",
@@ -258,7 +358,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-familiar/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-familiar/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "pastoral-da-liturgia",
@@ -267,7 +370,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-da-liturgia/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-da-liturgia/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "pastoral-da-musica",
@@ -276,7 +382,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-da-musica/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-da-musica/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "mesc-ministros-extraordinarios-da-santa-comunhao",
@@ -285,7 +394,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/mesc-ministros-extraordinarios-da-santa-comunhao/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/mesc-ministros-extraordinarios-da-santa-comunhao/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "campanha-da-mae-peregrina",
@@ -294,7 +406,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/campanha-da-mae-peregrina/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/campanha-da-mae-peregrina/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "legiao-de-maria",
@@ -303,7 +418,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/legiao-de-maria/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/legiao-de-maria/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "jb-teen",
@@ -312,7 +430,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/jb-teen/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/jb-teen/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "setor-juventude",
@@ -321,7 +442,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/setor-juventude/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/setor-juventude/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "tecelas-do-amor-maior",
@@ -330,7 +454,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/tecelas-do-amor-maior/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/tecelas-do-amor-maior/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "pastoral-dos-vicentinos",
@@ -339,7 +466,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-dos-vicentinos/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/pastoral-dos-vicentinos/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "terco-dos-homens",
@@ -348,7 +478,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/terco-dos-homens/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/terco-dos-homens/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "apostolado-da-oracao",
@@ -357,7 +490,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/apostolado-da-oracao/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/apostolado-da-oracao/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "oficina-de-oracao-e-vida",
@@ -366,7 +502,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/oficina-de-oracao-e-vida/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/oficina-de-oracao-e-vida/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "comunidade-nossa-senhora-da-esperanca",
@@ -375,7 +514,10 @@
       "images": [
         "https://saojoaobatistavilaguarani.com.br/wp-content/uploads/2019/06/Logo3.jpg"
       ],
-      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/comunidade-nossa-senhora-da-esperanca/"
+      "sourceUrl": "https://saojoaobatistavilaguarani.com.br/pastorais/comunidade-nossa-senhora-da-esperanca/",
+      "localPaths": [
+        "data/media/pastorais/Logo3.jpg"
+      ]
     },
     {
       "id": "renovacao-carismatica-catolica-rcc",

@@ -1,0 +1,27 @@
+.hint {
+  font-size: 13px;
+  color: #777;
+  margin-top: 12px;
+}
+
+.modules {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  text-align: left;
+}
+
+.moduleLink {
+  padding: 10px 14px;
+  border: 1px solid #ddd5d3;
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.moduleLink:hover {
+  background-color: #f6f4f3;
+}

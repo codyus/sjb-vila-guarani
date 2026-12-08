@@ -1,20 +1,21 @@
 "use client";
 
 import { signOut } from "firebase/auth";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { getFirebaseAuth } from "@/lib/firebaseClient";
 import { useAdminAuth } from "./AdminAuthContext";
-import styles from "./login/login.module.css";
+import loginStyles from "./login/login.module.css";
+import styles from "./admin-home.module.css";
 
 export const dynamic = "force-dynamic";
 
 
 /**
  * Shell do painel administrativo: redireciona para /admin/login quando
- * não há usuário logado ou quando o e-mail não é superadmin. As telas
- * de gestão de conteúdo (pastorais, notícias, páginas) entram aqui
- * como próximos módulos — por ora é só a confirmação de acesso.
+ * não há usuário logado ou quando o e-mail não é superadmin. Lista os
+ * módulos de gestão de conteúdo disponíveis.
  */
 export default function AdminHomePage() {
   const { user, loading, isSuperAdmin } = useAdminAuth();
@@ -27,21 +28,23 @@ export default function AdminHomePage() {
   }, [loading, user, isSuperAdmin, router]);
 
   if (loading || !user || isSuperAdmin !== true) {
-    return <div className={styles.wrapper}>Carregando…</div>;
+    return <div className={loginStyles.wrapper}>Carregando…</div>;
   }
 
   return (
-    <div className={styles.wrapper}>
-      <div className={styles.card}>
-        <h1 className={styles.title}>Painel administrativo</h1>
+    <div className={loginStyles.wrapper}>
+      <div className={loginStyles.card}>
+        <h1 className={loginStyles.title}>Painel administrativo</h1>
         <p>Olá, {user.email}. Acesso de superadministrador confirmado.</p>
-        <p style={{ fontSize: 13, color: "#777", marginTop: 12 }}>
-          Módulos de gestão de conteúdo (pastorais, notícias, páginas) chegam
-          nas próximas entregas.
-        </p>
+        <p className={styles.hint}>Módulos de gestão de conteúdo disponíveis:</p>
+        <div className={styles.modules}>
+          <Link href="/admin/noticias" className={styles.moduleLink}>
+            Notícias — relacionadas
+          </Link>
+        </div>
         <button
           type="button"
-          className={styles.secondaryButton}
+          className={loginStyles.secondaryButton}
           onClick={() => signOut(getFirebaseAuth())}
         >
           Sair

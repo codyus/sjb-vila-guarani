@@ -27,7 +27,7 @@ export default function PostCard({ post }: PostCardProps) {
           {post.dateRelative && <> · {post.dateRelative}</>}
         </span>
         <h2 className={styles.title}>{post.title}</h2>
-        <p className={styles.excerpt}>{post.excerpt}</p>
+        <p className={styles.excerpt}>{post.summary ?? post.excerpt}</p>
       </div>
     </Link>
   );

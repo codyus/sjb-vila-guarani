@@ -5,6 +5,8 @@
 }
 
 .date {
+  display: block;
+  margin-top: 20px;
   font-size: 13px;
   color: #888;
 }

@@ -58,6 +58,27 @@
   background-color: rgba(255, 255, 255, 0.25);
 }
 
+.whatsappLink {
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
+}
+
+.whatsappIcon {
+  align-items: center;
+  background-color: rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  color: #f5f1f1;
+  display: flex;
+  height: 32px;
+  justify-content: center;
+  width: 32px;
+}
+
+.whatsappLink:hover .whatsappIcon {
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
 .copyright {
   text-align: center;
   margin-top: 32px;

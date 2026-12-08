@@ -1,4 +1,5 @@
 import styles from "./mass-schedule.module.css";
+import { splitScheduleLine } from "@/lib/splitScheduleLine";
 
 interface MassScheduleProps {
   title?: string;
@@ -14,11 +15,15 @@ export default function MassSchedule({ title, schedule }: MassScheduleProps) {
     <section className={styles.section}>
       <h2 className={styles.title}>{title || "Horário das Missas"}</h2>
       <div className={styles.grid}>
-        {schedule.map((line, index) => (
-          <div className={styles.card} key={index}>
-            <p className={styles.time}>{line}</p>
-          </div>
-        ))}
+        {schedule.map((line, index) => {
+          const { day, time } = splitScheduleLine(line);
+          return (
+            <div className={styles.card} key={index}>
+              {day && <p className={styles.day}>{day}</p>}
+              <p className={styles.time}>{time}</p>
+            </div>
+          );
+        })}
       </div>
     </section>
   );

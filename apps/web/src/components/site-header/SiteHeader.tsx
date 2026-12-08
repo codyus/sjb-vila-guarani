@@ -22,14 +22,10 @@ export default function SiteHeader({ menu }: SiteHeaderProps) {
         <Link href="/" className={styles.logo}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`${process.env.NEXT_PUBLIC_API_URL}/media/site/logo-sjb-icon.png`}
-            alt="Logotipo da Paróquia São João Batista"
-            className={styles.logoImage}
+            src={`${process.env.NEXT_PUBLIC_API_URL}/media/site/logo-sjb-header.jpg`}
+            alt="Paróquia São João Batista - Vila Guarani"
+            className={styles.logoImageFull}
           />
-          <span className={styles.logoText}>
-            <span className={styles.logoTitle}>{menu.logo.title}</span>
-            <span className={styles.logoSubtitle}>{menu.logo.subtitle}</span>
-          </span>
         </Link>
         <button
           type="button"

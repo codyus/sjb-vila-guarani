@@ -46,6 +46,13 @@
   flex-shrink: 0;
 }
 
+.logoImageFull {
+  height: 48px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 .logoText {
   display: flex;
   flex-direction: column;

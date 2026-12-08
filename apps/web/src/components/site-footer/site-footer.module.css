@@ -21,10 +21,19 @@
   margin-bottom: 12px;
 }
 
-.logoImage {
-  max-width: 220px;
-  height: auto;
+.logoBox {
+  display: inline-block;
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 10px 16px;
   margin-bottom: 16px;
+}
+
+.logoImage {
+  display: block;
+  max-width: 220px;
+  width: 100%;
+  height: auto;
 }
 
 .column p,

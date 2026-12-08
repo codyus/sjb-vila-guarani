@@ -1,14 +1,14 @@
 /**
  * Servidor Express do back-end da Paróquia São João Batista da Vila
  * Guarani. Expõe uma API REST (GET /api/home, /api/menu, /api/pastorais,
- * /api/missa-presencial) e serve as mídias locais em /media — nunca o
- * front-end acessa o domínio antigo (saojoaobatistavilaguarani.com.br),
- * só este back-end.
+ * /api/missa-presencial) — nunca o front-end acessa o domínio antigo
+ * (saojoaobatistavilaguarani.com.br), só este back-end. Mídia (fotos,
+ * logos) é servida direto de um bucket público dedicado no GCS, não
+ * passa por aqui (ver apps/api/src/utils/mediaUrl.ts).
  */
 import cors from "cors";
 import express from "express";
-import fs from "fs";
-import { MEDIA_DIR, PORT, WEB_ORIGIN } from "./config";
+import { PORT, WEB_ORIGIN } from "./config";
 import homeRouter from "./routes/home";
 import menuRouter from "./routes/menu";
 import missaPresencialRouter from "./routes/missaPresencial";
@@ -31,18 +31,6 @@ app.use("/api/missa-presencial", missaPresencialRouter);
 app.use("/api/pastorais", pastoraisRouter);
 app.use("/api/posts", postsRouter);
 app.use("/api/admin", adminRouter);
-
-if (!fs.existsSync(MEDIA_DIR)) {
-  // eslint-disable-next-line no-console
-  console.warn(`[api] Diretório de mídia não encontrado: ${MEDIA_DIR}`);
-}
-app.use(
-  "/media",
-  express.static(MEDIA_DIR, {
-    maxAge: "7d",
-    immutable: true,
-  })
-);
 
 app.use((_req, res) => {
   res.status(404).json({ error: "Rota não encontrada" });

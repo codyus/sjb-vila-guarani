@@ -1,4 +1,5 @@
 import type { MenuData } from "@/lib/types";
+import { mediaUrl } from "@/lib/media";
 import styles from "./site-footer.module.css";
 import FooterMap from "@/components/footer-map/FooterMap";
 import SocialIcon, { type SocialIconName } from "@/components/social-icon/SocialIcon";
@@ -16,7 +17,7 @@ export default function SiteFooter({ menu, copyright }: SiteFooterProps) {
         <div className={styles.column}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`${process.env.NEXT_PUBLIC_API_URL}/media/site/logo-sjb.png`}
+            src={mediaUrl("site/logo-sjb.png")}
             alt="Paróquia São João Batista - Vila Guarani"
             className={styles.logoImage}
           />

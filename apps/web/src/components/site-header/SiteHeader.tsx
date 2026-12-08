@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { MenuData } from "@/lib/types";
+import { mediaUrl } from "@/lib/media";
 import styles from "./site-header.module.css";
 import { useMobileMenu } from "./useMobileMenu";
 
@@ -22,7 +23,7 @@ export default function SiteHeader({ menu }: SiteHeaderProps) {
         <Link href="/" className={styles.logo}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`${process.env.NEXT_PUBLIC_API_URL}/media/site/logo-sjb-header.jpg`}
+            src={mediaUrl("site/logo-sjb-header.jpg")}
             alt="Paróquia São João Batista - Vila Guarani"
             className={styles.logoImageFull}
           />

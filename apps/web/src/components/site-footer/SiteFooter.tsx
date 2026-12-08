@@ -14,14 +14,12 @@ export default function SiteFooter({ menu, copyright }: SiteFooterProps) {
       <FooterMap />
       <div className={styles.content}>
         <div className={styles.column}>
-          <div className={styles.logoBox}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`${process.env.NEXT_PUBLIC_API_URL}/media/site/logo-sjb-header.jpg`}
-              alt="Paróquia São João Batista - Vila Guarani"
-              className={styles.logoImage}
-            />
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`${process.env.NEXT_PUBLIC_API_URL}/media/site/logo-sjb.png`}
+            alt="Paróquia São João Batista - Vila Guarani"
+            className={styles.logoImage}
+          />
           <p>{menu.topBar.address}</p>
           <p>{menu.topBar.phone}</p>
         </div>

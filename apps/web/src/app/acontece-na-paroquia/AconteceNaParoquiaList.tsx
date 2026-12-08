@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import PostCard from "@/components/post-card/PostCard";
 import styles from "./acontece-na-paroquia.module.css";
 import type { PostSummary } from "@/lib/types";
+import { normalizeSearchText } from "@/lib/normalizeSearchText";
 
 interface AconteceNaParoquiaListProps {
   posts: PostSummary[];
@@ -22,12 +23,12 @@ export default function AconteceNaParoquiaList({ posts }: AconteceNaParoquiaList
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const filtered = useMemo(() => {
-    const term = search.trim().toLowerCase();
+    const term = normalizeSearchText(search.trim());
     if (!term) return posts;
     return posts.filter(
       (post) =>
-        post.title.toLowerCase().includes(term) ||
-        post.excerpt.toLowerCase().includes(term)
+        normalizeSearchText(post.title).includes(term) ||
+        normalizeSearchText(post.excerpt).includes(term)
     );
   }, [posts, search]);
 

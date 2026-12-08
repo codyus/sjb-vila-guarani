@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import styles from "./pastorais.module.css";
 import PastoralCard from "@/components/pastoral-card/PastoralCard";
 import type { Pastoral } from "@/lib/types";
+import { normalizeSearchText } from "@/lib/normalizeSearchText";
 
 interface PastoraisLayoutProps {
   pastorais: Pastoral[];
@@ -31,10 +32,10 @@ export default function PastoraisLayout({ pastorais }: PastoraisLayoutProps) {
   );
 
   const filteredSorted = useMemo(() => {
-    const term = search.trim().toLowerCase();
+    const term = normalizeSearchText(search.trim());
     if (!term) return sortedPastorais;
     return sortedPastorais.filter((pastoral) =>
-      pastoral.title.toLowerCase().includes(term)
+      normalizeSearchText(pastoral.title).includes(term)
     );
   }, [sortedPastorais, search]);
 

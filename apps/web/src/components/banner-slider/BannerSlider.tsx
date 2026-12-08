@@ -11,7 +11,7 @@ interface BannerSliderProps {
 
 export default function BannerSlider({ banners }: BannerSliderProps) {
   const slides = banners.filter((banner) => Boolean(banner.image));
-  const { activeIndex, next, prev, goTo } = useBannerSlider(slides.length);
+  const { activeIndex, next, prev, goTo, intervalMs } = useBannerSlider(slides.length);
 
   if (slides.length === 0) {
     return null;
@@ -19,47 +19,80 @@ export default function BannerSlider({ banners }: BannerSliderProps) {
 
   return (
     <div className={styles.wrapper}>
-      {slides.map((banner, index) => (
-        <div
-          key={banner.id}
-          className={`${styles.slide} ${index === activeIndex ? styles.slideActive : ""}`}
+      <div className={styles.stage}>
+        {slides.map((banner, index) => (
+          <div
+            key={banner.id}
+            className={`${styles.slide} ${index === activeIndex ? styles.slideActive : ""}`}
+          >
+            <Image
+              src={banner.image as string}
+              alt={`Banner da paróquia ${banner.order}`}
+              fill
+              priority={index === 0}
+              sizes="100vw"
+            />
+          </div>
+        ))}
+
+        <button
+          type="button"
+          className={`${styles.arrow} ${styles.arrowPrev}`}
+          onClick={prev}
+          aria-label="Banner anterior"
         >
-          <Image
-            src={banner.image as string}
-            alt={`Banner da paróquia ${banner.order}`}
-            fill
-            priority={index === 0}
-            sizes="100vw"
-          />
-        </div>
-      ))}
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path
+              d="M15 4l-8 8 8 8"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+        <button
+          type="button"
+          className={`${styles.arrow} ${styles.arrowNext}`}
+          onClick={next}
+          aria-label="Próximo banner"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path
+              d="M9 4l8 8-8 8"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
 
-      <button
-        type="button"
-        className={`${styles.arrow} ${styles.arrowPrev}`}
-        onClick={prev}
-        aria-label="Banner anterior"
-      >
-        ‹
-      </button>
-      <button
-        type="button"
-        className={`${styles.arrow} ${styles.arrowNext}`}
-        onClick={next}
-        aria-label="Próximo banner"
-      >
-        ›
-      </button>
-
-      <div className={styles.dots}>
+      {/* Indicadores fora da imagem, como barras com timer visível: cada
+          barra preenche ao longo do tempo de exibição do slide (10s) e
+          reinicia a cada troca, manual ou automática. */}
+      <div className={styles.bars} role="tablist" aria-label="Selecionar banner">
         {slides.map((banner, index) => (
           <button
             key={banner.id}
             type="button"
-            className={`${styles.dot} ${index === activeIndex ? styles.dotActive : ""}`}
+            role="tab"
+            aria-selected={index === activeIndex}
+            className={`${styles.bar} ${index === activeIndex ? styles.barActive : ""}`}
             aria-label={`Ir para o banner ${index + 1}`}
             onClick={() => goTo(index)}
-          />
+          >
+            {index === activeIndex && (
+              <span
+                key={activeIndex}
+                className={styles.barFill}
+                style={{ animationDuration: `${intervalMs}ms` }}
+              />
+            )}
+          </button>
         ))}
       </div>
     </div>

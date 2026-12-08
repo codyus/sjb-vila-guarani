@@ -6,7 +6,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 
-export function useBannerSlider(totalSlides: number, intervalMs = 5000) {
+export function useBannerSlider(totalSlides: number, intervalMs = 10000) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   const goTo = useCallback(
@@ -24,7 +24,9 @@ export function useBannerSlider(totalSlides: number, intervalMs = 5000) {
     if (totalSlides <= 1) return;
     const timer = setInterval(next, intervalMs);
     return () => clearInterval(timer);
-  }, [next, intervalMs, totalSlides]);
+    // Reinicia a contagem (e a animação visual da barra) sempre que o
+    // slide ativo muda, seja por autoplay ou por navegação manual.
+  }, [next, intervalMs, totalSlides, activeIndex]);
 
-  return { activeIndex, next, prev, goTo };
+  return { activeIndex, next, prev, goTo, intervalMs };
 }

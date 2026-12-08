@@ -1,9 +1,13 @@
 .wrapper {
+  width: 100%;
+  background-color: #1c1c1c;
+}
+
+.stage {
   position: relative;
   width: 100%;
   height: 70vh;
   overflow: hidden;
-  background-color: #1c1c1c;
 }
 
 .slide {
@@ -21,39 +25,67 @@
   object-fit: contain;
 }
 
-.dots {
-  position: absolute;
-  bottom: 16px;
-  left: 0;
-  right: 0;
+/* Indicadores em barra, FORA da área da imagem (abaixo do stage), para que
+   o banner seja visto por completo sem nada sobreposto. */
+.bars {
   display: flex;
   justify-content: center;
-  gap: 8px;
-  z-index: 2;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background-color: #141414;
 }
 
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+.bar {
+  position: relative;
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
   border: none;
-  background-color: rgba(255, 255, 255, 0.5);
-  cursor: pointer;
   padding: 0;
+  cursor: pointer;
+  background-color: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+  transition: background-color 0.2s ease;
 }
 
-.dotActive {
+.bar:hover {
+  background-color: rgba(255, 255, 255, 0.4);
+}
+
+.barActive {
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+.barFill {
+  position: absolute;
+  inset: 0;
+  width: 0%;
   background-color: var(--color-accent);
+  animation-name: barFillTimer;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes barFillTimer {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
 }
 
 .arrow {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background-color: rgba(120, 64, 63, 0.55);
   color: #ffffff;
   border: none;
-  font-size: 20px;
   width: 40px;
   height: 40px;
   border-radius: 50%;

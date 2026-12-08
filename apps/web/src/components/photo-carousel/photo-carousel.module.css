@@ -24,6 +24,7 @@
   position: relative;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
 }
 
@@ -33,6 +34,12 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   padding-bottom: 8px;
+}
+
+.trackCentered {
+  justify-content: center;
+  overflow-x: visible;
+  flex-wrap: wrap;
 }
 
 .track::-webkit-scrollbar {

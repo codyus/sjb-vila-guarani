@@ -11,7 +11,7 @@ interface PhotoCarouselProps {
 }
 
 export default function PhotoCarousel({ title, eventDates, images }: PhotoCarouselProps) {
-  const { trackRef, scrollNext, scrollPrev } = usePhotoCarousel();
+  const { trackRef, scrollNext, scrollPrev, canScroll } = usePhotoCarousel(images.length);
 
   if (images.length === 0) {
     return null;
@@ -24,15 +24,20 @@ export default function PhotoCarousel({ title, eventDates, images }: PhotoCarous
         <p className={styles.eventDates}>{eventDates.join(" · ")}</p>
       )}
       <div className={styles.carouselRow}>
-        <button
-          type="button"
-          className={styles.navButton}
-          onClick={scrollPrev}
-          aria-label="Fotos anteriores"
+        {canScroll && (
+          <button
+            type="button"
+            className={styles.navButton}
+            onClick={scrollPrev}
+            aria-label="Fotos anteriores"
+          >
+            ‹
+          </button>
+        )}
+        <div
+          className={`${styles.track} ${canScroll ? "" : styles.trackCentered}`}
+          ref={trackRef}
         >
-          ‹
-        </button>
-        <div className={styles.track} ref={trackRef}>
           {images.map((image, index) => (
             <div className={styles.item} key={image}>
               <Image
@@ -44,14 +49,16 @@ export default function PhotoCarousel({ title, eventDates, images }: PhotoCarous
             </div>
           ))}
         </div>
-        <button
-          type="button"
-          className={styles.navButton}
-          onClick={scrollNext}
-          aria-label="Próximas fotos"
-        >
-          ›
-        </button>
+        {canScroll && (
+          <button
+            type="button"
+            className={styles.navButton}
+            onClick={scrollNext}
+            aria-label="Próximas fotos"
+          >
+            ›
+          </button>
+        )}
       </div>
     </section>
   );

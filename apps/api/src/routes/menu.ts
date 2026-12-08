@@ -14,7 +14,7 @@ router.get("/", (_req, res) => {
       subtitle: "Vila Guarani",
     },
     topBar: {
-      address: "Av. do Café, 688 - Vl Guarani - São Paulo",
+      address: "Av. do Café, 688 - Vl Guarani - CEP 04311-001 - São Paulo",
       phone: "(11) 2275-4651",
       whatsapp: "11-99166-5132",
     },

@@ -5,6 +5,7 @@ import type { MenuData } from "@/lib/types";
 import { mediaUrl } from "@/lib/media";
 import styles from "./site-header.module.css";
 import { useMobileMenu } from "./useMobileMenu";
+import { useLayoutEffect } from "react";
 
 interface SiteHeaderProps {
   menu: MenuData;
@@ -14,6 +15,28 @@ export default function SiteHeader({ menu }: SiteHeaderProps) {
   const { isOpen, toggle, close } = useMobileMenu();
   const whatsappDigits = menu.topBar.whatsapp.replace(/\D/g, "");
   const whatsappHref = `https://wa.me/55${whatsappDigits}`;
+
+  useLayoutEffect(() => {
+    const header = document.getElementById("site-header");
+    if (!header) return;
+
+    const updateHeaderHeight = () => {
+      document.documentElement.style.setProperty(
+        "--site-header-height",
+        `${header.getBoundingClientRect().height}px`
+      );
+    };
+
+    updateHeaderHeight();
+    const observer = new ResizeObserver(updateHeaderHeight);
+    observer.observe(header);
+    window.addEventListener("resize", updateHeaderHeight);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateHeaderHeight);
+    };
+  }, [isOpen]);
 
   return (
     <header id="site-header" className={styles.wrapper}>

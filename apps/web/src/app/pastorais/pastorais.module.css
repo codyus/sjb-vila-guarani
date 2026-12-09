@@ -79,7 +79,7 @@
 }
 
 .anchor {
-  scroll-margin-top: 140px;
+  scroll-margin-top: calc(var(--site-header-height, 100px) + var(--anchor-scroll-gap, 16px));
 }
 
 .anchor:not(:last-child) {

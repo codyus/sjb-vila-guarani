@@ -1,0 +1,13 @@
+.content {
+  color: inherit;
+  font-size: inherit;
+  line-height: 1.7;
+}
+
+.content :global(p) { margin: 0 0 1rem; }
+.content :global(p:last-child) { margin-bottom: 0; }
+.content :global(h2), .content :global(h3) { margin: 1.25rem 0 0.6rem; }
+.content :global(ul), .content :global(ol) { padding-left: 1.4rem; }
+.content :global(a) { color: inherit; text-decoration: underline; }
+.content :global(blockquote) { margin: 1rem 0; padding-left: 1rem; border-left: 3px solid currentColor; }
+.content :global(img) { max-width: 100%; height: auto; }

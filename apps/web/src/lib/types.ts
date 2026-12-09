@@ -61,10 +61,21 @@ export interface HomeData {
   horarioMissas: HorarioMissas;
 }
 
+export interface MissaPresencialGroup {
+  id: string;
+  title: string;
+  subtitle: string;
+  contentHtml: string;
+  order: number;
+  hidden: boolean;
+}
+
 export interface MissaPresencialData {
   id: string;
   title: string;
   body: string;
+  introHtml: string;
+  groups: MissaPresencialGroup[];
   images: string[];
 }
 

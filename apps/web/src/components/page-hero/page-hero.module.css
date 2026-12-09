@@ -51,6 +51,16 @@
   text-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
 }
 
+.summary {
+  margin: 0 0 28px;
+  max-width: 620px;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: clamp(15px, 2vw, 18px);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

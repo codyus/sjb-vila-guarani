@@ -1,10 +1,15 @@
 import type { NextFunction, Request, Response } from "express";
 import { adminAuth, firestore } from "../firebaseAdmin";
 
+export type AdminRole = "admin" | "superadmin";
+
 export interface AuthenticatedUser {
   uid: string;
   email: string;
+  /** undefined quando o e-mail não está na coleção `superadmins`. */
+  role?: AdminRole;
   isSuperAdmin: boolean;
+  isAdmin: boolean;
 }
 
 declare module "express-serve-static-core" {
@@ -15,10 +20,11 @@ declare module "express-serve-static-core" {
 
 /**
  * Verifica o ID token do Firebase Auth enviado em
- * `Authorization: Bearer <token>` e checa se o e-mail do usuário está
- * na coleção `superadmins` do Firestore. Por ora só existe o papel
- * "superadmin" (acesso irrestrito); outros papéis podem ser
- * adicionados depois sem mudar o contrato desta função.
+ * `Authorization: Bearer *** e checa se o e-mail do usuário está
+ * na coleção `superadmins` do Firestore. Cada documento tem um campo
+ * `role: 'admin' | 'superadmin'`; documentos antigos (criados antes
+ * desse campo existir) são tratados como 'superadmin' para manter
+ * compatibilidade com quem já tinha acesso.
  */
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   const header = req.headers.authorization;
@@ -37,12 +43,17 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       return;
     }
 
-    const superAdminDoc = await firestore.collection("superadmins").doc(email).get();
+    const adminDoc = await firestore.collection("superadmins").doc(email).get();
+    const role: AdminRole | undefined = adminDoc.exists
+      ? ((adminDoc.data()?.role as AdminRole | undefined) ?? "superadmin")
+      : undefined;
 
     req.user = {
       uid: decoded.uid,
       email,
-      isSuperAdmin: superAdminDoc.exists,
+      role,
+      isSuperAdmin: role === "superadmin",
+      isAdmin: role === "admin" || role === "superadmin",
     };
     next();
   } catch (error) {
@@ -51,7 +62,16 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   }
 }
 
-/** Usar depois de requireAuth: exige que o usuário seja superadmin. */
+/** Usar depois de requireAuth: exige papel admin OU superadmin. */
+export function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  if (!req.user?.isAdmin) {
+    res.status(403).json({ error: "Acesso restrito a administradores" });
+    return;
+  }
+  next();
+}
+
+/** Usar depois de requireAuth: exige papel superadmin (ex: exclusões). */
 export function requireSuperAdmin(req: Request, res: Response, next: NextFunction) {
   if (!req.user?.isSuperAdmin) {
     res.status(403).json({ error: "Acesso restrito a superadministradores" });

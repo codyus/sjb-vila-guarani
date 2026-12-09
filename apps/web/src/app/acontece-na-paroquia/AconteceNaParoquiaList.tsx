@@ -6,7 +6,6 @@ import PageHero from "@/components/page-hero/PageHero";
 import styles from "./acontece-na-paroquia.module.css";
 import type { PostSummary } from "@/lib/types";
 import { normalizeSearchText } from "@/lib/normalizeSearchText";
-import { mediaUrl } from "@/lib/media";
 
 interface AconteceNaParoquiaListProps {
   posts: PostSummary[];
@@ -40,8 +39,9 @@ export default function AconteceNaParoquiaList({ posts }: AconteceNaParoquiaList
   return (
     <>
       <PageHero
-        imageUrl={mediaUrl("contato/fachada-igreja.jpg")}
-        imageAlt="Fachada da Paróquia São João Batista da Vila Guarani"
+        imageUrl="/images/acontece-paroquia-hero.jpg"
+        imageAlt="Interior da Paróquia São João Batista da Vila Guarani com o altar e a cruz em destaque"
+        imagePosition="cross"
         title="Acontece na Paróquia"
       >
         <div className={styles.heroSearch}>

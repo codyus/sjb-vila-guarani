@@ -9,6 +9,7 @@ import PhotoCarousel from "@/components/photo-carousel/PhotoCarousel";
 import ParishIntro from "@/components/parish-intro/ParishIntro";
 import PriestsSection from "@/components/priests-section/PriestsSection";
 import MassSchedule from "@/components/mass-schedule/MassSchedule";
+import BannerSlider from "@/components/banner-slider/BannerSlider";
 
 /**
  * Componente de servidor que busca todos os dados da home na API própria
@@ -50,6 +51,7 @@ export default async function HomeView() {
             </a>
           ))}
         </PageHero>
+        <BannerSlider banners={home.banners} />
         <ParishIntro title={content.intro.title} paragraphs={[content.intro.text]} />
         {home.carousels.map((carousel, index) => (
           <PhotoCarousel

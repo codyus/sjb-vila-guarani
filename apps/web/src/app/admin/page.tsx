@@ -44,6 +44,9 @@ export default function AdminHomePage() {
           <Link href="/admin/home-hero" className={styles.moduleLink}>
             Hero da home
           </Link>
+          <Link href="/admin/home-banners" className={styles.moduleLink}>
+            Banners da home
+          </Link>
           <Link href="/admin/pastorais" className={styles.moduleLink}>
             Pastorais
           </Link>

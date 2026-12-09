@@ -21,6 +21,8 @@ export default async function PastoraisView() {
           eyebrow="Vida comunitária"
           title="Pastorais e Movimentos"
           subtitle="Cada pastoral é um jeito diferente de viver e servir a nossa fé. Encontre a sua e faça parte."
+          backgroundImage="/images/pastorais-comunidade.jpg"
+          backgroundAlt="Comunidade reunida na igreja durante uma celebração"
         />
         <PastoraisLayout pastorais={pastorais} />
       </main>

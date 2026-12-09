@@ -13,6 +13,7 @@ import { getBlogPosts, getHome } from "../data/repository";
 import { listAllCustomPosts } from "../data/customPosts";
 import { listAllPastorais } from "../data/pastoraisRepository";
 import { listAllHomeBanners } from "../data/bannersRepository";
+import { listAllHomeCarousels } from "../data/carouselsRepository";
 import { formatLegacyDate } from "../utils/dateFormat";
 import { getNavigationStats } from "../services/gaStats";
 
@@ -57,18 +58,26 @@ async function lastPostTimestamp(): Promise<number | null> {
 }
 
 router.get("/", requireAuth, requireAdmin, async (_req, res) => {
-  const [lastPostMs, pastorais, homeBanners, errorsLast30Days, navigationStats] = await Promise.all([
+  const [lastPostMs, pastorais, homeBanners, homeCarousels, errorsLast30Days, navigationStats] = await Promise.all([
     lastPostTimestamp(),
     listAllPastorais(),
     listAllHomeBanners(),
+    listAllHomeCarousels(),
     countErrorsLastDays(ERROR_WINDOW_DAYS),
     getNavigationStats(30),
   ]);
   const home = getHome();
   const configuredBannerImages = homeBanners.filter((banner) => !banner.hidden).length;
   const legacyBannerImages = home.banners.length;
-  const carouselImages = home.carousels.reduce((total, carousel) => total + (carousel.localPaths?.length ?? 0), 0);
-  const homeImagesCount = configuredBannerImages > 0 ? configuredBannerImages : legacyBannerImages;
+
+  const configuredCarouselImages = homeCarousels
+    .filter((c) => !c.hidden)
+    .reduce((total, c) => total + c.images.length, 0);
+  const legacyCarouselImages = home.carousels.reduce((total, carousel) => total + (carousel.localPaths?.length ?? 0), 0);
+
+  const homeImagesCount = (homeBanners.length > 0 ? configuredBannerImages : legacyBannerImages) +
+    (homeCarousels.length > 0 ? configuredCarouselImages : legacyCarouselImages);
+
   const daysSinceLastPost = lastPostMs === null ? null : Math.floor((Date.now() - lastPostMs) / (24 * 60 * 60 * 1000));
 
   res.json({
@@ -77,8 +86,7 @@ router.get("/", requireAuth, requireAdmin, async (_req, res) => {
     pastoraisCount: pastorais.length,
     pastoraisVisibleCount: pastorais.filter((p) => !p.hidden).length,
     homeImagesCount,
-    carouselImagesCount: carouselImages,
-    homeCarouselImagesCount: configuredBannerImages,
+    carouselImagesCount: homeCarousels.length > 0 ? configuredCarouselImages : legacyCarouselImages,
     errorsLast30Days,
     errorsWindowDays: ERROR_WINDOW_DAYS,
     navigationStats,

@@ -14,6 +14,14 @@ import {
   setHomeBanners,
   updateHomeBanner,
 } from "../data/bannersRepository";
+import {
+  createHomeCarousel,
+  deleteHomeCarousel,
+  getHomeCarousel,
+  listAllHomeCarousels,
+  setHomeCarousels,
+  updateHomeCarousel,
+} from "../data/carouselsRepository";
 import { logAdminAction } from "../services/auditLog";
 import { toMediaUrl, toMediaUrls } from "../utils/mediaUrl";
 
@@ -329,6 +337,80 @@ router.delete("/home-banners/:id", requireAuth, requireSuperAdmin, async (req, r
   }
   await deleteHomeBanner(req.params.id);
   await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "delete", entityType: "homeBanner", entityId: req.params.id, before });
+  res.json({ ok: true });
+});
+
+/** Lista e gerencia os carrosséis de fotos que aparecem na home (galerias). */
+router.get("/home-carousels", requireAuth, requireAdmin, async (_req, res) => {
+  let configured = await listAllHomeCarousels();
+  if (configured.length === 0) {
+    const home = getHome();
+    await setHomeCarousels(
+      home.carousels.map((c, index) => ({
+        id: c.id,
+        images: toMediaUrls(c.localPaths ?? []),
+        order: index,
+        hidden: false,
+      }))
+    );
+    configured = await listAllHomeCarousels();
+  }
+  res.json(configured);
+});
+
+router.post("/home-carousels", requireAuth, requireAdmin, async (req, res) => {
+  const images = Array.isArray(req.body?.images) ? req.body.images.filter((img: unknown) => typeof img === "string" && img.trim()) : [];
+  if (images.length < 3) {
+    res.status(400).json({ error: "Um carrossel deve ter pelo menos 3 imagens visíveis" });
+    return;
+  }
+  const created = await createHomeCarousel({ images });
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "create", entityType: "homeCarousel", entityId: created.id, after: created });
+  res.status(201).json(created);
+});
+
+router.patch("/home-carousels/:id", requireAuth, requireAdmin, async (req, res) => {
+  const before = await getHomeCarousel(req.params.id);
+  if (!before) {
+    res.status(404).json({ error: "Carrossel não encontrado" });
+    return;
+  }
+  const patch: Record<string, unknown> = {};
+  if (req.body?.images !== undefined) {
+    const images = Array.isArray(req.body.images) ? req.body.images.filter((img: unknown) => typeof img === "string" && img.trim()) : [];
+    if (images.length < 3) {
+      res.status(400).json({ error: "Um carrossel deve ter pelo menos 3 imagens visíveis" });
+      return;
+    }
+    patch.images = images;
+  }
+  if (req.body?.order !== undefined) {
+    if (typeof req.body.order !== "number") {
+      res.status(400).json({ error: "order deve ser numérico" });
+      return;
+    }
+    patch.order = req.body.order;
+  }
+  if (req.body?.hidden !== undefined) {
+    if (typeof req.body.hidden !== "boolean") {
+      res.status(400).json({ error: "hidden deve ser booleano" });
+      return;
+    }
+    patch.hidden = req.body.hidden;
+  }
+  const updated = await updateHomeCarousel(req.params.id, patch);
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "update", entityType: "homeCarousel", entityId: req.params.id, before, after: updated });
+  res.json(updated);
+});
+
+router.delete("/home-carousels/:id", requireAuth, requireSuperAdmin, async (req, res) => {
+  const before = await getHomeCarousel(req.params.id);
+  if (!before) {
+    res.status(404).json({ error: "Carrossel não encontrado" });
+    return;
+  }
+  await deleteHomeCarousel(req.params.id);
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "delete", entityType: "homeCarousel", entityId: req.params.id, before });
   res.json({ ok: true });
 });
 

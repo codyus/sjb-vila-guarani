@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { getHome } from "../data/repository";
 import { listAllHomeBanners } from "../data/bannersRepository";
+import { listAllHomeCarousels } from "../data/carouselsRepository";
 import { fallbackHomeHero, getHomeHero, type HomeHero } from "../data/siteConfig";
 import { toMediaUrl, toMediaUrls } from "../utils/mediaUrl";
 
@@ -39,6 +40,25 @@ router.get("/", async (_req, res) => {
           image: toMediaUrl(banner.localPath),
         }));
 
+  let configuredCarousels: Awaited<ReturnType<typeof listAllHomeCarousels>> = [];
+  try {
+    configuredCarousels = await listAllHomeCarousels();
+  } catch (error) {
+    console.error("Falha ao buscar carrosséis administráveis, usando fallback:", error);
+  }
+
+  const carousels = configuredCarousels.length > 0
+    ? configuredCarousels
+        .filter((c) => !c.hidden)
+        .map((c) => ({
+          id: c.id,
+          images: c.images,
+        }))
+    : home.carousels.map((carousel) => ({
+        id: carousel.id,
+        images: toMediaUrls(carousel.localPaths ?? []),
+      }));
+
   res.json({
     id: home.id,
     hero,
@@ -47,10 +67,7 @@ router.get("/", async (_req, res) => {
       order: banner.order,
       image: "image" in banner ? banner.image : null,
     })),
-    carousels: home.carousels.map((carousel) => ({
-      id: carousel.id,
-      images: toMediaUrls(carousel.localPaths ?? []),
-    })),
+    carousels,
     headings: home.headings,
     paragraphs: home.paragraphs,
     horarioMissas: home.horarioMissas,

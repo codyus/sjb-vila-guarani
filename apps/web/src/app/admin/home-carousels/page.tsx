@@ -1,0 +1,250 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAdminAuth } from "../AdminAuthContext";
+import styles from "./home-carousels.module.css";
+
+type Carousel = { id: string; images: string[]; order: number; hidden: boolean };
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
+
+export default function AdminHomeCarouselsPage() {
+  const { user, loading, isAdmin, isSuperAdmin } = useAdminAuth();
+  const router = useRouter();
+  const [carousels, setCarousels] = useState<Carousel[]>([]);
+  const [newImages, setNewImages] = useState<string[]>([]);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!loading && (!user || isAdmin !== true)) router.replace("/admin/login");
+  }, [loading, user, isAdmin, router]);
+
+  async function load() {
+    if (!user) return;
+    const token = await user.getIdToken();
+    const response = await fetch(`${API_URL}/api/admin/home-carousels`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (response.ok) setCarousels(await response.json());
+  }
+
+  useEffect(() => {
+    if (user && isAdmin === true) void load();
+  }, [user, isAdmin]);
+
+  async function update(id: string, patch: Partial<Carousel>) {
+    if (!user) return;
+    const token = await user.getIdToken();
+    const response = await fetch(`${API_URL}/api/admin/home-carousels/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(patch),
+    });
+    if (response.ok) {
+      await load();
+      setFeedback("Carrossel atualizado.");
+    } else {
+      const data = await response.json();
+      setFeedback(data.error || "Não foi possível salvar o carrossel.");
+    }
+  }
+
+  async function removeCarousel(id: string) {
+    if (!user || !isSuperAdmin) return;
+    if (!window.confirm("Excluir este carrossel definitivamente? Esta ação não pode ser desfeita.")) return;
+    const token = await user.getIdToken();
+    const response = await fetch(`${API_URL}/api/admin/home-carousels/${id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (response.ok) {
+      setFeedback("Carrossel excluído.");
+      await load();
+    } else {
+      setFeedback("Não foi possível excluir o carrossel.");
+    }
+  }
+
+  async function uploadImage(file: File) {
+    if (!user) return;
+    setUploading(true);
+    setFeedback(null);
+    const token = await user.getIdToken();
+    const form = new FormData();
+    form.append("file", file);
+    form.append("entityPrefix", "home-carousels");
+    try {
+      const response = await fetch(`${API_URL}/api/admin/upload`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+      });
+      if (!response.ok) throw new Error("Falha no upload");
+      const result = (await response.json()) as { url?: string };
+      if (!result.url) throw new Error("URL ausente na resposta");
+      setNewImages((prev) => [...prev, result.url!]);
+      setFeedback("Imagem enviada. Adicione pelo menos 3 para criar o carrossel.");
+    } catch {
+      setFeedback("Não foi possível enviar a imagem.");
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
+  function handleFiles(files: FileList | null) {
+    const file = files?.[0];
+    if (file) void uploadImage(file);
+  }
+
+  async function add() {
+    if (!user || newImages.length < 3) {
+      setFeedback("Um carrossel deve ter pelo menos 3 imagens.");
+      return;
+    }
+    const token = await user.getIdToken();
+    const response = await fetch(`${API_URL}/api/admin/home-carousels`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ images: newImages }),
+    });
+    if (response.ok) {
+      setNewImages([]);
+      setFeedback("Carrossel adicionado.");
+      await load();
+    } else {
+      const data = await response.json();
+      setFeedback(data.error || "Erro ao adicionar carrossel.");
+    }
+  }
+
+  function moveImage(carouselId: string, index: number, direction: "up" | "down") {
+    const carousel = carousels.find((c) => c.id === carouselId);
+    if (!carousel) return;
+    const images = [...carousel.images];
+    const newIndex = direction === "up" ? index - 1 : index + 1;
+    if (newIndex < 0 || newIndex >= images.length) return;
+    [images[index], images[newIndex]] = [images[newIndex], images[index]];
+    void update(carouselId, { images });
+  }
+
+  function removeImageFromCarousel(carouselId: string, index: number) {
+    const carousel = carousels.find((c) => c.id === carouselId);
+    if (!carousel) return;
+    const images = carousel.images.filter((_, i) => i !== index);
+    if (images.length < 3) {
+      setFeedback("Não é possível remover: o carrossel deve manter pelo menos 3 imagens.");
+      return;
+    }
+    void update(carouselId, { images });
+  }
+
+  if (loading || !user || isAdmin !== true) return <div className={styles.wrapper}>Carregando…</div>;
+
+  return (
+    <main className={styles.wrapper}>
+      <h1 className={styles.title}>Galerias de fotos da home</h1>
+      <p className={styles.hint}>Galerias (carrosséis) exibidas na página inicial, após a introdução da paróquia.</p>
+
+      <section className={styles.addRow}>
+        <div
+          className={`${styles.dropzone} ${dragging ? styles.dropzoneActive : ""}`}
+          onDragOver={(event) => {
+            event.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(event) => {
+            event.preventDefault();
+            setDragging(false);
+            handleFiles(event.dataTransfer.files);
+          }}
+          onClick={() => fileRef.current?.click()}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") fileRef.current?.click();
+          }}
+        >
+          <strong>{uploading ? "Enviando imagem…" : "Arraste fotos aqui para novo carrossel"}</strong>
+          <span>ou toque para selecionar</span>
+          <input
+            ref={fileRef}
+            className={styles.fileInput}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            onChange={(event) => handleFiles(event.target.files)}
+          />
+        </div>
+
+        {newImages.length > 0 && (
+          <div className={styles.imageGrid}>
+            {newImages.map((img, idx) => (
+              <div key={idx} className={styles.imageItem}>
+                <img src={img} className={styles.imagePreview} alt="Nova" />
+                <button className={styles.iconButton} style={{position:'absolute', top:5, right:5}} onClick={() => setNewImages(newImages.filter((_, i) => i !== idx))}>×</button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <button className={styles.button} type="button" onClick={add} disabled={uploading || newImages.length < 3}>
+          Criar carrossel com {newImages.length} {newImages.length === 1 ? "foto" : "fotos"}
+        </button>
+      </section>
+
+      {feedback && <div className={styles.feedback} onClick={() => setFeedback(null)}>{feedback}</div>}
+
+      <div className={styles.list}>
+        {carousels.map((carousel) => (
+          <article className={styles.card} key={carousel.id}>
+            <header className={styles.cardHeader}>
+              <h2 className={styles.carouselTitle}>Carrossel #{carousel.id.slice(-4)}</h2>
+              <div className={styles.carouselControls}>
+                <label>
+                  Ordem
+                  <input
+                    className={styles.smallInput}
+                    type="number"
+                    value={carousel.order}
+                    onChange={(e) => void update(carousel.id, { order: Number(e.target.value) })}
+                  />
+                </label>
+                <button className={styles.button} type="button" onClick={() => void update(carousel.id, { hidden: !carousel.hidden })}>
+                  {carousel.hidden ? "Mostrar" : "Ocultar"}
+                </button>
+                {isSuperAdmin && (
+                  <button className={styles.deleteButton} type="button" onClick={() => void removeCarousel(carousel.id)}>
+                    Excluir
+                  </button>
+                )}
+              </div>
+            </header>
+
+            <div className={styles.imageGrid}>
+              {carousel.images.map((img, index) => (
+                <div className={styles.imageItem} key={`${carousel.id}-img-${index}`}>
+                  <img className={styles.imagePreview} src={img} alt="" />
+                  <div className={styles.imageOverlay}>
+                    <button className={styles.iconButton} onClick={() => moveImage(carousel.id, index, "up")} disabled={index === 0} title="Mover para esquerda">
+                      ←
+                    </button>
+                    <button className={styles.iconButton} onClick={() => moveImage(carousel.id, index, "down")} disabled={index === carousel.images.length - 1} title="Mover para direita">
+                      →
+                    </button>
+                    <button className={`${styles.iconButton} ${styles.removeImage}`} onClick={() => removeImageFromCarousel(carousel.id, index)} title="Remover imagem">
+                      🗑
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </main>
+  );
+}

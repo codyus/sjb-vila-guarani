@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { href: "/admin/noticias", label: "Notícias" },
   { href: "/admin/home-hero", label: "Hero da home" },
   { href: "/admin/home-banners", label: "Banners da home" },
+  { href: "/admin/home-carousels", label: "Galerias da home" },
   { href: "/admin/pastorais", label: "Pastorais" },
   { href: "/admin/contatos", label: "Contatos" },
   { href: "/admin/missa-presencial", label: "Missa presencial" },

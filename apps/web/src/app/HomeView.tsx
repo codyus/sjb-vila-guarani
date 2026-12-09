@@ -3,7 +3,8 @@ import { mapHomeContent } from "@/lib/mapHomeContent";
 import { mediaUrl } from "@/lib/media";
 import SiteHeader from "@/components/site-header/SiteHeader";
 import SiteFooter from "@/components/site-footer/SiteFooter";
-import BannerSlider from "@/components/banner-slider/BannerSlider";
+import PageHero from "@/components/page-hero/PageHero";
+import heroStyles from "@/components/page-hero/page-hero.module.css";
 import PhotoCarousel from "@/components/photo-carousel/PhotoCarousel";
 import ParishIntro from "@/components/parish-intro/ParishIntro";
 import PriestsSection from "@/components/priests-section/PriestsSection";
@@ -22,12 +23,31 @@ export default async function HomeView() {
   ]);
 
   const content = mapHomeContent(home);
+  const whatsappDigits = menu.topBar.whatsapp.replace(/\D/g, "");
+  const whatsappHref = `https://wa.me/55${whatsappDigits}`;
 
   return (
     <>
       <SiteHeader menu={menu} />
       <main>
-        <BannerSlider banners={home.banners} />
+        <PageHero
+          imageUrl={mediaUrl("contato/fachada-igreja.jpg")}
+          imageAlt="Fachada da Paróquia São João Batista da Vila Guarani"
+          eyebrow="Paróquia São João Batista — Vila Guarani"
+          title="Uma comunidade de fé, acolhimento e esperança"
+        >
+          <a href="#horarios" className={heroStyles.ctaPrimary}>
+            Ver horários de missa
+          </a>
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={heroStyles.ctaSecondary}
+          >
+            Falar no WhatsApp
+          </a>
+        </PageHero>
         <ParishIntro title={content.intro.title} paragraphs={[content.intro.text]} />
         {home.carousels.map((carousel, index) => (
           <PhotoCarousel

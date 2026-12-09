@@ -46,13 +46,15 @@
   width: 340px;
   height: 230px;
   scroll-snap-align: start;
-  border-radius: 6px;
+  border-radius: 10px;
   overflow: hidden;
   background-color: #eeeeee;
   border: none;
   padding: 0;
   cursor: pointer;
   display: block;
+  box-shadow: 0 10px 24px rgba(59, 59, 66, 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .item :global(img) {
@@ -90,6 +92,8 @@
   .item:hover {
     outline: 2px solid var(--color-primary);
     outline-offset: -2px;
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px rgba(59, 59, 66, 0.26);
   }
 }
 

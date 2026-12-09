@@ -1,7 +1,22 @@
 .card {
   max-width: 1100px;
   margin: 0 auto 56px;
-  padding: 0 24px;
+  padding: 24px 24px 0;
+  border-top: 5px solid transparent;
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 16px 36px -20px rgba(78, 41, 40, 0.3);
+}
+
+.topAccent {
+  border-top-color: var(--color-accent);
+}
+
+.topPrimary {
+  border-top-color: var(--color-primary);
+}
+
+.topGold {
+  border-top-color: var(--color-gold);
 }
 
 .title {

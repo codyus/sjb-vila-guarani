@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Montserrat, Open_Sans } from "next/font/google";
+import { Montserrat, Open_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import {
   GoogleTagManagerScript,
@@ -18,6 +18,12 @@ const openSans = Open_Sans({
   display: "swap",
 });
 
+const playfairDisplay = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-playfair",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Paróquia São João Batista da Vila Guarani",
   description:
@@ -26,7 +32,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${montserrat.variable} ${openSans.variable}`}>
+    <html
+      lang="pt-BR"
+      className={`${montserrat.variable} ${openSans.variable} ${playfairDisplay.variable}`}
+    >
       <head>
         <GoogleTagManagerScript />
       </head>

@@ -1,14 +1,7 @@
-.pageTitle {
-  max-width: 1100px;
-  margin: 32px auto 24px;
-  padding: 0 24px;
-  font-size: 2rem;
-}
-
 .layout {
   max-width: 1300px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 40px 24px 0;
   display: grid;
   grid-template-columns: 260px 1fr;
   gap: 32px;

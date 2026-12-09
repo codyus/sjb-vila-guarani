@@ -12,6 +12,8 @@
 }
 
 .title {
+  font-family: var(--font-playfair), serif;
+  font-weight: 700;
   font-size: 2rem;
   margin: 8px 0 4px;
 }

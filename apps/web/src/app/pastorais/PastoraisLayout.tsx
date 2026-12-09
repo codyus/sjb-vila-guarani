@@ -85,9 +85,9 @@ export default function PastoraisLayout({ pastorais }: PastoraisLayoutProps) {
         </ul>
       </nav>
       <div className={styles.content}>
-        {sortedPastorais.map((pastoral) => (
+        {sortedPastorais.map((pastoral, index) => (
           <div key={pastoral.id} id={pastoral.id} className={styles.anchor}>
-            <PastoralCard pastoral={pastoral} />
+            <PastoralCard pastoral={pastoral} index={index} />
           </div>
         ))}
       </div>

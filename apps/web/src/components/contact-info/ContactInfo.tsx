@@ -14,7 +14,7 @@ export default function ContactInfo({ menu }: ContactInfoProps) {
 
   return (
     <section className={styles.section}>
-      <h1 className={styles.title}>Contato</h1>
+      <h1 className={styles.title}>Fale com a Paróquia</h1>
       <div className={styles.layout}>
         <div className={styles.photoWrapper}>
           <Image

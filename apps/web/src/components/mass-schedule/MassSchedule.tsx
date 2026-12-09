@@ -13,7 +13,7 @@ export default function MassSchedule({ title, schedule }: MassScheduleProps) {
   }
 
   return (
-    <section className={styles.section}>
+    <section id="horarios" className={styles.section}>
       <h2 className={styles.title}>{title || "Horário das Missas"}</h2>
       <div className={styles.grid}>
         {schedule.map((line, index) => {

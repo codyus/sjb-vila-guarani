@@ -12,12 +12,22 @@ interface SiteHeaderProps {
 
 export default function SiteHeader({ menu }: SiteHeaderProps) {
   const { isOpen, toggle, close } = useMobileMenu();
+  const whatsappDigits = menu.topBar.whatsapp.replace(/\D/g, "");
+  const whatsappHref = `https://wa.me/55${whatsappDigits}`;
 
   return (
     <header id="site-header" className={styles.wrapper}>
       <div className={styles.topBar}>
         <span className={styles.topBarAddress}>{menu.topBar.address}</span>
-        <span>{menu.topBar.phone}</span>
+        <span className={styles.topBarPhone}>{menu.topBar.phone}</span>
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.topBarWhatsapp}
+        >
+          Whatsapp {menu.topBar.whatsapp}
+        </a>
       </div>
       <nav className={styles.nav}>
         <Link href="/" className={styles.logo}>

@@ -9,7 +9,6 @@ import { useAdminAuth } from "./AdminAuthContext";
 import styles from "./admin-shell.module.css";
 
 const NAV_ITEMS = [
-  { href: "/admin", label: "Início" },
   { href: "/admin/noticias", label: "Notícias" },
   { href: "/admin/home-hero", label: "Hero da home" },
   { href: "/admin/home-banners", label: "Banners da home" },
@@ -44,7 +43,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         >
           ☰
         </button>
-        <span className={styles.brand}>Painel administrativo</span>
+        <Link className={styles.brand} href="/admin">Painel administrativo</Link>
         <div className={styles.headerRight}>
           <span className={styles.userEmail}>{user.email}</span>
           <button type="button" className={styles.logoutButton} onClick={() => signOut(getFirebaseAuth())}>

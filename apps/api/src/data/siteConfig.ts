@@ -28,6 +28,43 @@ export interface HomeHero {
   ctas: HomeHeroCta[];
 }
 
+export interface ContactPhone {
+  label: string;
+  number: string;
+  order: number;
+  hidden: boolean;
+}
+
+export interface SiteContacts {
+  phones: ContactPhone[];
+  whatsapp: string;
+  facebookUrl: string;
+  instagramUrl: string;
+}
+
+const CONTACTS_DOC_ID = "contacts";
+
+/** Legacy values shown until an admin saves the singleton override. */
+export function fallbackContacts(): SiteContacts {
+  return {
+    phones: [{ label: "Telefone", number: "(11) 2275-4651", order: 0, hidden: false }],
+    whatsapp: "(11) 99166-5132",
+    facebookUrl: "https://www.facebook.com/Par%C3%B3quia-S%C3%A3o-João-Batista-da-Vila-Guarani-260455654400210/",
+    instagramUrl: "https://www.instagram.com/saojoaobatistavilaguarani/",
+  };
+}
+
+/** Lê a configuração singleton salva no Firestore, se existir. */
+export async function getContacts(): Promise<SiteContacts | undefined> {
+  const doc = await firestore.collection(COLLECTION).doc(CONTACTS_DOC_ID).get();
+  return doc.exists ? (doc.data() as SiteContacts) : undefined;
+}
+
+/** Sobrescreve o documento singleton de contatos. */
+export async function setContacts(contacts: SiteContacts): Promise<void> {
+  await firestore.collection(COLLECTION).doc(CONTACTS_DOC_ID).set(contacts);
+}
+
 /** Lê o documento salvo no Firestore, ou `undefined` se nunca foi criado. */
 export async function getHomeHero(): Promise<HomeHero | undefined> {
   const doc = await firestore.collection(COLLECTION).doc(HOME_HERO_DOC_ID).get();

@@ -8,9 +8,18 @@
   align-items: flex-end;
 }
 
+.heroShort {
+  height: 36vh;
+  min-height: 300px;
+}
+
 .image {
   object-fit: cover;
   z-index: 0;
+}
+
+.imageCross {
+  object-position: center 42%;
 }
 
 .overlay {
@@ -112,5 +121,10 @@
   .hero {
     height: 60vh;
     min-height: 360px;
+  }
+
+  .heroShort {
+    height: 30vh;
+    min-height: 250px;
   }
 }

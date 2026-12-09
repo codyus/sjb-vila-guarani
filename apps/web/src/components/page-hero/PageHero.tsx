@@ -8,6 +8,7 @@ interface PageHeroProps {
   eyebrow?: string;
   title: string;
   summary?: string;
+  imagePosition?: "default" | "cross";
   children?: ReactNode;
 }
 
@@ -23,17 +24,18 @@ export default function PageHero({
   eyebrow,
   title,
   summary,
+  imagePosition = "default",
   children,
 }: PageHeroProps) {
   return (
-    <section className={styles.hero}>
+    <section className={`${styles.hero} ${imagePosition === "cross" ? styles.heroShort : ""}`}>
       <Image
         src={imageUrl}
         alt={imageAlt}
         fill
         priority
         sizes="100vw"
-        className={styles.image}
+        className={`${styles.image} ${imagePosition === "cross" ? styles.imageCross : ""}`}
       />
       <div className={styles.overlay} />
       <div className={styles.content}>

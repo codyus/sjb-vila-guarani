@@ -2,9 +2,11 @@
 
 import { useMemo, useState } from "react";
 import PostCard from "@/components/post-card/PostCard";
+import PageHero from "@/components/page-hero/PageHero";
 import styles from "./acontece-na-paroquia.module.css";
 import type { PostSummary } from "@/lib/types";
 import { normalizeSearchText } from "@/lib/normalizeSearchText";
+import { mediaUrl } from "@/lib/media";
 
 interface AconteceNaParoquiaListProps {
   posts: PostSummary[];
@@ -37,42 +39,50 @@ export default function AconteceNaParoquiaList({ posts }: AconteceNaParoquiaList
 
   return (
     <>
-      <div className={styles.searchRow}>
-        <input
-          type="search"
-          placeholder="Buscar notícia..."
-          className={styles.searchInput}
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value);
-            setVisibleCount(PAGE_SIZE);
-          }}
-          aria-label="Buscar notícia"
-        />
-      </div>
+      <PageHero
+        imageUrl={mediaUrl("contato/fachada-igreja.jpg")}
+        imageAlt="Fachada da Paróquia São João Batista da Vila Guarani"
+        title="Acontece na Paróquia"
+      >
+        <div className={styles.heroSearch}>
+          <input
+            type="search"
+            placeholder="Buscar notícia..."
+            className={styles.searchInput}
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setVisibleCount(PAGE_SIZE);
+            }}
+            aria-label="Buscar notícia"
+          />
+        </div>
+      </PageHero>
 
-      {filtered.length === 0 ? (
-        <p className={styles.empty}>Nenhuma notícia encontrada.</p>
-      ) : (
-        <>
-          <div className={styles.grid}>
-            {visiblePosts.map((post) => (
-              <PostCard key={post.id} post={post} />
-            ))}
-          </div>
-          {hasMore && (
-            <div className={styles.loadMoreRow}>
-              <button
-                type="button"
-                className={styles.loadMoreButton}
-                onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-              >
-                Carregar mais notícias
-              </button>
+      <div className={styles.listWrapper}>
+        {filtered.length === 0 ? (
+          <p className={styles.empty}>Nenhuma notícia encontrada.</p>
+        ) : (
+          <>
+            <div className={styles.grid}>
+              {visiblePosts.map((post) => (
+                <PostCard key={post.id} post={post} />
+              ))}
             </div>
-          )}
-        </>
-      )}
+            {hasMore && (
+              <div className={styles.loadMoreRow}>
+                <button
+                  type="button"
+                  className={styles.loadMoreButton}
+                  onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+                >
+                  Carregar mais notícias
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </>
   );
 }

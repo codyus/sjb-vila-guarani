@@ -1,18 +1,11 @@
-.pageTitle {
-  max-width: 1200px;
-  margin: 32px auto 24px;
-  padding: 0 24px;
-  font-size: 2rem;
+.heroSearch {
+  width: min(100%, 420px);
 }
 
 .listWrapper {
   max-width: 1200px;
   margin: 0 auto 48px;
-  padding: 0 24px;
-}
-
-.searchRow {
-  margin-bottom: 24px;
+  padding: 48px 24px 0;
 }
 
 .searchInput {

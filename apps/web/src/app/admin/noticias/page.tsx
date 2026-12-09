@@ -16,7 +16,7 @@ interface AdminPost {
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export default function AdminNoticiasPage() {
-  const { user, loading, isSuperAdmin } = useAdminAuth();
+  const { user, loading, isAdmin } = useAdminAuth();
   const router = useRouter();
 
   const [posts, setPosts] = useState<AdminPost[]>([]);
@@ -27,13 +27,13 @@ export default function AdminNoticiasPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!loading && (!user || isSuperAdmin === false)) {
+    if (!loading && (!user || isAdmin === false)) {
       router.replace("/admin/login");
     }
-  }, [loading, user, isSuperAdmin, router]);
+  }, [loading, user, isAdmin, router]);
 
   useEffect(() => {
-    if (!user || isSuperAdmin !== true) return;
+    if (!user || isAdmin !== true) return;
     (async () => {
       setFetching(true);
       const token = await user.getIdToken();
@@ -44,7 +44,7 @@ export default function AdminNoticiasPage() {
       setPosts(data);
       setFetching(false);
     })();
-  }, [user, isSuperAdmin]);
+  }, [user, isAdmin]);
 
   const selectedPost = useMemo(() => posts.find((p) => p.id === selectedId) ?? null, [posts, selectedId]);
 
@@ -84,7 +84,7 @@ export default function AdminNoticiasPage() {
     }
   }
 
-  if (loading || !user || isSuperAdmin !== true) {
+  if (loading || !user || isAdmin !== true) {
     return <div className={styles.wrapper}>Carregando…</div>;
   }
 

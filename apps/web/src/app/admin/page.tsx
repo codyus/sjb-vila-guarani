@@ -18,16 +18,16 @@ export const dynamic = "force-dynamic";
  * módulos de gestão de conteúdo disponíveis.
  */
 export default function AdminHomePage() {
-  const { user, loading, isSuperAdmin } = useAdminAuth();
+  const { user, loading, isAdmin } = useAdminAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && (!user || isSuperAdmin === false)) {
+    if (!loading && (!user || isAdmin === false)) {
       router.replace("/admin/login");
     }
-  }, [loading, user, isSuperAdmin, router]);
+  }, [loading, user, isAdmin, router]);
 
-  if (loading || !user || isSuperAdmin !== true) {
+  if (loading || !user || isAdmin !== true) {
     return <div className={loginStyles.wrapper}>Carregando…</div>;
   }
 
@@ -35,11 +35,17 @@ export default function AdminHomePage() {
     <div className={loginStyles.wrapper}>
       <div className={loginStyles.card}>
         <h1 className={loginStyles.title}>Painel administrativo</h1>
-        <p>Olá, {user.email}. Acesso de superadministrador confirmado.</p>
+        <p>Olá, {user.email}. Acesso de administrador confirmado.</p>
         <p className={styles.hint}>Módulos de gestão de conteúdo disponíveis:</p>
         <div className={styles.modules}>
           <Link href="/admin/noticias" className={styles.moduleLink}>
             Notícias — relacionadas
+          </Link>
+          <Link href="/admin/home-hero" className={styles.moduleLink}>
+            Hero da home
+          </Link>
+          <Link href="/admin/pastorais" className={styles.moduleLink}>
+            Pastorais
           </Link>
         </div>
         <button

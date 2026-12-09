@@ -64,10 +64,10 @@ export default async function HomeView() {
           imageUrl={mediaUrl("home/padres-sjb-v2.jpg")}
         />
         <MassSchedule
-          title={home.horarioMissas?.title}
+          title={missaPresencial.title}
           schedule={home.horarioMissas?.schedule ?? []}
         />
-        <ParishIntro paragraphs={[missaPresencial.body]} title={missaPresencial.title} />
+        <ParishIntro paragraphs={[missaPresencial.body]} />
       </main>
       <SiteFooter menu={menu} copyright={content.footer.copyright} />
     </>

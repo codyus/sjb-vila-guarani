@@ -108,7 +108,7 @@ export default function AdminNoticiasPage() {
     <div className={styles.wrapper}>
       <h1 className={styles.title}>Notícias — conteúdo e relacionadas</h1>
       <p className={styles.hint}>
-        Edite o texto formatado, insira imagens no conteúdo e escolha quais outras notícias devem aparecer como relacionadas.
+        Selecione uma notícia na lista, edite o texto formatado e as imagens no painel central e escolha as relacionadas no painel à direita.
       </p>
 
       {fetching ? (
@@ -134,52 +134,65 @@ export default function AdminNoticiasPage() {
               ))}
             </select>
           </label>
-          <ul className={styles.list}>
-            {posts.map((post) => (
-              <li key={post.id}>
-                <button
-                  type="button"
-                  className={`${styles.listItem} ${selectedId === post.id ? styles.listItemActive : ""}`}
-                  onClick={() => openEditor(post)}
-                >
-                  <span className={styles.listItemTitle}>{post.title}</span>
-                  <span className={styles.listItemMeta}>
-                    {post.dateText} · {post.relatedIds.length} relacionada(s)
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
 
-          <div className={styles.editor}>
+          <section className={styles.listPanel} aria-label="Lista de notícias">
+            <h2 className={styles.panelTitle}>Notícias</h2>
+            <ul className={styles.list}>
+              {posts.map((post) => (
+                <li key={post.id}>
+                  <button
+                    type="button"
+                    className={`${styles.listItem} ${selectedId === post.id ? styles.listItemActive : ""}`}
+                    onClick={() => openEditor(post)}
+                  >
+                    <span className={styles.listItemTitle}>{post.title}</span>
+                    <span className={styles.listItemMeta}>
+                      {post.dateText} · {post.relatedIds.length} relacionada(s)
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className={styles.editorPanel} aria-label="Edição de conteúdo">
             {selectedPost ? (
               <>
                 <h2 className={styles.editorTitle}>{selectedPost.title}</h2>
                 <RichTextEditor value={draftContent} token={authToken} onChange={setDraftContent} />
-                <h3 className={styles.sectionTitle}>Notícias relacionadas</h3>
-                <div className={styles.checkboxList}>
-                  {posts
-                    .filter((p) => p.id !== selectedPost.id)
-                    .map((p) => (
-                      <label key={p.id} className={styles.checkboxRow}>
-                        <input
-                          type="checkbox"
-                          checked={draftRelated.includes(p.id)}
-                          onChange={() => toggleRelated(p.id)}
-                        />
-                        {p.title}
-                      </label>
-                    ))}
+                <div className={styles.saveRow}>
+                  <button type="button" className={styles.saveButton} onClick={save} disabled={saving}>
+                    {saving ? "Salvando…" : "Salvar"}
+                  </button>
+                  {feedback && <p className={styles.feedback}>{feedback}</p>}
                 </div>
-                <button type="button" className={styles.saveButton} onClick={save} disabled={saving}>
-                  {saving ? "Salvando…" : "Salvar"}
-                </button>
-                {feedback && <p className={styles.feedback}>{feedback}</p>}
               </>
             ) : (
-              <p>Selecione uma notícia na lista para editar as relacionadas.</p>
+              <p className={styles.emptyState}>Selecione uma notícia na lista para editar o conteúdo.</p>
             )}
-          </div>
+          </section>
+
+          <section className={styles.relatedPanel} aria-label="Notícias relacionadas">
+            <h3 className={styles.panelTitle}>Notícias relacionadas</h3>
+            {selectedPost ? (
+              <div className={styles.checkboxList}>
+                {posts
+                  .filter((p) => p.id !== selectedPost.id)
+                  .map((p) => (
+                    <label key={p.id} className={styles.checkboxRow}>
+                      <input
+                        type="checkbox"
+                        checked={draftRelated.includes(p.id)}
+                        onChange={() => toggleRelated(p.id)}
+                      />
+                      {p.title}
+                    </label>
+                  ))}
+              </div>
+            ) : (
+              <p className={styles.emptyState}>Selecione uma notícia para editar as relacionadas.</p>
+            )}
+          </section>
         </div>
       )}
     </div>

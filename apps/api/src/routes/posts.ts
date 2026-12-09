@@ -60,8 +60,10 @@ router.get("/", async (_req, res) => {
   const customPosts = await listAllCustomPosts();
   const metaById = await getAllPostMeta();
 
-  const legacySummaries = posts.map((p) => legacyToSummary(p, metaById[p.id]?.summary ?? null));
-  const customSummaries = await Promise.all(customPosts.map(customToSummary));
+  const visibleLegacyPosts = posts.filter((p) => !metaById[p.id]?.hidden);
+  const visibleCustomPosts = customPosts.filter((p) => !metaById[`custom-${p.id}`]?.hidden);
+  const legacySummaries = visibleLegacyPosts.map((p) => legacyToSummary(p, metaById[p.id]?.summary ?? null));
+  const customSummaries = await Promise.all(visibleCustomPosts.map(customToSummary));
 
   const merged = [...legacySummaries, ...customSummaries].sort((a, b) =>
     (a.dateISO ?? "") < (b.dateISO ?? "") ? 1 : -1
@@ -79,11 +81,18 @@ router.get("/:slug", async (req, res) => {
     return;
   }
 
-  const allLegacy = getBlogPosts();
   const metaById = await getAllPostMeta();
+  const postId = customMatch ? `custom-${customMatch.id}` : legacyPost!.id;
+  if (metaById[postId]?.hidden) {
+    res.status(404).json({ error: "Notícia não encontrada" });
+    return;
+  }
+
+  const allLegacy = getBlogPosts().filter((p) => !metaById[p.id]?.hidden);
+  const allCustom = customPosts.filter((p) => !metaById[`custom-${p.id}`]?.hidden);
   const allSummaries = [
     ...allLegacy.map((p) => legacyToSummary(p, metaById[p.id]?.summary ?? null)),
-    ...(await Promise.all(customPosts.map(customToSummary))),
+    ...(await Promise.all(allCustom.map(customToSummary))),
   ];
 
   if (customMatch) {

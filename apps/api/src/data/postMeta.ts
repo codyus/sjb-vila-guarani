@@ -14,6 +14,8 @@ const COLLECTION = "postMeta";
 export interface PostMeta {
   summary?: string;
   relatedIds?: string[];
+  /** When true, the post remains stored but is excluded from public listings. */
+  hidden?: boolean;
 }
 
 export async function getPostMeta(id: string): Promise<PostMeta | undefined> {

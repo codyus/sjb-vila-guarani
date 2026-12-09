@@ -57,6 +57,7 @@ router.get("/posts", requireAuth, requireAdmin, async (_req, res) => {
     dateSortKey: Number(p.id),
     image: toMediaUrl(p.featuredImage?.localPath) ?? toMediaUrls(p.images.map((i) => i.localPath ?? "")).at(0) ?? null,
     relatedIds: metaById[p.id]?.relatedIds ?? [],
+    hidden: metaById[p.id]?.hidden ?? false,
     contentHtml: contentById[p.id]?.contentHtml ?? plainTextToPostHtml(p.contentText),
   }));
 
@@ -68,6 +69,7 @@ router.get("/posts", requireAuth, requireAdmin, async (_req, res) => {
     dateSortKey: p.createdAtMs,
     image: p.image ?? null,
     relatedIds: metaById[`custom-${p.id}`]?.relatedIds ?? [],
+    hidden: metaById[`custom-${p.id}`]?.hidden ?? false,
     contentHtml: contentById[`custom-${p.id}`]?.contentHtml ?? "",
   }));
 
@@ -110,29 +112,47 @@ router.post("/posts", requireAuth, requireAdmin, async (req, res) => {
     dateText: created.dateText,
     image: created.image,
     relatedIds: [],
+    hidden: false,
     contentHtml: "",
   });
 });
 
-/** Salva as notícias relacionadas escolhidas no admin para um post. */
+/** Salva metadados editáveis (relacionadas e/ou visibilidade) de um post. */
 router.patch("/posts/:id", requireAuth, requireAdmin, async (req, res) => {
-  const { relatedIds } = req.body as { relatedIds?: unknown };
-  if (!Array.isArray(relatedIds) || !relatedIds.every((id) => typeof id === "string")) {
-    res.status(400).json({ error: "relatedIds deve ser um array de strings" });
+  const { relatedIds, hidden } = req.body as { relatedIds?: unknown; hidden?: unknown };
+  const patch: { relatedIds?: string[]; hidden?: boolean } = {};
+
+  if (relatedIds !== undefined) {
+    if (!Array.isArray(relatedIds) || !relatedIds.every((id) => typeof id === "string")) {
+      res.status(400).json({ error: "relatedIds deve ser um array de strings" });
+      return;
+    }
+    patch.relatedIds = relatedIds;
+  }
+  if (hidden !== undefined) {
+    if (typeof hidden !== "boolean") {
+      res.status(400).json({ error: "hidden deve ser booleano" });
+      return;
+    }
+    patch.hidden = hidden;
+  }
+  if (Object.keys(patch).length === 0) {
+    res.status(400).json({ error: "informe relatedIds e/ou hidden" });
     return;
   }
+
   const before = await getAllPostMeta().then((m) => m[req.params.id]);
-  await setPostMeta(req.params.id, { relatedIds });
+  await setPostMeta(req.params.id, patch);
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
-    action: "update",
+    action: hidden !== undefined ? "hide" : "update",
     entityType: "post",
     entityId: req.params.id,
     before: before ?? null,
-    after: { relatedIds },
+    after: { ...(before ?? {}), ...patch },
   });
-  res.json({ ok: true });
+  res.json({ ok: true, ...patch });
 });
 
 /** Salva o conteúdo HTML formatado de um post, após sanitização no backend. */

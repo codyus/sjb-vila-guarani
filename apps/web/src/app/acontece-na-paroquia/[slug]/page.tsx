@@ -8,6 +8,7 @@ import PostHero from "@/components/post-gallery/PostHero";
 import PostPhotoGrid from "@/components/post-gallery/PostPhotoGrid";
 import Lightbox from "@/components/post-gallery/Lightbox";
 import RelatedPosts from "@/components/related-posts/RelatedPosts";
+import PostShare from "@/components/post-share/PostShare";
 import styles from "./post-detail.module.css";
 
 export const dynamic = "force-dynamic";
@@ -48,6 +49,7 @@ export default async function Page({ params }: PageProps) {
               </>
             )}
             {post.author && <p className={styles.author}>Por {post.author}</p>}
+            <PostShare title={post.title} />
             <div className={styles.content}>
               <div dangerouslySetInnerHTML={{ __html: post.contentHtml }} />
               {hasSecondaryGallery && <PostPhotoGrid />}

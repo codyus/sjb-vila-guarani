@@ -5,7 +5,7 @@ import { getAllPostMeta, setPostMeta } from "../data/postMeta";
 import { getAllPostContent, getPostContent, setPostContent } from "../data/postContent";
 import { createCustomPost, listAllCustomPosts } from "../data/customPosts";
 import { plainTextToPostHtml, sanitizePostHtml } from "../services/postHtml";
-import { getHomeHero, setHomeHero, fallbackHomeHero, getContacts, setContacts, fallbackContacts, type HomeHero, type HomeHeroCta, type SiteContacts, type ContactPhone } from "../data/siteConfig";
+import { fallbackAboutPriests, getAboutPriests, getHomeHero, setAboutPriests, setHomeHero, fallbackHomeHero, getContacts, setContacts, fallbackContacts, type AboutPriests, type HomeHero, type HomeHeroCta, type SiteContacts, type ContactPhone } from "../data/siteConfig";
 import {
   createHomeBanner,
   deleteHomeBanner,
@@ -266,6 +266,50 @@ router.put("/home-hero", requireAuth, requireAdmin, async (req, res) => {
     after: normalized,
   });
   res.json(normalized);
+});
+
+function validateAboutPriestsBody(body: unknown): string | null {
+  if (typeof body !== "object" || body === null) return "Corpo inválido";
+  const value = body as Record<string, unknown>;
+  for (const field of ["title", "subtitle", "bio", "imageUrl"]) {
+    if (typeof value[field] !== "string") return `${field} deve ser uma string`;
+  }
+  if (!(value.imageUrl as string).trim()) return "imageUrl não pode ficar vazio";
+  return null;
+}
+
+/** Retorna o singleton administrável ou os valores que a home legada exibe hoje. */
+router.get("/sobre-padres", requireAuth, requireAdmin, async (_req, res) => {
+  const home = getHome();
+  const aboutPriests = (await getAboutPriests()) ?? fallbackAboutPriests(home.headings, home.paragraphs);
+  res.json(aboutPriests);
+});
+
+/** Salva a seção Sobre os Padres e registra antes/depois no audit log. */
+router.put("/sobre-padres", requireAuth, requireAdmin, async (req, res) => {
+  const validationError = validateAboutPriestsBody(req.body);
+  if (validationError) {
+    res.status(400).json({ error: validationError });
+    return;
+  }
+  const aboutPriests: AboutPriests = {
+    title: req.body.title.trim(),
+    subtitle: req.body.subtitle.trim(),
+    bio: req.body.bio.trim(),
+    imageUrl: req.body.imageUrl.trim(),
+  };
+  const before = await getAboutPriests();
+  await setAboutPriests(aboutPriests);
+  await logAdminAction({
+    actor: req.user!.email,
+    role: req.user!.role,
+    action: "update",
+    entityType: "sobrePadres",
+    entityId: "sobrePadres",
+    before: before ?? null,
+    after: aboutPriests,
+  });
+  res.json(aboutPriests);
 });
 
 /** Lista e gerencia os banners legados que aparecem entre o hero novo e a galeria. */

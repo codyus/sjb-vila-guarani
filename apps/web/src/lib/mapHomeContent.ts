@@ -17,7 +17,7 @@ export interface GalleryContent {
 
 export interface PriestsContent {
   title: string;
-  names: string;
+  subtitle: string;
   bio: string;
 }
 
@@ -53,9 +53,9 @@ export function mapHomeContent(home: HomeData): HomeContent {
       title: galleryTitle ?? "Galeria de fotos",
       eventDates: [eventDate1, eventDate2].filter(Boolean) as string[],
     },
-    priests: {
+    priests: home.sobrePadres ?? {
       title: priestsTitle ?? "Sobre os Padres",
-      names: priestsNames ?? "",
+      subtitle: priestsNames ?? "",
       bio: priestsBio ?? "",
     },
     footer: {

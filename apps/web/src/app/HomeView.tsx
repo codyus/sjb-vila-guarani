@@ -67,9 +67,9 @@ export default async function HomeView() {
         ))}
         <PriestsSection
           title={content.priests.title}
-          subtitle={content.priests.names}
+          subtitle={content.priests.subtitle}
           bio={content.priests.bio}
-          imageUrl={mediaUrl("home/padres-sjb-v3.jpg")}
+          imageUrl={home.sobrePadres?.imageUrl.startsWith("http") ? home.sobrePadres.imageUrl : mediaUrl(home.sobrePadres?.imageUrl ?? "home/padres-sjb-v3.jpg")}
         />
         <MassSchedule
           title={missaPresencial.title}

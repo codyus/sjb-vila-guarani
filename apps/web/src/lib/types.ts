@@ -51,6 +51,13 @@ export interface HomeHero {
   ctas: HomeHeroCta[];
 }
 
+export interface AboutPriests {
+  title: string;
+  subtitle: string;
+  bio: string;
+  imageUrl: string;
+}
+
 export interface HomeData {
   id: string;
   hero: HomeHero;
@@ -58,6 +65,7 @@ export interface HomeData {
   carousels: Carousel[];
   headings: string[];
   paragraphs: string[];
+  sobrePadres: AboutPriests;
   horarioMissas: HorarioMissas;
 }
 

@@ -2,7 +2,14 @@ import { Router } from "express";
 import { getHome } from "../data/repository";
 import { listAllHomeBanners } from "../data/bannersRepository";
 import { listAllHomeCarousels } from "../data/carouselsRepository";
-import { fallbackHomeHero, getHomeHero, type HomeHero } from "../data/siteConfig";
+import {
+  fallbackAboutPriests,
+  fallbackHomeHero,
+  getAboutPriests,
+  getHomeHero,
+  type AboutPriests,
+  type HomeHero,
+} from "../data/siteConfig";
 import { toMediaUrl, toMediaUrls } from "../utils/mediaUrl";
 
 const router = Router();
@@ -59,6 +66,13 @@ router.get("/", async (_req, res) => {
         images: toMediaUrls(carousel.localPaths ?? []),
       }));
 
+  let sobrePadres: AboutPriests;
+  try {
+    sobrePadres = (await getAboutPriests()) ?? fallbackAboutPriests(home.headings, home.paragraphs);
+  } catch (error) {
+    console.error("Falha ao buscar siteConfig/sobrePadres, usando fallback:", error);
+    sobrePadres = fallbackAboutPriests(home.headings, home.paragraphs);
+  }
   res.json({
     id: home.id,
     hero,
@@ -70,6 +84,7 @@ router.get("/", async (_req, res) => {
     carousels,
     headings: home.headings,
     paragraphs: home.paragraphs,
+    sobrePadres,
     horarioMissas: home.horarioMissas,
   });
 });

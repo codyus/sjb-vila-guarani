@@ -36,8 +36,23 @@ export interface HorarioMissas {
   schedule: string[];
 }
 
+export interface HomeHeroCta {
+  label: string;
+  href: string;
+  order: number;
+  hidden: boolean;
+}
+
+export interface HomeHero {
+  title: string;
+  subtitle: string;
+  summary: string;
+  ctas: HomeHeroCta[];
+}
+
 export interface HomeData {
   id: string;
+  hero: HomeHero;
   banners: Banner[];
   carousels: Carousel[];
   headings: string[];

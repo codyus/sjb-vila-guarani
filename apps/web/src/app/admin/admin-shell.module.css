@@ -1,0 +1,165 @@
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f3f1ee;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 16px;
+  background: #fff;
+  border-bottom: 1px solid #e3e0dc;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.menuToggle {
+  display: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #ddd5d3;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.brand {
+  font-weight: 700;
+  color: var(--color-primary);
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.headerRight {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.userEmail {
+  font-size: 13px;
+  color: #666;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.logoutButton {
+  padding: 7px 12px;
+  font-size: 13px;
+  border: 1px solid #ddd5d3;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.logoutButton:hover {
+  background: #f6f4f3;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 10px;
+  background: #fff;
+  border-right: 1px solid #e3e0dc;
+  position: sticky;
+  top: 56px;
+  height: calc(100vh - 56px);
+  overflow-y: auto;
+}
+
+.navLink {
+  padding: 10px 12px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #3b3a39;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.navLink:hover {
+  background: #f6f4f3;
+}
+
+.navLinkActive {
+  background: #f1e9e3;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.content > * {
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .menuToggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .brand {
+    font-size: 13px;
+  }
+
+  .userEmail {
+    display: none;
+  }
+
+  .body {
+    position: relative;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 56px;
+    left: 0;
+    height: calc(100vh - 56px);
+    width: 220px;
+    max-width: 80vw;
+    transform: translateX(-100%);
+    transition: transform 0.18s ease;
+    z-index: 15;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.08);
+  }
+
+  .sidebarOpen {
+    transform: translateX(0);
+  }
+
+  .content {
+    width: 100%;
+    box-sizing: border-box;
+    min-width: 0;
+    overflow-x: hidden;
+  }
+}

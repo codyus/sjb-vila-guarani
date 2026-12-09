@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { usePostGallery } from "./post-gallery-context";
 import styles from "./post-hero.module.css";
 
@@ -22,10 +23,17 @@ export default function PostHero({ title }: PostHeroProps) {
   }
 
   return (
-    <button
-      type="button"
+    <div
       className={styles.heroButton}
       onClick={() => openLightbox(0)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openLightbox(0);
+        }
+      }}
+      role="button"
+      tabIndex={0}
       aria-label="Ampliar imagem"
     >
       <span className={styles.hero}>
@@ -39,9 +47,16 @@ export default function PostHero({ title }: PostHeroProps) {
         />
         <span className={styles.overlay} />
         <span className={styles.content}>
+          <Link
+            href="/acontece-na-paroquia"
+            className={styles.backLink}
+            onClick={(event) => event.stopPropagation()}
+          >
+            Acontece na Paróquia
+          </Link>
           <span className={styles.title}>{title}</span>
         </span>
       </span>
-    </button>
+    </div>
   );
 }

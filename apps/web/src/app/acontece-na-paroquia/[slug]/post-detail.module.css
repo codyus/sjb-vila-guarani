@@ -11,6 +11,22 @@
   color: #888;
 }
 
+.backLink {
+  display: inline-block;
+  margin-top: 12px;
+  font-family: var(--font-montserrat), sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.backLink:hover {
+  text-decoration: underline;
+}
+
 .title {
   font-family: var(--font-playfair), serif;
   font-weight: 700;

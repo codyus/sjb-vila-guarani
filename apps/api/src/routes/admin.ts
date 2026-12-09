@@ -1,9 +1,18 @@
 import { Router } from "express";
-import { requireAdmin, requireAuth } from "../middleware/auth";
+import { requireAdmin, requireAuth, requireSuperAdmin } from "../middleware/auth";
 import { getBlogPosts, getHome } from "../data/repository";
 import { getAllPostMeta, setPostMeta } from "../data/postMeta";
 import { getHomeHero, setHomeHero, fallbackHomeHero, type HomeHero, type HomeHeroCta } from "../data/siteConfig";
+import {
+  createHomeBanner,
+  deleteHomeBanner,
+  getHomeBanner,
+  listAllHomeBanners,
+  setHomeBanners,
+  updateHomeBanner,
+} from "../data/bannersRepository";
 import { logAdminAction } from "../services/auditLog";
+import { toMediaUrl } from "../utils/mediaUrl";
 
 const router = Router();
 
@@ -139,6 +148,78 @@ router.put("/home-hero", requireAuth, requireAdmin, async (req, res) => {
     after: normalized,
   });
   res.json(normalized);
+});
+
+/** Lista e gerencia os banners legados que aparecem entre o hero novo e a galeria. */
+router.get("/home-banners", requireAuth, requireAdmin, async (_req, res) => {
+  let configured = await listAllHomeBanners();
+  if (configured.length === 0) {
+    await setHomeBanners(
+      getHome().banners.map((banner) => ({
+        id: banner.id,
+        image: toMediaUrl(banner.localPath) ?? banner.localPath ?? banner.id,
+        order: banner.order,
+        hidden: false,
+      }))
+    );
+    configured = await listAllHomeBanners();
+  }
+  res.json(configured);
+});
+
+router.post("/home-banners", requireAuth, requireAdmin, async (req, res) => {
+  const image = typeof req.body?.image === "string" ? req.body.image.trim() : "";
+  if (!image) {
+    res.status(400).json({ error: "image é obrigatório" });
+    return;
+  }
+  const created = await createHomeBanner({ image });
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "create", entityType: "homeBanner", entityId: created.id, after: created });
+  res.status(201).json(created);
+});
+
+router.patch("/home-banners/:id", requireAuth, requireAdmin, async (req, res) => {
+  const before = await getHomeBanner(req.params.id);
+  if (!before) {
+    res.status(404).json({ error: "Banner não encontrado" });
+    return;
+  }
+  const patch: Record<string, unknown> = {};
+  if (req.body?.image !== undefined) {
+    if (typeof req.body.image !== "string" || !req.body.image.trim()) {
+      res.status(400).json({ error: "image deve ser uma string não vazia" });
+      return;
+    }
+    patch.image = req.body.image.trim();
+  }
+  if (req.body?.order !== undefined) {
+    if (typeof req.body.order !== "number") {
+      res.status(400).json({ error: "order deve ser numérico" });
+      return;
+    }
+    patch.order = req.body.order;
+  }
+  if (req.body?.hidden !== undefined) {
+    if (typeof req.body.hidden !== "boolean") {
+      res.status(400).json({ error: "hidden deve ser booleano" });
+      return;
+    }
+    patch.hidden = req.body.hidden;
+  }
+  const updated = await updateHomeBanner(req.params.id, patch);
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "update", entityType: "homeBanner", entityId: req.params.id, before, after: updated });
+  res.json(updated);
+});
+
+router.delete("/home-banners/:id", requireAuth, requireSuperAdmin, async (req, res) => {
+  const before = await getHomeBanner(req.params.id);
+  if (!before) {
+    res.status(404).json({ error: "Banner não encontrado" });
+    return;
+  }
+  await deleteHomeBanner(req.params.id);
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "delete", entityType: "homeBanner", entityId: req.params.id, before });
+  res.json({ ok: true });
 });
 
 export default router;

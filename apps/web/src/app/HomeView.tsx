@@ -9,6 +9,7 @@ import PhotoCarousel from "@/components/photo-carousel/PhotoCarousel";
 import ParishIntro from "@/components/parish-intro/ParishIntro";
 import PriestsSection from "@/components/priests-section/PriestsSection";
 import MassSchedule from "@/components/mass-schedule/MassSchedule";
+import BannerSlider from "@/components/banner-slider/BannerSlider";
 
 /**
  * Componente de servidor que busca todos os dados da home na API própria
@@ -23,8 +24,11 @@ export default async function HomeView() {
   ]);
 
   const content = mapHomeContent(home);
-  const whatsappDigits = menu.topBar.whatsapp.replace(/\D/g, "");
-  const whatsappHref = `https://wa.me/55${whatsappDigits}`;
+  const hero = home.hero;
+  const visibleCtas = hero.ctas
+    .filter((cta) => !cta.hidden)
+    .slice()
+    .sort((a, b) => a.order - b.order);
 
   return (
     <>
@@ -33,21 +37,21 @@ export default async function HomeView() {
         <PageHero
           imageUrl={mediaUrl("contato/fachada-igreja.jpg")}
           imageAlt="Fachada da Paróquia São João Batista da Vila Guarani"
-          eyebrow="Paróquia São João Batista — Vila Guarani"
-          title="Uma comunidade de fé, acolhimento e esperança"
+          eyebrow={hero.subtitle}
+          title={hero.title}
+          summary={hero.summary}
         >
-          <a href="#horarios" className={heroStyles.ctaPrimary}>
-            Ver horários de missa
-          </a>
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={heroStyles.ctaSecondary}
-          >
-            Falar no WhatsApp
-          </a>
+          {visibleCtas.map((cta, index) => (
+            <a
+              key={`${cta.label}-${cta.order}`}
+              href={cta.href}
+              className={index === 0 ? heroStyles.ctaPrimary : heroStyles.ctaSecondary}
+            >
+              {cta.label}
+            </a>
+          ))}
         </PageHero>
+        <BannerSlider banners={home.banners} />
         <ParishIntro title={content.intro.title} paragraphs={[content.intro.text]} />
         {home.carousels.map((carousel, index) => (
           <PhotoCarousel
@@ -65,9 +69,9 @@ export default async function HomeView() {
         />
         <MassSchedule
           title={missaPresencial.title}
+          description={missaPresencial.body}
           schedule={home.horarioMissas?.schedule ?? []}
         />
-        <ParishIntro paragraphs={[missaPresencial.body]} />
       </main>
       <SiteFooter menu={menu} copyright={content.footer.copyright} />
     </>

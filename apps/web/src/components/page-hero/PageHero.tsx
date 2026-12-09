@@ -7,16 +7,24 @@ interface PageHeroProps {
   imageAlt: string;
   eyebrow?: string;
   title: string;
+  summary?: string;
   children?: ReactNode;
 }
 
 /**
  * Hero full-bleed reutilizável: foto de fundo + overlay em gradiente +
- * eyebrow + título grande (Playfair Display) + slot opcional para CTAs.
- * Usado na home e, com o mesmo padrão visual, no hero de post de
- * "Acontece na Paróquia" (ver PostHero).
+ * eyebrow + título grande (Playfair Display) + resumo opcional + slot
+ * opcional para CTAs. Usado na home e, com o mesmo padrão visual, no
+ * hero de post de "Acontece na Paróquia" (ver PostHero).
  */
-export default function PageHero({ imageUrl, imageAlt, eyebrow, title, children }: PageHeroProps) {
+export default function PageHero({
+  imageUrl,
+  imageAlt,
+  eyebrow,
+  title,
+  summary,
+  children,
+}: PageHeroProps) {
   return (
     <section className={styles.hero}>
       <Image
@@ -31,6 +39,7 @@ export default function PageHero({ imageUrl, imageAlt, eyebrow, title, children 
       <div className={styles.content}>
         {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
         <h1 className={styles.title}>{title}</h1>
+        {summary && <p className={styles.summary}>{summary}</p>}
         {children && <div className={styles.actions}>{children}</div>}
       </div>
     </section>

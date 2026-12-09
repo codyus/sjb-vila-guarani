@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { getHome } from "../data/repository";
+import { listAllHomeBanners } from "../data/bannersRepository";
 import { fallbackHomeHero, getHomeHero, type HomeHero } from "../data/siteConfig";
 import { toMediaUrl, toMediaUrls } from "../utils/mediaUrl";
 
@@ -18,17 +19,31 @@ router.get("/", async (_req, res) => {
     hero = fallbackHomeHero(home.headings);
   }
 
+  let configuredBanners: Awaited<ReturnType<typeof listAllHomeBanners>> = [];
+  try {
+    configuredBanners = await listAllHomeBanners();
+  } catch (error) {
+    console.error("Falha ao buscar banners administráveis, usando fallback:", error);
+  }
+  const banners = configuredBanners.length > 0
+    ? configuredBanners.filter((banner) => !banner.hidden)
+    : home.banners
+        .slice()
+        .sort((a, b) => a.order - b.order)
+        .map((banner) => ({
+          id: banner.id,
+          order: banner.order,
+          image: toMediaUrl(banner.localPath),
+        }));
+
   res.json({
     id: home.id,
     hero,
-    banners: home.banners
-      .slice()
-      .sort((a, b) => a.order - b.order)
-      .map((banner) => ({
-        id: banner.id,
-        order: banner.order,
-        image: toMediaUrl(banner.localPath),
-      })),
+    banners: banners.map((banner) => ({
+      id: banner.id,
+      order: banner.order,
+      image: "image" in banner ? banner.image : null,
+    })),
     carousels: home.carousels.map((carousel) => ({
       id: carousel.id,
       images: toMediaUrls(carousel.localPaths ?? []),

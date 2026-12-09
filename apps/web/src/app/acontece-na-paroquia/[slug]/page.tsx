@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { getMenu, getPostBySlug } from "@/lib/api";
 import SiteHeader from "@/components/site-header/SiteHeader";
 import SiteFooter from "@/components/site-footer/SiteFooter";
@@ -40,7 +41,14 @@ export default async function Page({ params }: PageProps) {
               {post.dateText}
               {post.dateRelative && <> · {post.dateRelative}</>}
             </span>
-            {post.images.length === 0 && <h1 className={styles.title}>{post.title}</h1>}
+            {post.images.length === 0 && (
+              <>
+                <Link href="/acontece-na-paroquia" className={styles.backLink}>
+                  Acontece na Paróquia
+                </Link>
+                <h1 className={styles.title}>{post.title}</h1>
+              </>
+            )}
             {post.author && <p className={styles.author}>Por {post.author}</p>}
             <div className={styles.content}>
               {firstParagraph && <p>{firstParagraph}</p>}

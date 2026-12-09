@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { href: "/admin/home-hero", label: "Hero da home" },
   { href: "/admin/home-banners", label: "Banners da home" },
   { href: "/admin/pastorais", label: "Pastorais" },
+  { href: "/admin/missa-presencial", label: "Missa presencial" },
 ];
 
 /**

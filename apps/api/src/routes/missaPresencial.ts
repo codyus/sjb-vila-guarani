@@ -1,14 +1,15 @@
 import { Router } from "express";
 import { getMissaPresencial } from "../data/repository";
+import { getMissaPresencialConfig } from "../data/missaPresencialRepository";
 import { toMediaUrls } from "../utils/mediaUrl";
 
 const router = Router();
 
-router.get("/", (_req, res) => {
+router.get("/", async (_req, res) => {
   const missa = getMissaPresencial();
+  const config = await getMissaPresencialConfig();
   res.json({
-    id: missa.id,
-    title: missa.title,
+    ...config,
     body: missa.body,
     images: toMediaUrls(missa.localPaths ?? []),
   });

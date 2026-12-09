@@ -19,6 +19,7 @@ import adminUploadRouter from "./routes/adminUpload";
 import adminLogsRouter from "./routes/adminLogs";
 import adminDashboardRouter from "./routes/adminDashboard";
 import adminPastoraisRouter from "./routes/adminPastorais";
+import adminMissaPresencialRouter from "./routes/adminMissaPresencial";
 
 const app = express();
 
@@ -39,6 +40,7 @@ app.use("/api/admin/upload", adminUploadRouter);
 app.use("/api/admin/logs", adminLogsRouter);
 app.use("/api/admin/dashboard-stats", adminDashboardRouter);
 app.use("/api/admin/pastorais", adminPastoraisRouter);
+app.use("/api/admin/missa-presencial", adminMissaPresencialRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: "Rota não encontrada" });

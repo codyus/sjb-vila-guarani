@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 
 export default function AdminLoginPage() {
-  const { user, loading, isSuperAdmin } = useAdminAuth();
+  const { user, loading, isAdmin } = useAdminAuth();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,10 +20,10 @@ export default function AdminLoginPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!loading && user && isSuperAdmin === true) {
+    if (!loading && user && isAdmin === true) {
       router.replace("/admin");
     }
-  }, [loading, user, isSuperAdmin, router]);
+  }, [loading, user, isAdmin, router]);
 
   const handleGoogleLogin = async () => {
     setError(null);
@@ -65,14 +65,14 @@ export default function AdminLoginPage() {
     return <div className={styles.wrapper}>Carregando…</div>;
   }
 
-  if (user && isSuperAdmin === false) {
+  if (user && isAdmin === false) {
     return (
       <div className={styles.wrapper}>
         <div className={styles.card}>
           <h1 className={styles.title}>Acesso restrito</h1>
           <p>
             O e-mail {user.email} está autenticado, mas não tem permissão de
-            superadministrador para acessar o painel.
+            administrador para acessar o painel.
           </p>
           <button
             type="button"
@@ -86,7 +86,7 @@ export default function AdminLoginPage() {
     );
   }
 
-  if (user && isSuperAdmin === true) {
+  if (user && isAdmin === true) {
     return <div className={styles.wrapper}>Redirecionando…</div>;
   }
 

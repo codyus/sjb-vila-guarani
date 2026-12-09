@@ -43,6 +43,41 @@ export interface SiteContacts {
 }
 
 const CONTACTS_DOC_ID = "contacts";
+const ABOUT_PRIESTS_DOC_ID = "sobrePadres";
+
+/** Conteúdo administrável da seção "Sobre os Padres" da home. */
+export interface AboutPriests {
+  title: string;
+  subtitle: string;
+  bio: string;
+  imageUrl: string;
+}
+
+/**
+ * Valores legados mostrados enquanto não houver um override salvo em
+ * `siteConfig/sobrePadres`. A imagem é deliberadamente a mídia original
+ * já publicada; o admin pode substituí-la por PNG transparente ou outro
+ * formato aceito pelo upload, sem conversão no servidor.
+ */
+export function fallbackAboutPriests(headings: string[], paragraphs: string[]): AboutPriests {
+  return {
+    title: headings[4] ?? "Sobre os Padres",
+    subtitle: headings[5] ?? "",
+    bio: paragraphs[2] ?? "",
+    imageUrl: "home/padres-sjb-v3.jpg",
+  };
+}
+
+/** Lê o singleton de Sobre os Padres, se o admin já o tiver salvo. */
+export async function getAboutPriests(): Promise<AboutPriests | undefined> {
+  const doc = await firestore.collection(COLLECTION).doc(ABOUT_PRIESTS_DOC_ID).get();
+  return doc.exists ? (doc.data() as AboutPriests) : undefined;
+}
+
+/** Sobrescreve o singleton de Sobre os Padres. */
+export async function setAboutPriests(aboutPriests: AboutPriests): Promise<void> {
+  await firestore.collection(COLLECTION).doc(ABOUT_PRIESTS_DOC_ID).set(aboutPriests);
+}
 
 /** Legacy values shown until an admin saves the singleton override. */
 export function fallbackContacts(): SiteContacts {

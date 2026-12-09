@@ -3,6 +3,7 @@ import { requireAdmin, requireAuth, requireSuperAdmin } from "../middleware/auth
 import { getBlogPosts, getHome } from "../data/repository";
 import { getAllPostMeta, setPostMeta } from "../data/postMeta";
 import { getAllPostContent, getPostContent, setPostContent } from "../data/postContent";
+import { createCustomPost, listAllCustomPosts } from "../data/customPosts";
 import { plainTextToPostHtml, sanitizePostHtml } from "../services/postHtml";
 import { getHomeHero, setHomeHero, fallbackHomeHero, type HomeHero, type HomeHeroCta } from "../data/siteConfig";
 import {
@@ -14,7 +15,7 @@ import {
   updateHomeBanner,
 } from "../data/bannersRepository";
 import { logAdminAction } from "../services/auditLog";
-import { toMediaUrl } from "../utils/mediaUrl";
+import { toMediaUrl, toMediaUrls } from "../utils/mediaUrl";
 
 const router = Router();
 
@@ -36,22 +37,81 @@ router.get("/whoami", requireAuth, requireAdmin, (req, res) => {
 /**
  * Lista posts de \"Acontece na Paróquia\" para a tela de gestão do
  * admin, com os relatedIds já salvos (se houver), para popular o
- * seletor de notícias relacionadas.
+ * seletor de notícias relacionadas. Inclui tanto os posts legados
+ * (scraping) quanto os criados diretamente pelo admin (customPosts),
+ * ordenados por data decrescente, cada um já com a foto de capa
+ * resolvida (ver issue reportada: nenhuma notícia aparecia com foto
+ * no admin, mesmo tendo no site).
  */
 router.get("/posts", requireAuth, requireAdmin, async (_req, res) => {
-  const posts = getBlogPosts();
+  const legacyPosts = getBlogPosts();
+  const customPosts = await listAllCustomPosts();
   const metaById = await getAllPostMeta();
   const contentById = await getAllPostContent();
-  res.json(
-    posts.map((p) => ({
-      id: p.id,
-      slug: p.slug,
-      title: p.title,
-      dateText: p.dateText,
-      relatedIds: metaById[p.id]?.relatedIds ?? [],
-      contentHtml: contentById[p.id]?.contentHtml ?? plainTextToPostHtml(p.contentText),
-    }))
-  );
+
+  const legacyMapped = legacyPosts.map((p) => ({
+    id: p.id,
+    slug: p.slug,
+    title: p.title,
+    dateText: p.dateText,
+    dateSortKey: Number(p.id),
+    image: toMediaUrl(p.featuredImage?.localPath) ?? toMediaUrls(p.images.map((i) => i.localPath ?? "")).at(0) ?? null,
+    relatedIds: metaById[p.id]?.relatedIds ?? [],
+    contentHtml: contentById[p.id]?.contentHtml ?? plainTextToPostHtml(p.contentText),
+  }));
+
+  const customMapped = customPosts.map((p) => ({
+    id: `custom-${p.id}`,
+    slug: p.slug,
+    title: p.title,
+    dateText: p.dateText,
+    dateSortKey: p.createdAtMs,
+    image: p.image ?? null,
+    relatedIds: metaById[`custom-${p.id}`]?.relatedIds ?? [],
+    contentHtml: contentById[`custom-${p.id}`]?.contentHtml ?? "",
+  }));
+
+  const merged = [...legacyMapped, ...customMapped].sort((a, b) => b.dateSortKey - a.dateSortKey);
+  res.json(merged.map(({ dateSortKey: _dateSortKey, ...rest }) => rest));
+});
+
+/**
+ * Cria uma notícia inteiramente nova pelo admin (diferente dos posts
+ * legados, que vêm só-leitura do scraping). Opcionalmente recebe a URL
+ * de uma imagem de capa já enviada via POST /admin/upload (entityPrefix
+ * "posts"). O conteúdo (contentHtml) é editado depois, pelo mesmo PATCH
+ * /posts/:id/content já usado para os posts legados.
+ */
+router.post("/posts", requireAuth, requireAdmin, async (req, res) => {
+  const title = typeof req.body?.title === "string" ? req.body.title.trim() : "";
+  if (!title) {
+    res.status(400).json({ error: "title é obrigatório" });
+    return;
+  }
+  const image = typeof req.body?.image === "string" && req.body.image.trim() ? req.body.image.trim() : null;
+  const author = typeof req.body?.author === "string" && req.body.author.trim() ? req.body.author.trim() : undefined;
+
+  const created = await createCustomPost({ title, image, author });
+  const id = `custom-${created.id}`;
+
+  await logAdminAction({
+    actor: req.user!.email,
+    role: req.user!.role,
+    action: "create",
+    entityType: "post",
+    entityId: id,
+    after: { title: created.title, slug: created.slug, image: created.image },
+  });
+
+  res.status(201).json({
+    id,
+    slug: created.slug,
+    title: created.title,
+    dateText: created.dateText,
+    image: created.image,
+    relatedIds: [],
+    contentHtml: "",
+  });
 });
 
 /** Salva as notícias relacionadas escolhidas no admin para um post. */

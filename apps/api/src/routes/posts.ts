@@ -2,72 +2,135 @@ import { Router } from "express";
 import { getBlogPostBySlug, getBlogPosts } from "../data/repository";
 import { getAllPostMeta, getPostMeta } from "../data/postMeta";
 import { getPostContent } from "../data/postContent";
+import { listAllCustomPosts } from "../data/customPosts";
 import { plainTextToPostHtml } from "../services/postHtml";
 import { toMediaUrl, toMediaUrls } from "../utils/mediaUrl";
 import { formatLegacyDate } from "../utils/dateFormat";
 
 const router = Router();
 
+interface PostSummary {
+  id: string;
+  slug: string;
+  title: string;
+  dateText: string;
+  dateRelative: string | null;
+  dateISO: string | null;
+  excerpt: string;
+  summary: string | null;
+  image: string | null;
+}
+
+function legacyToSummary(
+  p: ReturnType<typeof getBlogPosts>[number],
+  summary: string | null
+): PostSummary {
+  const { dateText, dateRelative, dateISO } = formatLegacyDate(p.dateText);
+  return {
+    id: p.id,
+    slug: p.slug,
+    title: p.title,
+    dateText,
+    dateRelative,
+    dateISO,
+    excerpt: p.contentText.slice(0, 220).trim(),
+    summary,
+    image: toMediaUrl(p.featuredImage?.localPath) ?? toMediaUrls(p.images.map((i) => i.localPath ?? "")).at(0) ?? null,
+  };
+}
+
+/** Posts criados pelo admin (não vêm do scraping) convertidos para o mesmo formato público. */
+async function customToSummary(p: Awaited<ReturnType<typeof listAllCustomPosts>>[number]): Promise<PostSummary> {
+  const content = await getPostContent(`custom-${p.id}`);
+  return {
+    id: `custom-${p.id}`,
+    slug: p.slug,
+    title: p.title,
+    dateText: p.dateText,
+    dateRelative: p.dateText,
+    dateISO: p.dateISO,
+    excerpt: (content?.contentHtml ?? "").replace(/<[^>]+>/g, " ").slice(0, 220).trim(),
+    summary: null,
+    image: p.image ?? null,
+  };
+}
+
 router.get("/", async (_req, res) => {
   const posts = getBlogPosts();
+  const customPosts = await listAllCustomPosts();
   const metaById = await getAllPostMeta();
-  res.json(
-    posts.map((p) => {
-      const { dateText, dateRelative, dateISO } = formatLegacyDate(p.dateText);
-      const summary = metaById[p.id]?.summary ?? null;
-      return {
-        id: p.id,
-        slug: p.slug,
-        title: p.title,
-        dateText,
-        dateRelative,
-        dateISO,
-        excerpt: p.contentText.slice(0, 220).trim(),
-        summary,
-        image: toMediaUrl(p.featuredImage?.localPath) ?? toMediaUrls(p.images.map((i) => i.localPath ?? "")).at(0) ?? null,
-      };
-    })
+
+  const legacySummaries = posts.map((p) => legacyToSummary(p, metaById[p.id]?.summary ?? null));
+  const customSummaries = await Promise.all(customPosts.map(customToSummary));
+
+  const merged = [...legacySummaries, ...customSummaries].sort((a, b) =>
+    (a.dateISO ?? "") < (b.dateISO ?? "") ? 1 : -1
   );
+  res.json(merged);
 });
 
 router.get("/:slug", async (req, res) => {
-  const post = getBlogPostBySlug(req.params.slug);
-  if (!post) {
+  const legacyPost = getBlogPostBySlug(req.params.slug);
+  const customPosts = await listAllCustomPosts();
+  const customMatch = customPosts.find((p) => p.slug === req.params.slug);
+
+  if (!legacyPost && !customMatch) {
     res.status(404).json({ error: "Notícia não encontrada" });
     return;
   }
+
+  const allLegacy = getBlogPosts();
+  const metaById = await getAllPostMeta();
+  const allSummaries = [
+    ...allLegacy.map((p) => legacyToSummary(p, metaById[p.id]?.summary ?? null)),
+    ...(await Promise.all(customPosts.map(customToSummary))),
+  ];
+
+  if (customMatch) {
+    const id = `custom-${customMatch.id}`;
+    const content = await getPostContent(id);
+    const meta = await getPostMeta(id);
+    const relatedIds = meta?.relatedIds?.filter((rid) => rid !== id) ?? [];
+    let relatedPosts: PostSummary[];
+    if (relatedIds.length > 0) {
+      relatedPosts = relatedIds
+        .map((rid) => allSummaries.find((s) => s.id === rid))
+        .filter((s): s is PostSummary => Boolean(s));
+    } else {
+      const others = allSummaries.filter((s) => s.id !== id);
+      relatedPosts = [...others].sort(() => Math.random() - 0.5).slice(0, 2);
+    }
+
+    res.json({
+      id,
+      slug: customMatch.slug,
+      title: customMatch.title,
+      dateText: customMatch.dateText,
+      dateRelative: customMatch.dateText,
+      dateISO: customMatch.dateISO,
+      author: customMatch.author ?? null,
+      contentText: (content?.contentHtml ?? "").replace(/<[^>]+>/g, " ").trim(),
+      contentHtml: content?.contentHtml ?? "<p>Conteúdo em preparação.</p>",
+      images: customMatch.image ? [customMatch.image] : [],
+      relatedPosts,
+    });
+    return;
+  }
+
+  const post = legacyPost!;
   const { dateText, dateRelative, dateISO } = formatLegacyDate(post.dateText);
   const meta = await getPostMeta(post.id);
   const content = await getPostContent(post.id);
-  const allPosts = getBlogPosts();
 
-  const toSummary = (p: (typeof allPosts)[number]) => {
-    const legacy = formatLegacyDate(p.dateText);
-    return {
-      id: p.id,
-      slug: p.slug,
-      title: p.title,
-      dateText: legacy.dateText,
-      dateRelative: legacy.dateRelative,
-      dateISO: legacy.dateISO,
-      excerpt: p.contentText.slice(0, 220).trim(),
-      summary: null,
-      image: toMediaUrl(p.featuredImage?.localPath) ?? toMediaUrls(p.images.map((i) => i.localPath ?? "")).at(0) ?? null,
-    };
-  };
-
-  let relatedPosts;
+  let relatedPosts: PostSummary[];
   const relatedIds = meta?.relatedIds?.filter((id) => id !== post.id) ?? [];
   if (relatedIds.length > 0) {
     relatedPosts = relatedIds
-      .map((id) => allPosts.find((p) => p.id === id))
-      .filter((p): p is (typeof allPosts)[number] => Boolean(p))
-      .map(toSummary);
+      .map((id) => allSummaries.find((s) => s.id === id))
+      .filter((s): s is PostSummary => Boolean(s));
   } else {
-    // Sem relação curada: mostra 2 itens aleatórios (exceto o atual) como indicação.
-    const others = allPosts.filter((p) => p.id !== post.id);
-    const shuffled = [...others].sort(() => Math.random() - 0.5);
-    relatedPosts = shuffled.slice(0, 2).map(toSummary);
+    const others = allSummaries.filter((s) => s.id !== post.id);
+    relatedPosts = [...others].sort(() => Math.random() - 0.5).slice(0, 2);
   }
 
   res.json({

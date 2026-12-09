@@ -67,7 +67,7 @@ export default async function HomeView() {
           title={content.priests.title}
           subtitle={content.priests.names}
           bio={content.priests.bio}
-          imageUrl={mediaUrl("home/padres-sjb-v2.jpg")}
+          imageUrl={mediaUrl("home/padres-sjb-v3.jpg")}
         />
         <MassSchedule
           title={missaPresencial.title}

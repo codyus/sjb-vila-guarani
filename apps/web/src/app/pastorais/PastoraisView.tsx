@@ -23,6 +23,7 @@ export default async function PastoraisView() {
           subtitle="Cada pastoral é um jeito diferente de viver e servir a nossa fé. Encontre a sua e faça parte."
           backgroundImage="/images/pastorais-comunidade.jpg"
           backgroundAlt="Comunidade reunida na igreja durante uma celebração"
+          showPattern={false}
         />
         <PastoraisLayout pastorais={pastorais} />
       </main>

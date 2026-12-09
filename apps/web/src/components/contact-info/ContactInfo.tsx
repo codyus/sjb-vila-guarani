@@ -24,6 +24,7 @@ export default function ContactInfo({ menu }: ContactInfoProps) {
             className={styles.photo}
             sizes="(max-width: 768px) 100vw, 50vw"
           />
+          <p className={styles.photoCaption}>Fachada da Paróquia São João Batista da Vila Guarani</p>
         </div>
         <div className={styles.list}>
           <div className={styles.block}>

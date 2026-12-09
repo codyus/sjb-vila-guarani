@@ -1,5 +1,6 @@
 "use client";
 
+import { FirebaseError } from "firebase/app";
 import { signInWithEmailAndPassword, signInWithPopup, signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -29,8 +30,19 @@ export default function AdminLoginPage() {
     setSubmitting(true);
     try {
       await signInWithPopup(getFirebaseAuth(), createGoogleProvider());
-    } catch {
-      setError("Não foi possível entrar com o Google. Tente novamente.");
+    } catch (err) {
+      const code = err instanceof FirebaseError ? err.code : undefined;
+      console.error("Erro no login com Google:", err);
+
+      if (code === "auth/popup-blocked" || code === "auth/cancelled-popup-request") {
+        setError("O navegador bloqueou a janela de login. Permita pop-ups para este site e tente novamente.");
+      } else if (code === "auth/unauthorized-domain") {
+        setError("Este domínio não está autorizado para login com Google. Contate o suporte.");
+      } else if (code === "auth/popup-closed-by-user") {
+        setError(null);
+      } else {
+        setError("Não foi possível entrar com o Google. Tente novamente.");
+      }
     } finally {
       setSubmitting(false);
     }

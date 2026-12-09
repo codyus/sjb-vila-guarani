@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { getBlogPostBySlug, getBlogPosts } from "../data/repository";
 import { getAllPostMeta, getPostMeta } from "../data/postMeta";
+import { getPostContent } from "../data/postContent";
+import { plainTextToPostHtml } from "../services/postHtml";
 import { toMediaUrl, toMediaUrls } from "../utils/mediaUrl";
 import { formatLegacyDate } from "../utils/dateFormat";
 
@@ -36,6 +38,7 @@ router.get("/:slug", async (req, res) => {
   }
   const { dateText, dateRelative, dateISO } = formatLegacyDate(post.dateText);
   const meta = await getPostMeta(post.id);
+  const content = await getPostContent(post.id);
   const allPosts = getBlogPosts();
 
   const toSummary = (p: (typeof allPosts)[number]) => {
@@ -76,6 +79,7 @@ router.get("/:slug", async (req, res) => {
     dateISO,
     author: post.author ?? null,
     contentText: post.contentText,
+    contentHtml: content?.contentHtml ?? plainTextToPostHtml(post.contentText),
     images: toMediaUrls(post.images.map((i) => i.localPath ?? "")),
     relatedPosts,
   });

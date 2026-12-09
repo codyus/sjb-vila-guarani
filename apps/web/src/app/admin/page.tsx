@@ -39,7 +39,7 @@ export default function AdminHomePage() {
         <p className={styles.hint}>Módulos de gestão de conteúdo disponíveis:</p>
         <div className={styles.modules}>
           <Link href="/admin/noticias" className={styles.moduleLink}>
-            Notícias — relacionadas
+            Notícias — conteúdo e relacionadas
           </Link>
           <Link href="/admin/home-hero" className={styles.moduleLink}>
             Hero da home

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
+import RichTextEditor from "./RichTextEditor";
 import styles from "./noticias.module.css";
 
 interface AdminPost {
@@ -11,6 +12,7 @@ interface AdminPost {
   title: string;
   dateText: string;
   relatedIds: string[];
+  contentHtml: string;
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -23,6 +25,8 @@ export default function AdminNoticiasPage() {
   const [fetching, setFetching] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draftRelated, setDraftRelated] = useState<string[]>([]);
+  const [draftContent, setDraftContent] = useState("");
+  const [authToken, setAuthToken] = useState("");
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -37,6 +41,7 @@ export default function AdminNoticiasPage() {
     (async () => {
       setFetching(true);
       const token = await user.getIdToken();
+      setAuthToken(token);
       const res = await fetch(`${API_URL}/api/admin/posts`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -51,6 +56,7 @@ export default function AdminNoticiasPage() {
   function openEditor(post: AdminPost) {
     setSelectedId(post.id);
     setDraftRelated(post.relatedIds);
+    setDraftContent(post.contentHtml);
     setFeedback(null);
   }
 
@@ -65,7 +71,7 @@ export default function AdminNoticiasPage() {
     setSaving(true);
     setFeedback(null);
     const token = await user.getIdToken();
-    const res = await fetch(`${API_URL}/api/admin/posts/${selectedPost.id}`, {
+    const relatedResponse = await fetch(`${API_URL}/api/admin/posts/${selectedPost.id}`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -73,10 +79,20 @@ export default function AdminNoticiasPage() {
       },
       body: JSON.stringify({ relatedIds: draftRelated }),
     });
+    const contentResponse = await fetch(`${API_URL}/api/admin/posts/${selectedPost.id}/content`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ contentHtml: draftContent }),
+    });
     setSaving(false);
-    if (res.ok) {
+    if (relatedResponse.ok && contentResponse.ok) {
       setPosts((current) =>
-        current.map((p) => (p.id === selectedPost.id ? { ...p, relatedIds: draftRelated } : p))
+        current.map((p) =>
+          p.id === selectedPost.id ? { ...p, relatedIds: draftRelated, contentHtml: draftContent } : p
+        )
       );
       setFeedback("Salvo.");
     } else {
@@ -90,11 +106,9 @@ export default function AdminNoticiasPage() {
 
   return (
     <div className={styles.wrapper}>
-      <h1 className={styles.title}>Notícias — relacionadas</h1>
+      <h1 className={styles.title}>Notícias — conteúdo e relacionadas</h1>
       <p className={styles.hint}>
-        Escolha, para cada notícia, quais outras notícias devem aparecer como
-        &quot;relacionadas&quot;. Sem nenhuma escolhida, o site mostra 2 notícias
-        aleatórias como indicação.
+        Edite o texto formatado, insira imagens no conteúdo e escolha quais outras notícias devem aparecer como relacionadas.
       </p>
 
       {fetching ? (
@@ -122,6 +136,8 @@ export default function AdminNoticiasPage() {
             {selectedPost ? (
               <>
                 <h2 className={styles.editorTitle}>{selectedPost.title}</h2>
+                <RichTextEditor value={draftContent} token={authToken} onChange={setDraftContent} />
+                <h3 className={styles.sectionTitle}>Notícias relacionadas</h3>
                 <div className={styles.checkboxList}>
                   {posts
                     .filter((p) => p.id !== selectedPost.id)

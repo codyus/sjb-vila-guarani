@@ -47,6 +47,7 @@ export interface HomeHero {
   title: string;
   subtitle: string;
   summary: string;
+  featured: boolean;
   ctas: HomeHeroCta[];
 }
 
@@ -96,6 +97,7 @@ export interface PostDetail {
   dateISO: string | null;
   author: string | null;
   contentText: string;
+  contentHtml: string;
   images: string[];
   relatedPosts: PostSummary[];
 }

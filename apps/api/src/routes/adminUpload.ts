@@ -18,7 +18,7 @@ const upload = multer({
 });
 
 /** Prefixos de entidade aceitos — mantém o bucket organizado. */
-const ALLOWED_ENTITY_PREFIXES = new Set(["carrosseis", "sobre-padres"]);
+const ALLOWED_ENTITY_PREFIXES = new Set(["carrosseis", "sobre-padres", "posts", "home-banners"]);
 
 const router = Router();
 

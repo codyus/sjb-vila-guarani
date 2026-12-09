@@ -10,5 +10,6 @@ export interface HomeHeroDraft {
   title: string;
   subtitle: string;
   summary: string;
+  featured: boolean;
   ctas: HomeHeroCtaDraft[];
 }

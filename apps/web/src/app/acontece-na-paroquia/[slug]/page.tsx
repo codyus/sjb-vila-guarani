@@ -26,8 +26,6 @@ export default async function Page({ params }: PageProps) {
   // O carrossel/galeria secundário (fotos remanescentes) entra depois do
   // primeiro parágrafo não vazio do conteúdo, e só aparece quando o post
   // tem mais de 1 foto (a primeira já é usada no hero full-bleed).
-  const paragraphs = post.contentText.split("\n").filter((paragraph) => paragraph.trim().length > 0);
-  const [firstParagraph, ...remainingParagraphs] = paragraphs;
   const hasSecondaryGallery = post.images.length > 1;
 
   return (
@@ -51,11 +49,8 @@ export default async function Page({ params }: PageProps) {
             )}
             {post.author && <p className={styles.author}>Por {post.author}</p>}
             <div className={styles.content}>
-              {firstParagraph && <p>{firstParagraph}</p>}
+              <div dangerouslySetInnerHTML={{ __html: post.contentHtml }} />
               {hasSecondaryGallery && <PostPhotoGrid />}
-              {remainingParagraphs.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
             </div>
             <RelatedPosts posts={post.relatedPosts} />
           </article>

@@ -2,6 +2,8 @@ import { Router } from "express";
 import { requireAdmin, requireAuth, requireSuperAdmin } from "../middleware/auth";
 import { getBlogPosts, getHome } from "../data/repository";
 import { getAllPostMeta, setPostMeta } from "../data/postMeta";
+import { getAllPostContent, getPostContent, setPostContent } from "../data/postContent";
+import { plainTextToPostHtml, sanitizePostHtml } from "../services/postHtml";
 import { getHomeHero, setHomeHero, fallbackHomeHero, type HomeHero, type HomeHeroCta } from "../data/siteConfig";
 import {
   createHomeBanner,
@@ -39,6 +41,7 @@ router.get("/whoami", requireAuth, requireAdmin, (req, res) => {
 router.get("/posts", requireAuth, requireAdmin, async (_req, res) => {
   const posts = getBlogPosts();
   const metaById = await getAllPostMeta();
+  const contentById = await getAllPostContent();
   res.json(
     posts.map((p) => ({
       id: p.id,
@@ -46,6 +49,7 @@ router.get("/posts", requireAuth, requireAdmin, async (_req, res) => {
       title: p.title,
       dateText: p.dateText,
       relatedIds: metaById[p.id]?.relatedIds ?? [],
+      contentHtml: contentById[p.id]?.contentHtml ?? plainTextToPostHtml(p.contentText),
     }))
   );
 });
@@ -71,14 +75,38 @@ router.patch("/posts/:id", requireAuth, requireAdmin, async (req, res) => {
   res.json({ ok: true });
 });
 
+/** Salva o conteúdo HTML formatado de um post, após sanitização no backend. */
+router.patch("/posts/:id/content", requireAuth, requireAdmin, async (req, res) => {
+  const contentHtml = typeof req.body?.contentHtml === "string" ? req.body.contentHtml : null;
+  if (contentHtml === null) {
+    res.status(400).json({ error: "contentHtml deve ser uma string" });
+    return;
+  }
+
+  const before = await getPostContent(req.params.id);
+  const normalized = sanitizePostHtml(contentHtml);
+  await setPostContent(req.params.id, { contentHtml: normalized });
+  await logAdminAction({
+    actor: req.user!.email,
+    role: req.user!.role,
+    action: "update",
+    entityType: "postContent",
+    entityId: req.params.id,
+    before: before ?? null,
+    after: { contentHtml: normalized },
+  });
+  res.json({ contentHtml: normalized });
+});
+
 /** Valida o corpo recebido para salvar o hero da home. Retorna a mensagem de erro, ou null se válido. */
 function validateHomeHeroBody(body: unknown): string | null {
   if (typeof body !== "object" || body === null) return "Corpo inválido";
-  const { title, subtitle, summary, ctas } = body as Record<string, unknown>;
+  const { title, subtitle, summary, featured, ctas } = body as Record<string, unknown>;
 
   if (typeof title !== "string") return "title deve ser uma string";
   if (typeof subtitle !== "string") return "subtitle deve ser uma string";
   if (typeof summary !== "string") return "summary deve ser uma string";
+  if (typeof featured !== "boolean") return "featured deve ser booleano";
   if (!Array.isArray(ctas)) return "ctas deve ser um array";
 
   for (const cta of ctas) {
@@ -101,7 +129,8 @@ function validateHomeHeroBody(body: unknown): string | null {
  */
 router.get("/home-hero", requireAuth, requireAdmin, async (_req, res) => {
   const home = getHome();
-  const hero = (await getHomeHero()) ?? fallbackHomeHero(home.headings);
+  const saved = await getHomeHero();
+  const hero = saved ? { ...saved, featured: saved.featured ?? true } : fallbackHomeHero(home.headings);
   res.json(hero);
 });
 
@@ -128,6 +157,7 @@ router.put("/home-hero", requireAuth, requireAdmin, async (req, res) => {
     title: hero.title,
     subtitle: hero.subtitle,
     summary: hero.summary,
+    featured: hero.featured,
     ctas: hero.ctas.map((cta: HomeHeroCta) => ({
       label: cta.label,
       href: cta.href,

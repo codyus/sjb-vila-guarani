@@ -11,7 +11,10 @@ router.get("/", async (_req, res) => {
 
   let hero: HomeHero;
   try {
-    hero = (await getHomeHero()) ?? fallbackHomeHero(home.headings);
+    const savedHero = await getHomeHero();
+    hero = savedHero
+      ? { ...savedHero, featured: savedHero.featured ?? true }
+      : fallbackHomeHero(home.headings);
   } catch (error) {
     // Nunca deixa o site público fora do ar por um problema no
     // Firestore (ex: documento ainda não existe, ou erro transitório).

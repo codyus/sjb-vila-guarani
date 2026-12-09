@@ -34,23 +34,25 @@ export default async function HomeView() {
     <>
       <SiteHeader menu={menu} />
       <main>
-        <PageHero
-          imageUrl={mediaUrl("contato/fachada-igreja.jpg")}
-          imageAlt="Fachada da Paróquia São João Batista da Vila Guarani"
-          eyebrow={hero.subtitle}
-          title={hero.title}
-          summary={hero.summary}
-        >
-          {visibleCtas.map((cta, index) => (
-            <a
-              key={`${cta.label}-${cta.order}`}
-              href={cta.href}
-              className={index === 0 ? heroStyles.ctaPrimary : heroStyles.ctaSecondary}
-            >
-              {cta.label}
-            </a>
-          ))}
-        </PageHero>
+        {hero.featured && (
+          <PageHero
+            imageUrl={mediaUrl("contato/fachada-igreja.jpg")}
+            imageAlt="Fachada da Paróquia São João Batista da Vila Guarani"
+            eyebrow={hero.subtitle}
+            title={hero.title}
+            summary={hero.summary}
+          >
+            {visibleCtas.map((cta, index) => (
+              <a
+                key={`${cta.label}-${cta.order}`}
+                href={cta.href}
+                className={index === 0 ? heroStyles.ctaPrimary : heroStyles.ctaSecondary}
+              >
+                {cta.label}
+              </a>
+            ))}
+          </PageHero>
+        )}
         <BannerSlider banners={home.banners} />
         <ParishIntro title={content.intro.title} paragraphs={[content.intro.text]} />
         {home.carousels.map((carousel, index) => (

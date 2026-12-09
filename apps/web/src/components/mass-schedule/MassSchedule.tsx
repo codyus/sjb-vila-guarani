@@ -4,10 +4,11 @@ import ScheduleTime from "./ScheduleTime";
 
 interface MassScheduleProps {
   title?: string;
+  description?: string;
   schedule: string[];
 }
 
-export default function MassSchedule({ title, schedule }: MassScheduleProps) {
+export default function MassSchedule({ title, description, schedule }: MassScheduleProps) {
   if (schedule.length === 0) {
     return null;
   }
@@ -15,6 +16,7 @@ export default function MassSchedule({ title, schedule }: MassScheduleProps) {
   return (
     <section id="horarios" className={styles.section}>
       <h2 className={styles.title}>{title || "Horário das Missas"}</h2>
+      {description && <p className={styles.description}>{description}</p>}
       <div className={styles.grid}>
         {schedule.map((line, index) => {
           const { day, time, weekdayLabel } = splitScheduleLine(line);

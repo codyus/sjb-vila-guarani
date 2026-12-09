@@ -69,9 +69,9 @@ export default async function HomeView() {
         />
         <MassSchedule
           title={missaPresencial.title}
+          description={missaPresencial.body}
           schedule={home.horarioMissas?.schedule ?? []}
         />
-        <ParishIntro paragraphs={[missaPresencial.body]} />
       </main>
       <SiteFooter menu={menu} copyright={content.footer.copyright} />
     </>

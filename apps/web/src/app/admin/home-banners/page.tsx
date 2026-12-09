@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
 import styles from "./home-banners.module.css";
 
-type Banner = { id: string; image: string; order: number; hidden: boolean; fallback?: boolean };
+type Banner = { id: string; image: string; order: number; hidden: boolean };
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export default function AdminHomeBannersPage() {
@@ -45,6 +45,22 @@ export default function AdminHomeBannersPage() {
     });
     if (response.ok) await load();
     else setFeedback("Não foi possível salvar o banner.");
+  }
+
+  async function removeBanner(id: string) {
+    if (!user) return;
+    if (!window.confirm("Excluir este banner definitivamente? Esta ação não pode ser desfeita.")) return;
+    const token = await user.getIdToken();
+    const response = await fetch(`${API_URL}/api/admin/home-banners/${id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (response.ok) {
+      setFeedback("Banner excluído.");
+      await load();
+    } else {
+      setFeedback("Não foi possível excluir o banner.");
+    }
   }
 
   async function uploadBanner(file: File) {
@@ -142,8 +158,8 @@ export default function AdminHomeBannersPage() {
             <img className={styles.preview} src={banner.image} alt="Prévia do banner" />
             <div className={styles.controls}>
               <label>Ordem <input className={styles.smallInput} type="number" value={banner.order} onChange={(event) => void update(banner.id, { order: Number(event.target.value) })} /></label>
-              {!banner.fallback && <button className={styles.button} type="button" onClick={() => void update(banner.id, { hidden: !banner.hidden })}>{banner.hidden ? "Mostrar" : "Ocultar"}</button>}
-              {banner.fallback && <span className={styles.fallback}>Legado — crie um override para editar</span>}
+              <button className={styles.button} type="button" onClick={() => void update(banner.id, { hidden: !banner.hidden })}>{banner.hidden ? "Mostrar" : "Ocultar"}</button>
+              <button className={styles.deleteButton} type="button" onClick={() => void removeBanner(banner.id)}>Excluir</button>
             </div>
           </article>
         ))}

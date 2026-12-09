@@ -14,6 +14,7 @@ interface AdminPost {
   image: string | null;
   relatedIds: string[];
   contentHtml: string;
+  hidden: boolean;
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -74,6 +75,26 @@ export default function AdminNoticiasPage() {
     setDraftRelated((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
     );
+  }
+
+  async function toggleHidden(post: AdminPost) {
+    if (!user) return;
+    const hidden = !post.hidden;
+    const token = await user.getIdToken();
+    const response = await fetch(`${API_URL}/api/admin/posts/${post.id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ hidden }),
+    });
+    if (response.ok) {
+      setPosts((current) => current.map((item) => (item.id === post.id ? { ...item, hidden } : item)));
+      if (selectedId === post.id) setFeedback(hidden ? "Notícia ocultada." : "Notícia visível.");
+    } else if (selectedId === post.id) {
+      setFeedback("Erro ao alterar visibilidade. Tente novamente.");
+    }
   }
 
   async function save() {
@@ -217,28 +238,40 @@ export default function AdminNoticiasPage() {
             <ul className={styles.list}>
               {posts.map((post) => (
                 <li key={post.id}>
-                  <button
-                    type="button"
-                    className={`${styles.listItem} ${selectedId === post.id ? styles.listItemActive : ""}`}
-                    onClick={() => openEditor(post)}
-                  >
-                    <span className={styles.listItemThumb}>
-                      {post.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={post.image} alt="" />
-                      ) : (
-                        <span className={styles.listItemThumbPlaceholder} aria-hidden="true">
-                          sem foto
-                        </span>
-                      )}
-                    </span>
-                    <span className={styles.listItemInfo}>
-                      <span className={styles.listItemTitle}>{post.title}</span>
-                      <span className={styles.listItemMeta}>
-                        {post.dateText} · {post.relatedIds.length} relacionada(s)
+                  <div className={styles.listItemRow}>
+                    <button
+                      type="button"
+                      className={`${styles.listItem} ${selectedId === post.id ? styles.listItemActive : ""}`}
+                      onClick={() => openEditor(post)}
+                    >
+                      <span className={styles.listItemThumb}>
+                        {post.image ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={post.image} alt="" />
+                        ) : (
+                          <span className={styles.listItemThumbPlaceholder} aria-hidden="true">
+                            sem foto
+                          </span>
+                        )}
                       </span>
-                    </span>
-                  </button>
+                      <span className={styles.listItemInfo}>
+                        <span className={styles.listItemTitle}>{post.title}</span>
+                        <span className={styles.listItemMeta}>
+                          {post.dateText} · {post.relatedIds.length} relacionada(s)
+                          {post.hidden ? " · oculto" : ""}
+                        </span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.hideToggle}
+                      onClick={() => toggleHidden(post)}
+                      aria-pressed={post.hidden}
+                      aria-label={`${post.hidden ? "Mostrar" : "Ocultar"} ${post.title}`}
+                    >
+                      {post.hidden ? "Mostrar" : "Ocultar"}
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>

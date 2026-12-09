@@ -144,6 +144,17 @@
   padding-right: 4px;
 }
 
+.listItemRow {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.listItemRow .listItem {
+  flex: 1;
+  min-width: 0;
+}
+
 .listItem {
   display: flex;
   align-items: center;
@@ -183,6 +194,23 @@
 
 .newButton:hover {
   background: #ede8e4;
+}
+
+.hideToggle {
+  flex-shrink: 0;
+  align-self: center;
+  padding: 6px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: #fff;
+  border: 1px solid #c9c2b8;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.hideToggle:hover {
+  background: #f6f4f3;
 }
 
 .listItemThumb {

@@ -1,14 +1,17 @@
 :root {
   --font-montserrat: "Montserrat", sans-serif;
   --font-open-sans: "Open Sans", sans-serif;
+  --font-playfair: "Playfair Display", serif;
 
   /* Paleta extraída do tema original (Grace Church / skin.css):
      marrom-avermelhado como cor primária (botões, destaques, rodapé) e
      verde-azulado como cor de acento secundária. */
   --color-primary: #78403f;
+  --color-primary-dark: #4e2928;
   --color-primary-hover: #a95c5b;
   --color-accent: #20c7ca;
   --color-accent-hover: #189799;
+  --color-gold: #d9a441;
   --color-text: #3b3b42;
   --color-text-muted: #9fa0a3;
 }

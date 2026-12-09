@@ -1,8 +1,8 @@
 import { getMenu, getPastorais } from "@/lib/api";
 import SiteHeader from "@/components/site-header/SiteHeader";
 import SiteFooter from "@/components/site-footer/SiteFooter";
+import PageBanner from "@/components/page-banner/PageBanner";
 import PastoraisLayout from "./PastoraisLayout";
-import styles from "./pastorais.module.css";
 
 /**
  * Componente de servidor que busca a lista de pastorais na API própria e
@@ -17,7 +17,11 @@ export default async function PastoraisView() {
     <>
       <SiteHeader menu={menu} />
       <main>
-        <h1 className={styles.pageTitle}>Pastorais</h1>
+        <PageBanner
+          eyebrow="Vida comunitária"
+          title="Pastorais e Movimentos"
+          subtitle="Cada pastoral é um jeito diferente de viver e servir a nossa fé. Encontre a sua e faça parte."
+        />
         <PastoraisLayout pastorais={pastorais} />
       </main>
       <SiteFooter menu={menu} />

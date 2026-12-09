@@ -70,6 +70,7 @@ export interface MissaPresencialData {
 export interface Pastoral {
   id: string;
   title: string;
+  subtitle?: string | null;
   description: string;
   images: string[];
 }

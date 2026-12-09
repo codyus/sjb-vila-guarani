@@ -17,6 +17,7 @@ import postsRouter from "./routes/posts";
 import adminRouter from "./routes/admin";
 import adminUploadRouter from "./routes/adminUpload";
 import adminLogsRouter from "./routes/adminLogs";
+import adminPastoraisRouter from "./routes/adminPastorais";
 
 const app = express();
 
@@ -35,6 +36,7 @@ app.use("/api/posts", postsRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/admin/upload", adminUploadRouter);
 app.use("/api/admin/logs", adminLogsRouter);
+app.use("/api/admin/pastorais", adminPastoraisRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: "Rota não encontrada" });

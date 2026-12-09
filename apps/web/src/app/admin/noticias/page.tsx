@@ -115,6 +115,25 @@ export default function AdminNoticiasPage() {
         <p>Carregando notícias…</p>
       ) : (
         <div className={styles.layout}>
+          <label className={styles.mobilePostPicker}>
+            <span>Notícia para editar</span>
+            <select
+              value={selectedId ?? ""}
+              onChange={(event) => {
+                const post = posts.find((item) => item.id === event.target.value);
+                if (post) openEditor(post);
+              }}
+            >
+              <option value="" disabled>
+                Selecione uma notícia
+              </option>
+              {posts.map((post) => (
+                <option key={post.id} value={post.id}>
+                  {post.title}
+                </option>
+              ))}
+            </select>
+          </label>
           <ul className={styles.list}>
             {posts.map((post) => (
               <li key={post.id}>

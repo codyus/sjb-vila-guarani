@@ -7,6 +7,7 @@
 .title {
   font-size: 1.6rem;
   margin-bottom: 8px;
+  overflow-wrap: anywhere;
 }
 
 .hint {
@@ -21,9 +22,67 @@
   gap: 24px;
 }
 
+.mobilePostPicker {
+  display: none;
+}
+
 @media (max-width: 720px) {
+  .wrapper {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 24px 16px 48px;
+  }
+
+  .title {
+    max-width: 100%;
+    font-size: 1.35rem;
+    line-height: 1.2;
+  }
+
   .layout {
-    grid-template-columns: 1fr;
+    display: block;
+  }
+
+  .layout,
+  .layout .editor,
+  .richEditor,
+  .mobilePostPicker,
+  .mobilePostPicker select {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .hint {
+    overflow-wrap: anywhere;
+  }
+
+  .mobilePostPicker {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .mobilePostPicker select {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid #c9c2b8;
+    border-radius: 6px;
+    background: #fff;
+    font: inherit;
+    font-weight: 400;
+  }
+
+  .layout .list {
+    display: none;
+  }
+
+  .layout .editor {
+    padding: 12px;
   }
 }
 

@@ -5,7 +5,7 @@ import { getAllPostMeta, setPostMeta } from "../data/postMeta";
 import { getAllPostContent, getPostContent, setPostContent } from "../data/postContent";
 import { createCustomPost, listAllCustomPosts } from "../data/customPosts";
 import { plainTextToPostHtml, sanitizePostHtml } from "../services/postHtml";
-import { getHomeHero, setHomeHero, fallbackHomeHero, type HomeHero, type HomeHeroCta } from "../data/siteConfig";
+import { getHomeHero, setHomeHero, fallbackHomeHero, getContacts, setContacts, fallbackContacts, type HomeHero, type HomeHeroCta, type SiteContacts, type ContactPhone } from "../data/siteConfig";
 import {
   createHomeBanner,
   deleteHomeBanner,
@@ -309,6 +309,122 @@ router.delete("/home-banners/:id", requireAuth, requireSuperAdmin, async (req, r
   }
   await deleteHomeBanner(req.params.id);
   await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "delete", entityType: "homeBanner", entityId: req.params.id, before });
+  res.json({ ok: true });
+});
+
+
+function validateContactsBody(body: unknown): string | null {
+  if (typeof body !== "object" || body === null) return "Corpo inválido";
+  const value = body as Record<string, unknown>;
+  for (const field of ["whatsapp", "facebookUrl", "instagramUrl"]) {
+    if (typeof value[field] !== "string") return `${field} deve ser uma string`;
+  }
+  return null;
+}
+
+function validatePhone(value: unknown): value is ContactPhone {
+  if (typeof value !== "object" || value === null) return false;
+  const phone = value as Record<string, unknown>;
+  return typeof phone.label === "string" && phone.label.trim() !== "" &&
+    typeof phone.number === "string" && phone.number.trim() !== "" &&
+    typeof phone.order === "number" && Number.isFinite(phone.order) &&
+    typeof phone.hidden === "boolean";
+}
+
+async function currentContacts(): Promise<SiteContacts> {
+  return (await getContacts()) ?? fallbackContacts();
+}
+
+router.get("/contacts", requireAuth, requireAdmin, async (_req, res) => {
+  res.json(await currentContacts());
+});
+
+router.put("/contacts", requireAuth, requireAdmin, async (req, res) => {
+  const validationError = validateContactsBody(req.body);
+  if (validationError) {
+    res.status(400).json({ error: validationError });
+    return;
+  }
+  const before = await currentContacts();
+  const after: SiteContacts = {
+    ...before,
+    whatsapp: req.body.whatsapp.trim(),
+    facebookUrl: req.body.facebookUrl.trim(),
+    instagramUrl: req.body.instagramUrl.trim(),
+  };
+  await setContacts(after);
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "update", entityType: "contacts", entityId: "contacts", before, after });
+  res.json(after);
+});
+
+router.post("/contacts/phones", requireAuth, requireAdmin, async (req, res) => {
+  const phone = req.body as Partial<ContactPhone>;
+  if (typeof phone.label !== "string" || typeof phone.number !== "string") {
+    res.status(400).json({ error: "label e number são obrigatórios" });
+    return;
+  }
+  const before = await currentContacts();
+  const created: ContactPhone = {
+    label: phone.label.trim(),
+    number: phone.number.trim(),
+    order: before.phones.length,
+    hidden: false,
+  };
+  if (!created.label || !created.number) {
+    res.status(400).json({ error: "label e number não podem ficar vazios" });
+    return;
+  }
+  const after = { ...before, phones: [...before.phones, created] };
+  await setContacts(after);
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "create", entityType: "contactPhone", entityId: String(created.order), before: null, after: created });
+  res.status(201).json(created);
+});
+
+router.patch("/contacts/phones/reorder", requireAuth, requireAdmin, async (req, res) => {
+  const indexes = req.body?.orderedIndexes;
+  const before = await currentContacts();
+  if (!Array.isArray(indexes) || indexes.length !== before.phones.length ||
+      new Set(indexes).size !== indexes.length || indexes.some((index) => !Number.isInteger(index) || index < 0 || index >= before.phones.length)) {
+    res.status(400).json({ error: "orderedIndexes deve ser uma permutação dos índices atuais" });
+    return;
+  }
+  const after = { ...before, phones: indexes.map((index, order) => ({ ...before.phones[index], order })) };
+  await setContacts(after);
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "reorder", entityType: "contactPhone", entityId: "contacts", before: before.phones, after: after.phones });
+  res.json(after.phones);
+});
+
+router.patch("/contacts/phones/:index", requireAuth, requireAdmin, async (req, res) => {
+  const index = Number(req.params.index);
+  const before = await currentContacts();
+  if (!Number.isInteger(index) || index < 0 || index >= before.phones.length) {
+    res.status(404).json({ error: "Telefone não encontrado" });
+    return;
+  }
+  const candidate = { ...before.phones[index], ...req.body };
+  if (!validatePhone(candidate)) {
+    res.status(400).json({ error: "Telefone inválido" });
+    return;
+  }
+  const phones = [...before.phones];
+  phones[index] = { label: candidate.label.trim(), number: candidate.number.trim(), order: candidate.order, hidden: candidate.hidden };
+  const after = { ...before, phones };
+  await setContacts(after);
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: candidate.hidden !== before.phones[index].hidden ? "hide" : "update", entityType: "contactPhone", entityId: String(index), before: before.phones[index], after: phones[index] });
+  res.json(phones[index]);
+});
+
+router.delete("/contacts/phones/:index", requireAuth, requireSuperAdmin, async (req, res) => {
+  const index = Number(req.params.index);
+  const before = await currentContacts();
+  if (!Number.isInteger(index) || index < 0 || index >= before.phones.length) {
+    res.status(404).json({ error: "Telefone não encontrado" });
+    return;
+  }
+  const removed = before.phones[index];
+  const after = { ...before, phones: before.phones.filter((_phone, phoneIndex) => phoneIndex !== index).map((phone, order) => ({ ...phone, order })) };
+  await setContacts(after);
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "delete", entityType: "contactPhone", entityId: String(index), before: removed, after: null });
   res.json({ ok: true });
 });
 

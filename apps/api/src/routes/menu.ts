@@ -1,35 +1,45 @@
-/**
- * Menu de navegação e dados do cabeçalho/topo (endereço, telefone, redes
- * sociais). Não vem do scraping (o layout de menu é fixo), então fica
- * modelado diretamente aqui como a fonte de verdade do back-end.
- */
 import { Router } from "express";
+import { getContacts, fallbackContacts, type SiteContacts } from "../data/siteConfig";
 
 const router = Router();
 
-router.get("/", (_req, res) => {
-  res.json({
-    logo: {
-      title: "Paróquia São João Batista",
-      subtitle: "Vila Guarani",
-    },
+const legacyMenu = {
+  logo: {
+    title: "Paróquia São João Batista",
+    subtitle: "Vila Guarani",
+  },
+  address: "Av. do Café, 688 - Vl Guarani - CEP 04311-001 - São Paulo",
+  items: [
+    { label: "Home", href: "/" },
+    { label: "Missa Presencial", href: "/missa-presencial" },
+    { label: "Acontece na Paróquia", href: "/acontece-na-paroquia" },
+    { label: "Pastorais", href: "/pastorais" },
+    { label: "Contato", href: "/contato" },
+  ],
+};
+
+function toMenu(contacts: SiteContacts) {
+  const visiblePhones = contacts.phones.filter((phone) => !phone.hidden).sort((a, b) => a.order - b.order);
+  const primaryPhone = visiblePhones[0]?.number ?? "";
+  return {
+    logo: legacyMenu.logo,
     topBar: {
-      address: "Av. do Café, 688 - Vl Guarani - CEP 04311-001 - São Paulo",
-      phone: "(11) 2275-4651",
-      whatsapp: "11-99166-5132",
+      address: legacyMenu.address,
+      phone: primaryPhone,
+      whatsapp: contacts.whatsapp,
     },
-    items: [
-      { label: "Home", href: "/" },
-      { label: "Missa Presencial", href: "/missa-presencial" },
-      { label: "Acontece na Paróquia", href: "/acontece-na-paroquia" },
-      { label: "Pastorais", href: "/pastorais" },
-      { label: "Contato", href: "/contato" },
-    ],
+    items: legacyMenu.items,
     social: [
-      { label: "Instagram", href: "https://www.instagram.com/saojoaobatistavilaguarani/", icon: "instagram" },
-      { label: "Facebook", href: "https://www.facebook.com/Par%C3%B3quia-S%C3%A3o-Jo%C3%A3o-Batista-da-Vila-Guarani-260455654400210/", icon: "facebook" },
-    ],
-  });
+      { label: "Instagram", href: contacts.instagramUrl, icon: "instagram" },
+      { label: "Facebook", href: contacts.facebookUrl, icon: "facebook" },
+    ].filter((social) => social.href),
+    phones: visiblePhones,
+  };
+}
+
+router.get("/", async (_req, res) => {
+  const contacts = (await getContacts()) ?? fallbackContacts();
+  res.json(toMenu(contacts));
 });
 
 export default router;

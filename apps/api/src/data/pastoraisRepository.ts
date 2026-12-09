@@ -6,6 +6,7 @@
  * (routes/pastorais.ts) cai de volta para o extracted.json.
  */
 import { firestore } from "../firebaseAdmin";
+import { getPastorais } from "./repository";
 
 const COLLECTION = "pastorais";
 
@@ -37,6 +38,34 @@ function fromSnapshot(doc: FirebaseFirestore.QueryDocumentSnapshot | FirebaseFir
     order: typeof data.order === "number" ? data.order : 0,
     hidden: Boolean(data.hidden),
   };
+}
+
+/**
+ * Importa os dados legados quando a coleção administrável ainda está vazia.
+ * Isso mantém o conteúdo público existente editável no painel, sem exigir
+ * cadastro manual das pastorais já extraídas do site antigo.
+ */
+export async function seedPastoraisFromExtracted(): Promise<PastoralDoc[]> {
+  const existing = await firestore.collection(COLLECTION).get();
+  if (!existing.empty) {
+    return listAllPastorais();
+  }
+
+  const legacy = getPastorais();
+  if (legacy.length === 0) return [];
+
+  const batch = firestore.batch();
+  legacy.forEach((pastoral, index) => {
+    const ref = firestore.collection(COLLECTION).doc(pastoral.id);
+    batch.set(ref, {
+      title: pastoral.title,
+      summary: pastoral.description,
+      order: index,
+      hidden: false,
+    });
+  });
+  await batch.commit();
+  return listAllPastorais();
 }
 
 /** Todas as pastorais cadastradas no Firestore, ordenadas por `order`. */

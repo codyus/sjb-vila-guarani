@@ -12,6 +12,7 @@ import {
   deletePastoral,
   getPastoralDoc,
   listAllPastorais,
+  seedPastoraisFromExtracted,
   reorderPastorais,
   updatePastoral,
 } from "../data/pastoraisRepository";
@@ -24,7 +25,7 @@ function isNonEmptyString(value: unknown): value is string {
 
 /** Lista todas as pastorais (inclusive ocultas), para a tela de gestão. */
 router.get("/", requireAuth, requireAdmin, async (_req, res) => {
-  const pastorais = await listAllPastorais();
+  const pastorais = await seedPastoraisFromExtracted();
   res.json(pastorais);
 });
 

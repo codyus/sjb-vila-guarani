@@ -49,6 +49,36 @@
   font-family: inherit;
 }
 
+.checkboxField {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e3e3e3;
+  border-radius: 6px;
+  background: #fffaf7;
+  cursor: pointer;
+}
+
+.checkboxField input {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  flex: 0 0 auto;
+}
+
+.checkboxField span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.checkboxField small {
+  color: #666;
+  line-height: 1.4;
+}
+
 .ctaList {
   display: flex;
   flex-direction: column;

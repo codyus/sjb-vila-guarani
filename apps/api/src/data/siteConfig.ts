@@ -24,6 +24,7 @@ export interface HomeHero {
   title: string;
   subtitle: string;
   summary: string;
+  featured: boolean;
   ctas: HomeHeroCta[];
 }
 
@@ -53,6 +54,7 @@ export function fallbackHomeHero(headings: string[]): HomeHero {
     title: title ?? "",
     subtitle: "Paróquia São João Batista — Vila Guarani",
     summary: summary ?? "",
+    featured: true,
     ctas: [
       { label: "Ver horários de missa", href: "#horarios", order: 0, hidden: false },
       {

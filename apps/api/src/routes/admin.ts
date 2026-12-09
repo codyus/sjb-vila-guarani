@@ -101,11 +101,12 @@ router.patch("/posts/:id/content", requireAuth, requireAdmin, async (req, res) =
 /** Valida o corpo recebido para salvar o hero da home. Retorna a mensagem de erro, ou null se válido. */
 function validateHomeHeroBody(body: unknown): string | null {
   if (typeof body !== "object" || body === null) return "Corpo inválido";
-  const { title, subtitle, summary, ctas } = body as Record<string, unknown>;
+  const { title, subtitle, summary, featured, ctas } = body as Record<string, unknown>;
 
   if (typeof title !== "string") return "title deve ser uma string";
   if (typeof subtitle !== "string") return "subtitle deve ser uma string";
   if (typeof summary !== "string") return "summary deve ser uma string";
+  if (typeof featured !== "boolean") return "featured deve ser booleano";
   if (!Array.isArray(ctas)) return "ctas deve ser um array";
 
   for (const cta of ctas) {
@@ -128,7 +129,8 @@ function validateHomeHeroBody(body: unknown): string | null {
  */
 router.get("/home-hero", requireAuth, requireAdmin, async (_req, res) => {
   const home = getHome();
-  const hero = (await getHomeHero()) ?? fallbackHomeHero(home.headings);
+  const saved = await getHomeHero();
+  const hero = saved ? { ...saved, featured: saved.featured ?? true } : fallbackHomeHero(home.headings);
   res.json(hero);
 });
 
@@ -155,6 +157,7 @@ router.put("/home-hero", requireAuth, requireAdmin, async (req, res) => {
     title: hero.title,
     subtitle: hero.subtitle,
     summary: hero.summary,
+    featured: hero.featured,
     ctas: hero.ctas.map((cta: HomeHeroCta) => ({
       label: cta.label,
       href: cta.href,

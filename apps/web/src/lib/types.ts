@@ -47,6 +47,7 @@ export interface HomeHero {
   title: string;
   subtitle: string;
   summary: string;
+  featured: boolean;
   ctas: HomeHeroCta[];
 }
 

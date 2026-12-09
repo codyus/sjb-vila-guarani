@@ -9,7 +9,13 @@ import styles from "./home-hero.module.css";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
-const EMPTY_DRAFT: HomeHeroDraft = { title: "", subtitle: "", summary: "", ctas: [] };
+const EMPTY_DRAFT: HomeHeroDraft = {
+  title: "",
+  subtitle: "",
+  summary: "",
+  featured: true,
+  ctas: [],
+};
 
 /**
  * Tela de admin para editar o hero da home: título, subtítulo, resumo
@@ -41,7 +47,7 @@ export default function AdminHomeHeroPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = (await res.json()) as HomeHeroDraft;
-      setDraft(data);
+      setDraft({ ...data, featured: data.featured ?? true });
       setFetching(false);
     })();
   }, [user, isSuperAdmin]);
@@ -113,6 +119,18 @@ export default function AdminHomeHeroPage() {
               value={draft.summary}
               onChange={(e) => setDraft({ ...draft, summary: e.target.value })}
             />
+          </label>
+
+          <label className={styles.checkboxField}>
+            <input
+              type="checkbox"
+              checked={draft.featured}
+              onChange={(e) => setDraft({ ...draft, featured: e.target.checked })}
+            />
+            <span>
+              <strong>Hero destacado na home</strong>
+              <small>Quando desmarcado, o hero não será exibido no topo da página inicial.</small>
+            </span>
           </label>
 
           <div className={styles.field}>

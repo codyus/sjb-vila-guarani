@@ -3,6 +3,7 @@ import SiteHeader from "@/components/site-header/SiteHeader";
 import SiteFooter from "@/components/site-footer/SiteFooter";
 import PhotoCarousel from "@/components/photo-carousel/PhotoCarousel";
 import MassSchedule from "@/components/mass-schedule/MassSchedule";
+import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
 
 export default async function MissaPresencialView() {
   const [menu, home, missaPresencial] = await Promise.all([
@@ -11,8 +12,14 @@ export default async function MissaPresencialView() {
     getMissaPresencial(),
   ]);
 
+  const breadcrumbs = [
+    { name: "Home", item: "/" },
+    { name: "Missa Presencial", item: "/missa-presencial" },
+  ];
+
   return (
     <>
+      <BreadcrumbSchema items={breadcrumbs} />
       <SiteHeader menu={menu} />
       <main>
         <MassSchedule

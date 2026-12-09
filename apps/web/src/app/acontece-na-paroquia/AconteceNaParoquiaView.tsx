@@ -2,6 +2,7 @@ import { getMenu, getPosts } from "@/lib/api";
 import SiteHeader from "@/components/site-header/SiteHeader";
 import SiteFooter from "@/components/site-footer/SiteFooter";
 import AconteceNaParoquiaList from "./AconteceNaParoquiaList";
+import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
 
 /**
  * Componente de servidor que busca a lista de notícias ("Acontece na
@@ -12,8 +13,14 @@ import AconteceNaParoquiaList from "./AconteceNaParoquiaList";
 export default async function AconteceNaParoquiaView() {
   const [menu, posts] = await Promise.all([getMenu(), getPosts()]);
 
+  const breadcrumbs = [
+    { name: "Home", item: "/" },
+    { name: "Acontece na Paróquia", item: "/acontece-na-paroquia" },
+  ];
+
   return (
     <>
+      <BreadcrumbSchema items={breadcrumbs} />
       <SiteHeader menu={menu} />
       <main>
         <AconteceNaParoquiaList posts={posts} />

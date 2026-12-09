@@ -10,6 +10,7 @@ import ParishIntro from "@/components/parish-intro/ParishIntro";
 import PriestsSection from "@/components/priests-section/PriestsSection";
 import MassSchedule from "@/components/mass-schedule/MassSchedule";
 import BannerSlider from "@/components/banner-slider/BannerSlider";
+import OrganizationSchema from "@/components/structured-data/OrganizationSchema";
 
 /**
  * Componente de servidor que busca todos os dados da home na API própria
@@ -32,6 +33,7 @@ export default async function HomeView() {
 
   return (
     <>
+      <OrganizationSchema menu={menu} />
       <SiteHeader menu={menu} />
       <main>
         {hero.featured && (

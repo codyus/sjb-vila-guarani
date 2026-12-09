@@ -9,6 +9,8 @@ import PostPhotoGrid from "@/components/post-gallery/PostPhotoGrid";
 import Lightbox from "@/components/post-gallery/Lightbox";
 import RelatedPosts from "@/components/related-posts/RelatedPosts";
 import PostShare from "@/components/post-share/PostShare";
+import NewsArticleSchema from "@/components/structured-data/NewsArticleSchema";
+import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
 import styles from "./post-detail.module.css";
 
 export const dynamic = "force-dynamic";
@@ -29,14 +31,22 @@ export default async function Page({ params }: PageProps) {
   // tem mais de 1 foto (a primeira já é usada no hero full-bleed).
   const hasSecondaryGallery = post.images.length > 1;
 
+  const breadcrumbs = [
+    { name: "Home", item: "/" },
+    { name: "Acontece na Paróquia", item: "/acontece-na-paroquia" },
+    { name: post.title, item: `/acontece-na-paroquia/${post.slug}` },
+  ];
+
   return (
     <>
+      <NewsArticleSchema post={post} />
+      <BreadcrumbSchema items={breadcrumbs} />
       <SiteHeader menu={menu} />
       <main>
         <PostGallery images={post.images}>
           <PostHero title={post.title} />
-          <article className={styles.article}>
-            <span className={styles.date}>
+          <article className={`${styles.article} h-entry`}>
+            <span className={`${styles.date} dt-published`}>
               {post.dateText}
               {post.dateRelative && <> · {post.dateRelative}</>}
             </span>
@@ -45,12 +55,16 @@ export default async function Page({ params }: PageProps) {
                 <Link href="/acontece-na-paroquia" className={styles.backLink}>
                   Acontece na Paróquia
                 </Link>
-                <h1 className={styles.title}>{post.title}</h1>
+                <h1 className={`${styles.title} p-name`}>{post.title}</h1>
               </>
             )}
-            {post.author && <p className={styles.author}>Por {post.author}</p>}
+            {post.author && (
+              <p className={`${styles.author} p-author`}>
+                Por <span className="p-name">{post.author}</span>
+              </p>
+            )}
             <PostShare title={post.title} />
-            <div className={styles.content}>
+            <div className={`${styles.content} e-content`}>
               <div dangerouslySetInnerHTML={{ __html: post.contentHtml }} />
               {hasSecondaryGallery && <PostPhotoGrid />}
             </div>

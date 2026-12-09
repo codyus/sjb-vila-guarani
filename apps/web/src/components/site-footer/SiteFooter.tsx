@@ -11,26 +11,35 @@ interface SiteFooterProps {
 
 export default function SiteFooter({ menu, copyright }: SiteFooterProps) {
   const whatsappDigits = menu.topBar.whatsapp.replace(/\D/g, "");
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
   return (
     <footer className={styles.wrapper}>
       <FooterMap />
       <div className={styles.content}>
-        <div className={styles.column}>
+        <div className={`${styles.column} h-card`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={mediaUrl("site/logo-sjb.png")}
             alt="Paróquia São João Batista - Vila Guarani"
-            className={styles.logoImage}
+            className={`${styles.logoImage} u-logo`}
           />
-          <p>{menu.topBar.address}</p>
-          <p>{menu.topBar.phone}</p>
+          <a className="u-url p-name" href={siteUrl} style={{ display: "none" }}>
+            Paróquia São João Batista da Vila Guarani
+          </a>
+          <p className="p-adr">
+            <span className="p-street-address">Av. do Café, 688</span> -{" "}
+            <span className="p-locality">Vl Guarani</span> - CEP{" "}
+            <span className="p-postal-code">04311-001</span> -{" "}
+            <span className="p-region">São Paulo</span>
+          </p>
+          <p className="p-tel">{menu.topBar.phone}</p>
           <p>
             <a
               href={`https://wa.me/55${whatsappDigits}`}
               target="_blank"
               rel="noopener noreferrer"
-              className={styles.whatsappLink}
+              className={`${styles.whatsappLink} u-url`}
             >
               <span className={styles.whatsappIcon}>
                 <SocialIcon name="whatsapp" />

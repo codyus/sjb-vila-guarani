@@ -51,8 +51,16 @@ export function fallbackHomeHero(headings: string[]): HomeHero {
   const [title, summary] = headings;
   return {
     title: title ?? "",
-    subtitle: "",
+    subtitle: "Paróquia São João Batista — Vila Guarani",
     summary: summary ?? "",
-    ctas: [],
+    ctas: [
+      { label: "Ver horários de missa", href: "#horarios", order: 0, hidden: false },
+      {
+        label: "Falar no WhatsApp",
+        href: "https://wa.me/5511991665132",
+        order: 1,
+        hidden: false,
+      },
+    ],
   };
 }

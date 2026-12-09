@@ -20,6 +20,7 @@ export default function PastoralCard({ pastoral, index }: PastoralCardProps) {
   return (
     <article className={`${styles.card} ${topBorderClass}`}>
       <h2 className={styles.title}>{pastoral.title}</h2>
+      {pastoral.subtitle && <p className={styles.subtitle}>{pastoral.subtitle}</p>}
       {pastoral.description && <p className={styles.description}>{pastoral.description}</p>}
       <PhotoCarousel images={pastoral.images} />
     </article>

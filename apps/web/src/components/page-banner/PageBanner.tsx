@@ -1,19 +1,38 @@
+import Image from "next/image";
 import styles from "./page-banner.module.css";
 
 interface PageBannerProps {
   eyebrow?: string;
   title: string;
   subtitle?: string;
+  backgroundImage?: string;
+  backgroundAlt?: string;
 }
 
 /**
- * Banner escuro com textura sutil de cruzes (SVG pattern), usado em topo
- * de páginas internas como Pastorais. Espelha o mockup aprovado em
- * design-mockups/pastorais.html.
+ * Banner interno com textura sutil de cruzes ou foto de fundo, overlay
+ * graduado e conteúdo textual com contraste suficiente para leitura.
  */
-export default function PageBanner({ eyebrow, title, subtitle }: PageBannerProps) {
+export default function PageBanner({
+  eyebrow,
+  title,
+  subtitle,
+  backgroundImage,
+  backgroundAlt = "",
+}: PageBannerProps) {
   return (
     <section className={styles.banner}>
+      {backgroundImage && (
+        <Image
+          src={backgroundImage}
+          alt={backgroundAlt}
+          fill
+          priority
+          sizes="100vw"
+          className={styles.image}
+        />
+      )}
+      <div className={styles.overlay} aria-hidden="true" />
       <svg className={styles.pattern} viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <pattern id="page-banner-cross" width="40" height="40" patternUnits="userSpaceOnUse">

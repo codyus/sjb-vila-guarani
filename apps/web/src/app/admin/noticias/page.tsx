@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
 import RichTextEditor from "./RichTextEditor";
@@ -11,6 +11,7 @@ interface AdminPost {
   slug: string;
   title: string;
   dateText: string;
+  image: string | null;
   relatedIds: string[];
   contentHtml: string;
 }
@@ -29,6 +30,14 @@ export default function AdminNoticiasPage() {
   const [authToken, setAuthToken] = useState("");
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const [creating, setCreating] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newImage, setNewImage] = useState<string | null>(null);
+  const [uploadingNewImage, setUploadingNewImage] = useState(false);
+  const [creatingSaving, setCreatingSaving] = useState(false);
+  const [createFeedback, setCreateFeedback] = useState<string | null>(null);
+  const newImageInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!loading && (!user || isAdmin === false)) {
@@ -58,6 +67,7 @@ export default function AdminNoticiasPage() {
     setDraftRelated(post.relatedIds);
     setDraftContent(post.contentHtml);
     setFeedback(null);
+    setCreating(false);
   }
 
   function toggleRelated(id: string) {
@@ -100,6 +110,68 @@ export default function AdminNoticiasPage() {
     }
   }
 
+  function openCreateForm() {
+    setCreating(true);
+    setSelectedId(null);
+    setNewTitle("");
+    setNewImage(null);
+    setCreateFeedback(null);
+  }
+
+  async function uploadNewImage(file: File) {
+    if (!user) return;
+    setUploadingNewImage(true);
+    setCreateFeedback(null);
+    const token = await user.getIdToken();
+    const form = new FormData();
+    form.append("file", file);
+    form.append("entityPrefix", "posts");
+    try {
+      const response = await fetch(`${API_URL}/api/admin/upload`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+      });
+      if (!response.ok) throw new Error("Falha no upload");
+      const result = (await response.json()) as { url?: string };
+      if (!result.url) throw new Error("URL ausente na resposta");
+      setNewImage(result.url);
+    } catch {
+      setCreateFeedback("Erro ao enviar a imagem. Tente novamente.");
+    } finally {
+      setUploadingNewImage(false);
+    }
+  }
+
+  async function createPost() {
+    if (!user || !newTitle.trim()) {
+      setCreateFeedback("Informe um título para a notícia.");
+      return;
+    }
+    setCreatingSaving(true);
+    setCreateFeedback(null);
+    const token = await user.getIdToken();
+    try {
+      const response = await fetch(`${API_URL}/api/admin/posts`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ title: newTitle.trim(), image: newImage }),
+      });
+      if (!response.ok) throw new Error("Falha ao criar notícia");
+      const created = (await response.json()) as AdminPost;
+      setPosts((current) => [created, ...current]);
+      setCreating(false);
+      openEditor(created);
+    } catch {
+      setCreateFeedback("Erro ao criar a notícia. Tente novamente.");
+    } finally {
+      setCreatingSaving(false);
+    }
+  }
+
   if (loading || !user || isAdmin !== true) {
     return <div className={styles.wrapper}>Carregando…</div>;
   }
@@ -108,7 +180,7 @@ export default function AdminNoticiasPage() {
     <div className={styles.wrapper}>
       <h1 className={styles.title}>Notícias — conteúdo e relacionadas</h1>
       <p className={styles.hint}>
-        Selecione uma notícia na lista, edite o texto formatado e as imagens no painel central e escolha as relacionadas no painel à direita.
+        Selecione uma notícia na lista, edite o texto formatado e as imagens no painel central e escolha as relacionadas no painel à direita. Use &quot;Nova notícia&quot; para publicar um post novo.
       </p>
 
       {fetching ? (
@@ -136,7 +208,12 @@ export default function AdminNoticiasPage() {
           </label>
 
           <section className={styles.listPanel} aria-label="Lista de notícias">
-            <h2 className={styles.panelTitle}>Notícias</h2>
+            <div className={styles.listPanelHeader}>
+              <h2 className={styles.panelTitle}>Notícias</h2>
+              <button type="button" className={styles.newButton} onClick={openCreateForm}>
+                + Nova notícia
+              </button>
+            </div>
             <ul className={styles.list}>
               {posts.map((post) => (
                 <li key={post.id}>
@@ -145,9 +222,21 @@ export default function AdminNoticiasPage() {
                     className={`${styles.listItem} ${selectedId === post.id ? styles.listItemActive : ""}`}
                     onClick={() => openEditor(post)}
                   >
-                    <span className={styles.listItemTitle}>{post.title}</span>
-                    <span className={styles.listItemMeta}>
-                      {post.dateText} · {post.relatedIds.length} relacionada(s)
+                    <span className={styles.listItemThumb}>
+                      {post.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={post.image} alt="" />
+                      ) : (
+                        <span className={styles.listItemThumbPlaceholder} aria-hidden="true">
+                          sem foto
+                        </span>
+                      )}
+                    </span>
+                    <span className={styles.listItemInfo}>
+                      <span className={styles.listItemTitle}>{post.title}</span>
+                      <span className={styles.listItemMeta}>
+                        {post.dateText} · {post.relatedIds.length} relacionada(s)
+                      </span>
                     </span>
                   </button>
                 </li>
@@ -156,7 +245,55 @@ export default function AdminNoticiasPage() {
           </section>
 
           <section className={styles.editorPanel} aria-label="Edição de conteúdo">
-            {selectedPost ? (
+            {creating ? (
+              <>
+                <h2 className={styles.editorTitle}>Nova notícia</h2>
+                <label className={styles.newFieldLabel}>
+                  Título
+                  <input
+                    type="text"
+                    className={styles.newTitleInput}
+                    value={newTitle}
+                    onChange={(event) => setNewTitle(event.target.value)}
+                    placeholder="Título da notícia"
+                  />
+                </label>
+                <label className={styles.newFieldLabel}>
+                  Foto de capa (opcional)
+                  <input
+                    ref={newImageInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) uploadNewImage(file);
+                    }}
+                  />
+                </label>
+                {uploadingNewImage && <p className={styles.hint}>Enviando imagem…</p>}
+                {newImage && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={newImage} alt="Prévia da capa" className={styles.newImagePreview} />
+                )}
+                <div className={styles.saveRow}>
+                  <button type="button" className={styles.saveButton} onClick={createPost} disabled={creatingSaving}>
+                    {creatingSaving ? "Criando…" : "Criar notícia"}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.cancelButton}
+                    onClick={() => setCreating(false)}
+                    disabled={creatingSaving}
+                  >
+                    Cancelar
+                  </button>
+                  {createFeedback && <p className={styles.feedback}>{createFeedback}</p>}
+                </div>
+                <p className={styles.hint}>
+                  Depois de criar, edite o conteúdo completo e as notícias relacionadas normalmente, como em qualquer outra notícia.
+                </p>
+              </>
+            ) : selectedPost ? (
               <>
                 <h2 className={styles.editorTitle}>{selectedPost.title}</h2>
                 <RichTextEditor value={draftContent} token={authToken} onChange={setDraftContent} />
@@ -190,7 +327,11 @@ export default function AdminNoticiasPage() {
                   ))}
               </div>
             ) : (
-              <p className={styles.emptyState}>Selecione uma notícia para editar as relacionadas.</p>
+              <p className={styles.emptyState}>
+                {creating
+                  ? "Crie a notícia primeiro para poder escolher relacionadas."
+                  : "Selecione uma notícia para editar as relacionadas."}
+              </p>
             )}
           </section>
         </div>

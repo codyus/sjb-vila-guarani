@@ -1,28 +1,250 @@
-.wrapper { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
-.title { margin: 0 0 8px; }
-.hint { color: #666; margin: 0 0 24px; }
-.addRow { display: grid; gap: 12px; margin-bottom: 24px; }
-.dropzone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 132px; padding: 20px; border: 2px dashed #cbb9ad; border-radius: 10px; background: #faf7f4; color: #78403f; cursor: pointer; text-align: center; }
-.dropzone span { color: #777; font-size: 13px; }
-.dropzoneActive { border-color: #78403f; background: #f2e9e3; }
-.fileInput { display: none; }
-.urlRow { display: flex; gap: 8px; }
-.input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; }
-.button { padding: 9px 14px; border: 0; border-radius: 6px; background: #78403f; color: white; cursor: pointer; }
-.button:disabled { opacity: 0.6; cursor: not-allowed; }
-.list { display: grid; gap: 16px; }
-.card { display: grid; grid-template-columns: minmax(180px, 320px) 1fr; gap: 16px; align-items: center; padding: 16px; border: 1px solid #e5e5e5; border-radius: 10px; background: white; }
-.preview { display: block; width: 100%; max-height: 180px; object-fit: contain; background: #f5f1ec; border-radius: 6px; }
-.controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.smallInput { width: 72px; margin-left: 6px; padding: 8px; border: 1px solid #ddd; border-radius: 6px; }
-.deleteButton { padding: 9px 14px; border: 1px solid #c0392b; border-radius: 6px; background: #fff5f4; color: #c0392b; cursor: pointer; }
-.deleteButton:hover { background: #fbe4e2; }
+.wrapper {
+  width: 100%;
+  max-width: 960px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  overflow-x: hidden;
+  padding: 32px 24px 64px;
+}
+
+.title {
+  margin: 0 0 8px;
+}
+
+.hint {
+  max-width: 100%;
+  margin: 0 0 24px;
+  color: #666;
+}
+
+.addRow {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.dropzone {
+  display: flex;
+  min-height: 132px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 20px;
+  border: 2px dashed #cbb9ad;
+  border-radius: 10px;
+  background: #faf7f4;
+  color: #78403f;
+  cursor: pointer;
+  text-align: center;
+}
+
+.dropzone span {
+  color: #777;
+  font-size: 13px;
+}
+
+.dropzoneActive {
+  border-color: #78403f;
+  background: #f2e9e3;
+}
+
+.fileInput {
+  display: none;
+}
+
+.urlRow {
+  display: flex;
+  gap: 8px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.button,
+.deleteButton {
+  padding: 9px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.button {
+  border: 0;
+  background: #78403f;
+  color: white;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.deleteButton {
+  border: 1px solid #c0392b;
+  background: #fff5f4;
+  color: #c0392b;
+}
+
+.deleteButton:hover {
+  background: #fbe4e2;
+}
+
+.list {
+  display: grid;
+  gap: 14px;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(180px, 320px) 1fr;
+  gap: 18px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  background: white;
+  cursor: grab;
+  min-width: 0;
+  overflow: hidden;
+  transition: border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms ease;
+}
+
+.card:active {
+  cursor: grabbing;
+}
+
+.card:hover,
+.card:focus-within {
+  border-color: #cbb9ad;
+  box-shadow: 0 5px 18px rgba(65, 35, 28, 0.08);
+}
+
+.cardHidden {
+  opacity: 0.52;
+}
+
+.cardDragOver {
+  border-color: #78403f;
+  box-shadow: 0 0 0 3px rgba(120, 64, 63, 0.16);
+  transform: translateY(-2px);
+}
+
+.previewFrame {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.preview {
+  display: block;
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  border-radius: 7px;
+  background: #f5f1ec;
+}
+
+.positionBadge,
+.hiddenBadge {
+  position: absolute;
+  top: 8px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(35, 23, 20, 0.78);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.positionBadge {
+  left: 8px;
+}
+
+.hiddenBadge {
+  right: 8px;
+  background: rgba(120, 64, 63, 0.9);
+}
+
+.cardBody {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cardSummary {
+  display: grid;
+  gap: 4px;
+}
+
+.cardSummary strong {
+  color: #321f1b;
+  font-size: 18px;
+}
+
+.cardSummary span,
+.dragHint {
+  color: #777;
+  font-size: 13px;
+}
+
+.dragHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dragHint::before {
+  content: "⋮⋮";
+  color: #78403f;
+  font-size: 16px;
+  letter-spacing: -4px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 4px;
+}
+
 @media (max-width: 640px) {
-  .wrapper { width: 100%; box-sizing: border-box; padding: 24px 16px 48px; }
-  .hint { overflow-wrap: anywhere; }
-  .addRow, .dropzone, .urlRow { min-width: 0; max-width: 100%; box-sizing: border-box; }
-  .card { grid-template-columns: 1fr; }
-  .urlRow { flex-direction: column; }
-  .urlRow .button { width: 100%; }
-  .dropzone { min-height: 116px; }
+  .wrapper {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 24px 16px 48px;
+  }
+
+  .hint {
+    overflow-wrap: anywhere;
+  }
+
+  .addRow,
+  .dropzone,
+  .urlRow {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .card {
+    grid-template-columns: 1fr;
+  }
+
+  .urlRow {
+    flex-direction: column;
+  }
+
+  .urlRow .button {
+    width: 100%;
+  }
+
+  .dropzone {
+    min-height: 116px;
+  }
 }

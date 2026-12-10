@@ -3,6 +3,7 @@ export interface AdminPost {
   slug: string;
   title: string;
   dateText: string;
+  dateISO: string | null;
   image: string | null;
   relatedIds: string[];
   contentHtml: string;

@@ -23,7 +23,8 @@ import {
   updateHomeCarousel,
 } from "../data/carouselsRepository";
 import { logAdminAction } from "../services/auditLog";
-import { toMediaUrl, toMediaUrls } from "../utils/mediaUrl";
+import { toMediaUrl, toMediaUrls, toMediaUrlFromSourceUrl } from "../utils/mediaUrl";
+import { formatLegacyDate } from "../utils/dateFormat";
 
 const router = Router();
 
@@ -57,29 +58,42 @@ router.get("/posts", requireAuth, requireAdmin, async (_req, res) => {
   const metaById = await getAllPostMeta();
   const contentById = await getAllPostContent();
 
-  const legacyMapped = legacyPosts.map((p) => ({
-    id: p.id,
-    slug: p.slug,
-    title: p.title,
-    dateText: p.dateText,
-    dateSortKey: Number(p.id),
-    image: toMediaUrl(p.featuredImage?.localPath) ?? toMediaUrls(p.images.map((i) => i.localPath ?? "")).at(0) ?? null,
-    relatedIds: metaById[p.id]?.relatedIds ?? [],
-    hidden: metaById[p.id]?.hidden ?? false,
-    contentHtml: contentById[p.id]?.contentHtml ?? plainTextToPostHtml(p.contentText),
-  }));
+  const legacyMapped = legacyPosts.map((p) => {
+    const formattedDate = formatLegacyDate(p.dateText);
+    return {
+      id: p.id,
+      slug: p.slug,
+      title: p.title,
+      dateText: formattedDate.dateText,
+      dateISO: formattedDate.dateISO,
+      dateSortKey: formattedDate.dateISO ? new Date(formattedDate.dateISO).getTime() : Number(p.id),
+      image: toMediaUrl(p.featuredImage?.localPath)
+        ?? toMediaUrls(p.images.map((i) => i.localPath ?? "")).at(0)
+        ?? toMediaUrlFromSourceUrl(p.featuredImage?.url, "posts")
+        ?? toMediaUrlFromSourceUrl(p.images.at(0)?.url, "posts")
+        ?? null,
+      relatedIds: metaById[p.id]?.relatedIds ?? [],
+      hidden: metaById[p.id]?.hidden ?? false,
+      contentHtml: contentById[p.id]?.contentHtml ?? plainTextToPostHtml(p.contentText),
+    };
+  });
 
-  const customMapped = customPosts.map((p) => ({
-    id: `custom-${p.id}`,
-    slug: p.slug,
-    title: p.title,
-    dateText: p.dateText,
-    dateSortKey: p.createdAtMs,
-    image: p.image ?? null,
-    relatedIds: metaById[`custom-${p.id}`]?.relatedIds ?? [],
-    hidden: metaById[`custom-${p.id}`]?.hidden ?? false,
-    contentHtml: contentById[`custom-${p.id}`]?.contentHtml ?? "",
-  }));
+  const customMapped = customPosts.map((p) => {
+    const parsedDate = new Date(p.dateISO);
+    const dateSortKey = Number.isNaN(parsedDate.getTime()) ? p.createdAtMs : parsedDate.getTime();
+    return {
+      id: `custom-${p.id}`,
+      slug: p.slug,
+      title: p.title,
+      dateText: p.dateText,
+      dateISO: Number.isNaN(parsedDate.getTime()) ? null : parsedDate.toISOString(),
+      dateSortKey,
+      image: p.image ?? null,
+      relatedIds: metaById[`custom-${p.id}`]?.relatedIds ?? [],
+      hidden: metaById[`custom-${p.id}`]?.hidden ?? false,
+      contentHtml: contentById[`custom-${p.id}`]?.contentHtml ?? "",
+    };
+  });
 
   const merged = [...legacyMapped, ...customMapped].sort((a, b) => b.dateSortKey - a.dateSortKey);
   res.json(merged.map(({ dateSortKey: _dateSortKey, ...rest }) => rest));
@@ -118,6 +132,7 @@ router.post("/posts", requireAuth, requireAdmin, async (req, res) => {
     slug: created.slug,
     title: created.title,
     dateText: created.dateText,
+    dateISO: created.dateISO,
     image: created.image,
     relatedIds: [],
     hidden: false,

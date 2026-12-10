@@ -7,6 +7,8 @@ import { useAdminAuth } from "../AdminAuthContext";
 import styles from "./noticias.module.css";
 
 import { API_URL, fetchPosts, type AdminPost } from "./adminPosts";
+import NewsFilters from "./NewsFilters";
+import { useFilteredNews } from "./useFilteredNews";
 
 export default function AdminNoticiasPage() {
   const { user, loading, isAdmin } = useAdminAuth();
@@ -14,6 +16,8 @@ export default function AdminNoticiasPage() {
   const [posts, setPosts] = useState<AdminPost[]>([]);
   const [fetching, setFetching] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const { filters, filteredPosts, setFilters } = useFilteredNews(posts);
 
   useEffect(() => {
     if (!loading && (!user || isAdmin === false)) router.replace("/admin/login");
@@ -35,16 +39,20 @@ export default function AdminNoticiasPage() {
   async function toggleHidden(post: AdminPost) {
     if (!user) return;
     const hidden = !post.hidden;
-    const response = await fetch(`${API_URL}/api/admin/posts/${post.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${await user.getIdToken()}` },
-      body: JSON.stringify({ hidden }),
-    });
-    if (!response.ok) {
+    try {
+      const response = await fetch(`${API_URL}/api/admin/posts/${post.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await user.getIdToken()}` },
+        body: JSON.stringify({ hidden }),
+      });
+      if (!response.ok) {
+        setFeedback("Erro ao alterar a visibilidade.");
+        return;
+      }
+      setPosts((current) => current.map((item) => item.id === post.id ? { ...item, hidden } : item));
+    } catch {
       setFeedback("Erro ao alterar a visibilidade.");
-      return;
     }
-    setPosts((current) => current.map((item) => item.id === post.id ? { ...item, hidden } : item));
   }
 
   if (loading || !user || isAdmin !== true) return <div className={styles.wrapper}>Carregando…</div>;
@@ -66,34 +74,49 @@ export default function AdminNoticiasPage() {
         <span>3. Relacionar (a partir da seleção)</span>
       </nav>
 
-      {feedback && <p className={styles.error}>{feedback}</p>}
-      {fetching ? <p>Carregando notícias…</p> : (
-        <section className={styles.card} aria-label="Lista de notícias">
-          <div className={styles.cardHeader}>
-            <h2 className={styles.sectionTitle}>Todas as notícias</h2>
-            <span className={styles.counter}>{posts.length} item(ns)</span>
-          </div>
-          <div className={styles.postList}>
-            {posts.map((post) => (
-              <article key={post.id} className={styles.postRow}>
-                <div className={styles.postThumb}>
-                  {post.image ? <img src={post.image} alt="" /> : <span>sem foto</span>}
-                </div>
-                <div className={styles.postInfo}>
-                  <h3>{post.title}</h3>
-                  <p>{post.dateText} · {post.relatedIds.length} relacionada(s){post.hidden ? " · oculto" : ""}</p>
-                </div>
-                <div className={styles.rowActions}>
-                  <Link className={styles.secondaryButton} href={`/admin/noticias/${encodeURIComponent(post.id)}`}>Editar</Link>
-                  <Link className={styles.secondaryButton} href={`/admin/noticias/${encodeURIComponent(post.id)}/relacionadas`}>Relacionar</Link>
-                  <button className={styles.textButton} type="button" onClick={() => void toggleHidden(post)}>{post.hidden ? "Mostrar" : "Ocultar"}</button>
-                </div>
-              </article>
-            ))}
-            {posts.length === 0 && <p className={styles.emptyState}>Nenhuma notícia encontrada.</p>}
-          </div>
-        </section>
-      )}
+      {feedback && <p className={styles.error} role="alert">{feedback}</p>}
+
+      <section className={styles.card} aria-label="Filtros e lista de notícias">
+        <NewsFilters
+          {...filters}
+          onQueryChange={(query) => setFilters((current) => ({ ...current, query }))}
+          onFromDateChange={(fromDate) => setFilters((current) => ({ ...current, fromDate }))}
+          onToDateChange={(toDate) => setFilters((current) => ({ ...current, toDate }))}
+        />
+
+        <div className={styles.cardHeader}>
+          <h2 className={styles.sectionTitle}>
+            {fetching ? "Carregando notícias…" : "Todas as notícias"}
+          </h2>
+          {!fetching && (
+            <span className={styles.counter}>
+              {filteredPosts.length} de {posts.length} item(ns)
+            </span>
+          )}
+        </div>
+
+        <div className={styles.postList}>
+          {filteredPosts.map((post) => (
+            <article key={post.id} className={styles.postRow}>
+              <div className={styles.postThumb}>
+                {post.image ? <img src={post.image} alt="" /> : <span>sem foto</span>}
+              </div>
+              <div className={styles.postInfo}>
+                <h3>{post.title}</h3>
+                <p>{post.dateText} · {post.relatedIds.length} relacionada(s){post.hidden ? " · oculto" : ""}</p>
+              </div>
+              <div className={styles.rowActions}>
+                <Link className={styles.secondaryButton} href={`/admin/noticias/${encodeURIComponent(post.id)}`}>Editar</Link>
+                <Link className={styles.secondaryButton} href={`/admin/noticias/${encodeURIComponent(post.id)}/relacionadas`}>Relacionar</Link>
+                <button className={styles.textButton} type="button" onClick={() => void toggleHidden(post)}>{post.hidden ? "Mostrar" : "Ocultar"}</button>
+              </div>
+            </article>
+          ))}
+          {!fetching && filteredPosts.length === 0 && (
+            <p className={styles.emptyState}>Nenhuma notícia encontrada com os filtros atuais.</p>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

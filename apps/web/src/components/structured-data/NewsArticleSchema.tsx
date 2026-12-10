@@ -1,8 +1,9 @@
 import { PostDetail } from "@/lib/types";
 import { mediaUrl } from "@/lib/media";
 
+import { siteUrl } from "@/lib/seo";
+
 export default function NewsArticleSchema({ post }: { post: PostDetail }) {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
   const schema = {
     "@context": "https://schema.org",

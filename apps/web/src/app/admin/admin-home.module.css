@@ -18,6 +18,7 @@
 .cardHint { margin-top: 10px; font-size: 13px; }
 .cardAlert { border-color: #e5b4aa; }
 .cardLink { margin-top: 12px; color: #a15b3a; font-size: 13px; font-weight: 700; text-decoration: none; }
+.permissionLink { display: inline-block; margin-top: 24px; padding: 11px 16px; border-radius: 8px; background: #a15b3a; color: #fff; font-weight: 700; text-decoration: none; }
 .section { margin-top: 20px; padding: 24px; }
 .sectionTitle { margin: 0; font-size: 1.25rem; }
 .navigationGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 25px; }

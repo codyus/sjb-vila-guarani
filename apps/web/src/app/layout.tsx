@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { siteUrl } from "@/lib/seo";
+import { siteDescription, siteName, siteUrl } from "@/lib/seo";
 import { Montserrat, Open_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import {
@@ -28,8 +28,19 @@ const playfairDisplay = Playfair_Display({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Início | Paróquia São João Batista da Vila Guarani",
-  description:
-    "Site da Paróquia São João Batista da Vila Guarani: missas, pastorais e notícias.",
+  description: siteDescription,
+  openGraph: {
+    type: "website",
+    url: siteUrl,
+    title: "Início | Paróquia São João Batista da Vila Guarani",
+    description: siteDescription,
+    siteName,
+  },
+  twitter: {
+    card: "summary",
+    title: "Início | Paróquia São João Batista da Vila Guarani",
+    description: siteDescription,
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

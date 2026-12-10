@@ -3,8 +3,9 @@ import { pageMetadata } from "@/lib/seo";
 import PastoraisView from "./PastoraisView";
 
 export const metadata: Metadata = {
-  ...pageMetadata("/pastorais"),
-  title: "Pastorais | Paróquia São João Batista da Vila Guarani",
+  ...pageMetadata("/pastorais", {
+    title: "Pastorais | Paróquia São João Batista da Vila Guarani",
+  }),
 };
 export const dynamic = "force-dynamic";
 

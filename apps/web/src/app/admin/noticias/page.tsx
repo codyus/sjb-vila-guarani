@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
 import styles from "./noticias.module.css";
@@ -14,6 +14,10 @@ export default function AdminNoticiasPage() {
   const [posts, setPosts] = useState<AdminPost[]>([]);
   const [fetching, setFetching] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const [query, setQuery] = useState("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
 
   useEffect(() => {
     if (!loading && (!user || isAdmin === false)) router.replace("/admin/login");
@@ -31,6 +35,14 @@ export default function AdminNoticiasPage() {
       }
     })();
   }, [user, isAdmin]);
+
+  const filteredPosts = useMemo(() => {
+    const normalizedQuery = query.trim().toLocaleLowerCase("pt-BR");
+    return posts
+      .filter((post) => !normalizedQuery || post.title.toLocaleLowerCase("pt-BR").includes(normalizedQuery))
+      .filter((post) => !fromDate || (post.dateISO !== null && post.dateISO >= fromDate))
+      .filter((post) => !toDate || (post.dateISO !== null && post.dateISO <= `${toDate}T23:59:59.999Z`));
+  }, [posts, query, fromDate, toDate]);
 
   async function toggleHidden(post: AdminPost) {
     if (!user) return;
@@ -67,33 +79,74 @@ export default function AdminNoticiasPage() {
       </nav>
 
       {feedback && <p className={styles.error}>{feedback}</p>}
-      {fetching ? <p>Carregando notícias…</p> : (
-        <section className={styles.card} aria-label="Lista de notícias">
-          <div className={styles.cardHeader}>
-            <h2 className={styles.sectionTitle}>Todas as notícias</h2>
-            <span className={styles.counter}>{posts.length} item(ns)</span>
-          </div>
-          <div className={styles.postList}>
-            {posts.map((post) => (
-              <article key={post.id} className={styles.postRow}>
-                <div className={styles.postThumb}>
-                  {post.image ? <img src={post.image} alt="" /> : <span>sem foto</span>}
-                </div>
-                <div className={styles.postInfo}>
-                  <h3>{post.title}</h3>
-                  <p>{post.dateText} · {post.relatedIds.length} relacionada(s){post.hidden ? " · oculto" : ""}</p>
-                </div>
-                <div className={styles.rowActions}>
-                  <Link className={styles.secondaryButton} href={`/admin/noticias/${encodeURIComponent(post.id)}`}>Editar</Link>
-                  <Link className={styles.secondaryButton} href={`/admin/noticias/${encodeURIComponent(post.id)}/relacionadas`}>Relacionar</Link>
-                  <button className={styles.textButton} type="button" onClick={() => void toggleHidden(post)}>{post.hidden ? "Mostrar" : "Ocultar"}</button>
-                </div>
-              </article>
-            ))}
-            {posts.length === 0 && <p className={styles.emptyState}>Nenhuma notícia encontrada.</p>}
-          </div>
-        </section>
-      )}
+
+      <section className={styles.card} aria-label="Filtros e lista de notícias">
+        <div className={styles.filterGrid}>
+          <label className={styles.fieldLabel}>
+            Buscar por título
+            <input
+              className={styles.textInput}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Digite parte do nome da notícia"
+            />
+          </label>
+          <label className={styles.fieldLabel}>
+            Publicada a partir de
+            <input
+              className={styles.textInput}
+              type="date"
+              value={fromDate}
+              max={toDate || undefined}
+              onChange={(e) => setFromDate(e.target.value)}
+            />
+          </label>
+          <label className={styles.fieldLabel}>
+            Publicada até
+            <input
+              className={styles.textInput}
+              type="date"
+              value={toDate}
+              min={fromDate || undefined}
+              onChange={(e) => setToDate(e.target.value)}
+            />
+          </label>
+        </div>
+
+        <div className={styles.cardHeader}>
+          <h2 className={styles.sectionTitle}>
+            {fetching ? "Carregando notícias…" : "Todas as notícias"}
+          </h2>
+          {!fetching && (
+            <span className={styles.counter}>
+              {filteredPosts.length} de {posts.length} item(ns)
+            </span>
+          )}
+        </div>
+
+        <div className={styles.postList}>
+          {filteredPosts.map((post) => (
+            <article key={post.id} className={styles.postRow}>
+              <div className={styles.postThumb}>
+                {post.image ? <img src={post.image} alt="" /> : <span>sem foto</span>}
+              </div>
+              <div className={styles.postInfo}>
+                <h3>{post.title}</h3>
+                <p>{post.dateText} · {post.relatedIds.length} relacionada(s){post.hidden ? " · oculto" : ""}</p>
+              </div>
+              <div className={styles.rowActions}>
+                <Link className={styles.secondaryButton} href={`/admin/noticias/${encodeURIComponent(post.id)}`}>Editar</Link>
+                <Link className={styles.secondaryButton} href={`/admin/noticias/${encodeURIComponent(post.id)}/relacionadas`}>Relacionar</Link>
+                <button className={styles.textButton} type="button" onClick={() => void toggleHidden(post)}>{post.hidden ? "Mostrar" : "Ocultar"}</button>
+              </div>
+            </article>
+          ))}
+          {!fetching && filteredPosts.length === 0 && (
+            <p className={styles.emptyState}>Nenhuma notícia encontrada com os filtros atuais.</p>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

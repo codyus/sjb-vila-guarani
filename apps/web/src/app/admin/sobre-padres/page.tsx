@@ -18,7 +18,7 @@ const EMPTY: AboutPriests = { title: "", subtitle: "", bio: "", imageUrl: "" };
 
 /** Editor do singleton Firestore `siteConfig/sobrePadres`. */
 export default function AdminAboutPriestsPage() {
-  const { user, loading, isSuperAdmin } = useAdminAuth();
+  const { user, loading, isAdmin } = useAdminAuth();
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<AboutPriests>(EMPTY);
@@ -28,11 +28,11 @@ export default function AdminAboutPriestsPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!loading && (!user || isSuperAdmin !== true)) router.replace("/admin/login");
-  }, [loading, user, isSuperAdmin, router]);
+    if (!loading && (!user || isAdmin !== true)) router.replace("/admin/login");
+  }, [loading, user, isAdmin, router]);
 
   useEffect(() => {
-    if (!user || isSuperAdmin !== true) return;
+    if (!user || isAdmin !== true) return;
     void (async () => {
       setFetching(true);
       setFeedback(null);
@@ -49,7 +49,7 @@ export default function AdminAboutPriestsPage() {
         setFetching(false);
       }
     })();
-  }, [user, isSuperAdmin]);
+  }, [user, isAdmin]);
 
   async function uploadImage(file: File) {
     if (!user) return;
@@ -99,7 +99,7 @@ export default function AdminAboutPriestsPage() {
     }
   }
 
-  if (loading || !user || isSuperAdmin !== true) return <div className={styles.wrapper}>Carregando…</div>;
+  if (loading || !user || isAdmin !== true) return <div className={styles.wrapper}>Carregando…</div>;
 
   return (
     <section className={styles.wrapper}>

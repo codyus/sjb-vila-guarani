@@ -9,7 +9,7 @@ type Banner = { id: string; image: string; order: number; hidden: boolean };
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export default function AdminHomeBannersPage() {
-  const { user, loading, isSuperAdmin } = useAdminAuth();
+  const { user, loading, isAdmin, isSuperAdmin } = useAdminAuth();
   const router = useRouter();
   const [banners, setBanners] = useState<Banner[]>([]);
   const [image, setImage] = useState("");
@@ -22,8 +22,8 @@ export default function AdminHomeBannersPage() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!loading && (!user || isSuperAdmin !== true)) router.replace("/admin/login");
-  }, [loading, user, isSuperAdmin, router]);
+    if (!loading && (!user || isAdmin !== true)) router.replace("/admin/login");
+  }, [loading, user, isAdmin, router]);
 
   async function load() {
     if (!user) return;
@@ -35,8 +35,8 @@ export default function AdminHomeBannersPage() {
   }
 
   useEffect(() => {
-    if (user && isSuperAdmin === true) void load();
-  }, [user, isSuperAdmin]);
+    if (user && isAdmin === true) void load();
+  }, [user, isAdmin]);
 
   async function update(id: string, patch: Partial<Banner>) {
     if (!user) return;
@@ -149,7 +149,7 @@ export default function AdminHomeBannersPage() {
     }
   }
 
-  if (loading || !user || isSuperAdmin !== true) return <div className={styles.wrapper}>Carregando…</div>;
+  if (loading || !user || isAdmin !== true) return <div className={styles.wrapper}>Carregando…</div>;
 
   return (
     <main className={styles.wrapper}>
@@ -240,9 +240,9 @@ export default function AdminHomeBannersPage() {
                     <button className={styles.button} type="button" onClick={() => void update(banner.id, { hidden: !banner.hidden })}>
                       {banner.hidden ? "Mostrar banner" : "Ocultar banner"}
                     </button>
-                    <button className={styles.deleteButton} type="button" onClick={() => void removeBanner(banner.id)}>
+                    {isSuperAdmin && <button className={styles.deleteButton} type="button" onClick={() => void removeBanner(banner.id)}>
                       Excluir banner
-                    </button>
+                    </button>}
                   </div>
                 )}
               </div>

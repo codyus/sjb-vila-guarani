@@ -185,7 +185,7 @@ export default function AdminHomeCarouselsPage() {
             {newImages.map((img, idx) => (
               <div key={idx} className={styles.imageItem}>
                 <img src={img} className={styles.imagePreview} alt="Nova" />
-                <button className={styles.iconButton} style={{position:'absolute', top:5, right:5}} onClick={() => setNewImages(newImages.filter((_, i) => i !== idx))}>×</button>
+                <button className={`${styles.iconButton} ${styles.removeNewImage}`} onClick={() => setNewImages(newImages.filter((_, i) => i !== idx))}>×</button>
               </div>
             ))}
           </div>

@@ -209,6 +209,12 @@
   background: #eee;
 }
 
+.removeNewImage {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+
 .removeImage {
   color: #dc3545;
 }

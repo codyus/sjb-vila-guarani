@@ -3,6 +3,11 @@ runConfig:
   maxInstances: 2
 
 env:
+  - variable: NEXT_PUBLIC_SITE_URL
+    value: https://sjb-vila-guarani-web--paroquia-sbj-vila-guarani.us-east4.hosted.app
+    availability:
+      - BUILD
+      - RUNTIME
   - variable: NEXT_PUBLIC_API_URL
     value: https://sjb-vila-guarani-api-451336205960.southamerica-east1.run.app
     availability:

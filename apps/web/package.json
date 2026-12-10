@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start -p ${PORT:-8080}",
-    "lint": "next lint"
+    "lint": "next lint",
+    "validate:seo": "node scripts/validate-seo-config.mjs"
   },
   "dependencies": {
     "firebase": "^13.4.0",

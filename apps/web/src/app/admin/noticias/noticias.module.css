@@ -529,3 +529,31 @@
     grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
   }
 }
+.pageHeader { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; margin-bottom:18px; }
+.eyebrow { margin:0 0 6px; color:var(--color-primary); font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+.flowNav { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 24px; padding:10px; border:1px solid #e3e3e3; border-radius:8px; background:#faf9f7; font-size:13px; }
+.flowNav a,.flowNav span { padding:7px 10px; color:#6b625b; text-decoration:none; }
+.flowNavActive { border-radius:5px; background:#e7ded5; color:var(--color-primary)!important; font-weight:700; }
+.primaryButton,.secondaryButton,.textButton { display:inline-flex; align-items:center; justify-content:center; min-height:38px; box-sizing:border-box; padding:8px 14px; border-radius:6px; font:inherit; font-size:13px; font-weight:700; text-decoration:none; cursor:pointer; }
+.primaryButton { border:1px solid var(--color-primary); background:var(--color-primary); color:#fff; }
+.secondaryButton { border:1px solid #c9c2b8; background:#fff; color:#4f4640; }
+.textButton { min-height:auto; padding:4px; border:0; background:transparent; color:var(--color-primary); }
+.card { border:1px solid #e3e3e3; border-radius:10px; padding:20px; background:#fff; }
+.narrowCard { max-width:720px; }
+.cardHeader,.postRow,.rowActions { display:flex; align-items:center; }
+.cardHeader { justify-content:space-between; gap:16px; margin-bottom:12px; }
+.sectionTitle { margin:0; font-size:1.05rem; }
+.counter { color:#777; font-size:13px; }
+.postList { display:flex; flex-direction:column; }
+.postRow { gap:14px; padding:14px 0; border-top:1px solid #eee; }
+.postThumb { flex:0 0 64px; height:52px; display:flex; align-items:center; justify-content:center; overflow:hidden; border-radius:6px; background:#efece8; color:#999; font-size:10px; }
+.postThumb img { width:100%; height:100%; object-fit:cover; }
+.postInfo { flex:1; min-width:0; }
+.postInfo h3 { margin:0 0 4px; font-size:15px; overflow-wrap:anywhere; }
+.postInfo p { margin:0; color:#777; font-size:12px; }
+.rowActions { flex-wrap:wrap; justify-content:flex-end; gap:6px; }
+.fieldLabel { display:flex; flex-direction:column; gap:7px; margin-bottom:18px; color:#4b443f; font-size:13px; font-weight:700; }
+.textInput { padding:11px 12px; border:1px solid #c9c2b8; border-radius:6px; font:inherit; font-weight:400; }
+.coverPreview { display:block; max-width:320px; max-height:200px; margin:0 0 16px; border-radius:8px; object-fit:cover; }
+.error { color:#a12620; font-size:13px; }
+@media (max-width:720px) { .pageHeader { flex-direction:column; } .postRow { align-items:flex-start; flex-wrap:wrap; } .rowActions { width:100%; justify-content:flex-start; padding-left:78px; } }

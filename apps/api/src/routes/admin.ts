@@ -24,6 +24,7 @@ import {
 } from "../data/carouselsRepository";
 import { logAdminAction } from "../services/auditLog";
 import { toMediaUrl, toMediaUrls, toMediaUrlFromSourceUrl } from "../utils/mediaUrl";
+import { formatLegacyDate } from "../utils/dateFormat";
 
 const router = Router();
 
@@ -57,27 +58,32 @@ router.get("/posts", requireAuth, requireAdmin, async (_req, res) => {
   const metaById = await getAllPostMeta();
   const contentById = await getAllPostContent();
 
-  const legacyMapped = legacyPosts.map((p) => ({
-    id: p.id,
-    slug: p.slug,
-    title: p.title,
-    dateText: p.dateText,
-    dateSortKey: Number(p.id),
-    image: toMediaUrl(p.featuredImage?.localPath)
-      ?? toMediaUrls(p.images.map((i) => i.localPath ?? "")).at(0)
-      ?? toMediaUrlFromSourceUrl(p.featuredImage?.url, "posts")
-      ?? toMediaUrlFromSourceUrl(p.images.at(0)?.url, "posts")
-      ?? null,
-    relatedIds: metaById[p.id]?.relatedIds ?? [],
-    hidden: metaById[p.id]?.hidden ?? false,
-    contentHtml: contentById[p.id]?.contentHtml ?? plainTextToPostHtml(p.contentText),
-  }));
+  const legacyMapped = legacyPosts.map((p) => {
+    const formattedDate = formatLegacyDate(p.dateText);
+    return {
+      id: p.id,
+      slug: p.slug,
+      title: p.title,
+      dateText: formattedDate.dateText,
+      dateISO: formattedDate.dateISO,
+      dateSortKey: formattedDate.dateISO ? new Date(formattedDate.dateISO).getTime() : Number(p.id),
+      image: toMediaUrl(p.featuredImage?.localPath)
+        ?? toMediaUrls(p.images.map((i) => i.localPath ?? "")).at(0)
+        ?? toMediaUrlFromSourceUrl(p.featuredImage?.url, "posts")
+        ?? toMediaUrlFromSourceUrl(p.images.at(0)?.url, "posts")
+        ?? null,
+      relatedIds: metaById[p.id]?.relatedIds ?? [],
+      hidden: metaById[p.id]?.hidden ?? false,
+      contentHtml: contentById[p.id]?.contentHtml ?? plainTextToPostHtml(p.contentText),
+    };
+  });
 
   const customMapped = customPosts.map((p) => ({
     id: `custom-${p.id}`,
     slug: p.slug,
     title: p.title,
     dateText: p.dateText,
+    dateISO: new Date(p.createdAtMs).toISOString(),
     dateSortKey: p.createdAtMs,
     image: p.image ?? null,
     relatedIds: metaById[`custom-${p.id}`]?.relatedIds ?? [],

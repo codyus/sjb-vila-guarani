@@ -553,7 +553,13 @@
 .postInfo p { margin:0; color:#777; font-size:12px; }
 .rowActions { flex-wrap:wrap; justify-content:flex-end; gap:6px; }
 .fieldLabel { display:flex; flex-direction:column; gap:7px; margin-bottom:18px; color:#4b443f; font-size:13px; font-weight:700; }
+.filterGrid { display:grid; grid-template-columns:minmax(240px, 2fr) repeat(2, minmax(160px, 1fr)); gap:12px; margin-bottom:4px; }
+.filterGrid .fieldLabel { margin-bottom:0; }
+.filterSummary { margin:2px 0 12px; color:#777; font-size:13px; }
+.checkboxRow span { display:flex; flex-direction:column; gap:3px; }
+.checkboxRow small { color:#777; font-size:12px; font-weight:400; }
+.emptyState { margin:16px 0; color:#777; font-size:13px; }
 .textInput { padding:11px 12px; border:1px solid #c9c2b8; border-radius:6px; font:inherit; font-weight:400; }
 .coverPreview { display:block; max-width:320px; max-height:200px; margin:0 0 16px; border-radius:8px; object-fit:cover; }
 .error { color:#a12620; font-size:13px; }
-@media (max-width:720px) { .pageHeader { flex-direction:column; } .postRow { align-items:flex-start; flex-wrap:wrap; } .rowActions { width:100%; justify-content:flex-start; padding-left:78px; } }
+@media (max-width:720px) { .pageHeader { flex-direction:column; } .postRow { align-items:flex-start; flex-wrap:wrap; } .rowActions { width:100%; justify-content:flex-start; padding-left:78px; } .filterGrid { grid-template-columns:1fr; } }

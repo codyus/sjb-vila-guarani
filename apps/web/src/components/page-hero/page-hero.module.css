@@ -22,6 +22,10 @@
   object-position: center 42%;
 }
 
+.imageChurch {
+  object-position: center 42%;
+}
+
 .overlay {
   position: absolute;
   inset: 0;

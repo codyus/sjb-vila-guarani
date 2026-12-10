@@ -64,7 +64,7 @@ export function fallbackAboutPriests(headings: string[], paragraphs: string[]): 
     title: headings[4] ?? "Sobre os Padres",
     subtitle: headings[5] ?? "",
     bio: paragraphs[2] ?? "",
-    imageUrl: "home/padres-sjb-v3.jpg",
+    imageUrl: "home/padres-sjb.jpg",
   };
 }
 

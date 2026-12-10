@@ -40,6 +40,7 @@ export default async function HomeView() {
           <PageHero
             imageUrl={mediaUrl("contato/fachada-igreja.jpg")}
             imageAlt="Fachada da Paróquia São João Batista da Vila Guarani"
+            imagePosition="church"
             eyebrow={hero.subtitle}
             title={hero.title}
             summary={hero.summary}
@@ -69,7 +70,7 @@ export default async function HomeView() {
           title={content.priests.title}
           subtitle={content.priests.subtitle}
           bio={content.priests.bio}
-          imageUrl={home.sobrePadres?.imageUrl.startsWith("http") ? home.sobrePadres.imageUrl : mediaUrl(home.sobrePadres?.imageUrl ?? "home/padres-sjb-v3.jpg")}
+          imageUrl={home.sobrePadres?.imageUrl.startsWith("http") ? home.sobrePadres.imageUrl : mediaUrl(home.sobrePadres?.imageUrl ?? "home/padres-sjb.jpg")}
         />
         <MassSchedule
           title={missaPresencial.title}

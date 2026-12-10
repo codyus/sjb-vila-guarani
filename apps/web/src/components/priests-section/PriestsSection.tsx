@@ -23,7 +23,7 @@ export default function PriestsSection({ title, subtitle, bio, imageUrl }: Pries
       <div className={styles.frame}>
         {imageUrl && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img className={styles.photo} src={imageUrl} alt={subtitle || "Padres da paróquia"} loading="lazy" />
+          <img className={styles.photo} src={imageUrl} alt={subtitle || "Padres da paróquia"} loading="lazy" decoding="async" />
         )}
         <div className={styles.textBox}>
           {title && <h2 className={styles.title}>{title}</h2>}

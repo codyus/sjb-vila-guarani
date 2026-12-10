@@ -13,6 +13,12 @@
   margin-bottom: 8px;
 }
 
+.subtitle {
+  margin: -0.35rem 0 1rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
 .eventDates {
   text-align: center;
   color: rgb(159, 160, 163);

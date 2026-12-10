@@ -59,11 +59,15 @@ router.get("/", async (_req, res) => {
         .filter((c) => !c.hidden)
         .map((c) => ({
           id: c.id,
+          title: c.title,
+          subtitle: c.subtitle,
           images: c.images,
         }))
     : home.carousels.map((carousel) => ({
         id: carousel.id,
-        images: toMediaUrls(carousel.localPaths ?? []),
+        title: carousel.title ?? "",
+        subtitle: carousel.subtitle ?? "",
+        images: toMediaUrls(carousel.localPaths ?? carousel.images ?? []),
       }));
 
   let sobrePadres: AboutPriests;

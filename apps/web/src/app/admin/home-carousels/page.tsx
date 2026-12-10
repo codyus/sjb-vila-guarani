@@ -5,13 +5,15 @@ import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
 import styles from "./home-carousels.module.css";
 
-type Carousel = { id: string; images: string[]; order: number; hidden: boolean };
+type Carousel = { id: string; title: string; subtitle: string; images: string[]; order: number; hidden: boolean };
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export default function AdminHomeCarouselsPage() {
   const { user, loading, isAdmin, isSuperAdmin } = useAdminAuth();
   const router = useRouter();
   const [carousels, setCarousels] = useState<Carousel[]>([]);
+  const [newTitle, setNewTitle] = useState("");
+  const [newSubtitle, setNewSubtitle] = useState("");
   const [newImages, setNewImages] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -109,10 +111,12 @@ export default function AdminHomeCarouselsPage() {
     const response = await fetch(`${API_URL}/api/admin/home-carousels`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ images: newImages }),
+      body: JSON.stringify({ title: newTitle, subtitle: newSubtitle, images: newImages }),
     });
     if (response.ok) {
       setNewImages([]);
+      setNewTitle("");
+      setNewSubtitle("");
       setFeedback("Carrossel adicionado.");
       await load();
     } else {
@@ -150,6 +154,8 @@ export default function AdminHomeCarouselsPage() {
       <p className={styles.hint}>Galerias (carrosséis) exibidas na página inicial, após a introdução da paróquia.</p>
 
       <section className={styles.addRow}>
+        <input className={styles.input} value={newTitle} onChange={(event) => setNewTitle(event.target.value)} placeholder="Título do carrossel" aria-label="Título do carrossel" />
+        <input className={styles.input} value={newSubtitle} onChange={(event) => setNewSubtitle(event.target.value)} placeholder="Subtítulo do carrossel (opcional)" aria-label="Subtítulo do carrossel" />
         <div
           className={`${styles.dropzone} ${dragging ? styles.dropzoneActive : ""}`}
           onDragOver={(event) => {
@@ -185,7 +191,7 @@ export default function AdminHomeCarouselsPage() {
             {newImages.map((img, idx) => (
               <div key={idx} className={styles.imageItem}>
                 <img src={img} className={styles.imagePreview} alt="Nova" />
-                <button className={`${styles.iconButton} ${styles.removeNewImage}`} onClick={() => setNewImages(newImages.filter((_, i) => i !== idx))}>×</button>
+                <button className={`${styles.iconButton} ${styles.removeImage}`} onClick={() => setNewImages(newImages.filter((_, i) => i !== idx))} type="button">×</button>
               </div>
             ))}
           </div>
@@ -203,6 +209,10 @@ export default function AdminHomeCarouselsPage() {
           <article className={styles.card} key={carousel.id}>
             <header className={styles.cardHeader}>
               <h2 className={styles.carouselTitle}>Carrossel #{carousel.id.slice(-4)}</h2>
+              <div className={styles.carouselFields}>
+                <input className={styles.input} value={carousel.title} onChange={(event) => void update(carousel.id, { title: event.target.value })} aria-label="Título do carrossel" placeholder="Título" />
+                <input className={styles.input} value={carousel.subtitle} onChange={(event) => void update(carousel.id, { subtitle: event.target.value })} aria-label="Subtítulo do carrossel" placeholder="Subtítulo" />
+              </div>
               <div className={styles.carouselControls}>
                 <label>
                   Ordem
@@ -229,13 +239,13 @@ export default function AdminHomeCarouselsPage() {
                 <div className={styles.imageItem} key={`${carousel.id}-img-${index}`}>
                   <img className={styles.imagePreview} src={img} alt="" />
                   <div className={styles.imageOverlay}>
-                    <button className={styles.iconButton} onClick={() => moveImage(carousel.id, index, "up")} disabled={index === 0} title="Mover para esquerda">
+                    <button className={styles.iconButton} type="button" onClick={() => moveImage(carousel.id, index, "up")} disabled={index === 0} title="Mover para esquerda">
                       ←
                     </button>
-                    <button className={styles.iconButton} onClick={() => moveImage(carousel.id, index, "down")} disabled={index === carousel.images.length - 1} title="Mover para direita">
+                    <button className={styles.iconButton} type="button" onClick={() => moveImage(carousel.id, index, "down")} disabled={index === carousel.images.length - 1} title="Mover para direita">
                       →
                     </button>
-                    <button className={`${styles.iconButton} ${styles.removeImage}`} onClick={() => removeImageFromCarousel(carousel.id, index)} title="Remover imagem">
+                    <button className={`${styles.iconButton} ${styles.removeImage}`} type="button" onClick={() => removeImageFromCarousel(carousel.id, index)} title="Remover imagem">
                       🗑
                     </button>
                   </div>

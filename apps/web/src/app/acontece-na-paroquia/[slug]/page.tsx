@@ -94,7 +94,7 @@ export default async function Page({ params }: PageProps) {
                 Por <span className="p-name">{post.author}</span>
               </p>
             )}
-            <PostShare title={post.title} />
+            <PostShare title={post.title} url={canonicalUrl(`/acontece-na-paroquia/${post.slug}`)} />
             <div className={`${styles.content} e-content`}>
               <div dangerouslySetInnerHTML={{ __html: post.contentHtml }} />
               {hasSecondaryGallery && <PostPhotoGrid />}

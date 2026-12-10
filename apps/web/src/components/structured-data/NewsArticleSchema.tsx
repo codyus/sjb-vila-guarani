@@ -1,7 +1,7 @@
 import { PostDetail } from "@/lib/types";
 import { mediaUrl } from "@/lib/media";
 
-import { siteUrl } from "@/lib/seo";
+import { canonicalUrl, siteUrl } from "@/lib/seo";
 
 export default function NewsArticleSchema({ post }: { post: PostDetail }) {
 
@@ -9,6 +9,7 @@ export default function NewsArticleSchema({ post }: { post: PostDetail }) {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     "headline": post.title,
+    "url": canonicalUrl(`/acontece-na-paroquia/${post.slug}`),
     "image": post.images.length > 0 
       ? post.images.map(img => mediaUrl(img)) 
       : [mediaUrl("site/logo-sjb-header.jpg")],

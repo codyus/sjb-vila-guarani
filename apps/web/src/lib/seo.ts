@@ -1,18 +1,37 @@
 import type { Metadata } from "next";
 
-const productionSiteUrl = "https://saojoaobatistavilaguarani.com.br";
+// This is the Firebase App Hosting URL documented for production until a custom
+// domain is configured and evidenced in deployment configuration.
+const productionSiteUrl = "https://sjb-vila-guarani-web--paroquia-sbj-vila-guarani.us-east4.hosted.app";
 export const siteName = "Paróquia São João Batista da Vila Guarani";
 export const siteDescription =
   "Site da Paróquia São João Batista da Vila Guarani: missas, pastorais e notícias.";
 
-function getSiteUrl(): string {
-  const configuredUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? process.env.SITE_URL)?.trim();
+const localHostnamePattern = /^(localhost|127(?:\.\d{1,3}){3}|0\.0\.0\.0|::1)$/i;
 
-  if (!configuredUrl || /localhost|127\.0\.0\.1/i.test(configuredUrl)) {
-    return productionSiteUrl;
+export function normalizeSiteOrigin(value: string | undefined): string | null {
+  if (!value?.trim()) {
+    return null;
   }
 
-  return configuredUrl.replace(/\/$/, "");
+  try {
+    const url = new URL(value.trim());
+    if (!/^https?:$/.test(url.protocol) || localHostnamePattern.test(url.hostname)) {
+      return null;
+    }
+
+    return `${url.protocol}//${url.host}`;
+  } catch {
+    return null;
+  }
+}
+
+function getSiteUrl(): string {
+  return (
+    normalizeSiteOrigin(process.env.NEXT_PUBLIC_SITE_URL) ??
+    normalizeSiteOrigin(process.env.SITE_URL) ??
+    productionSiteUrl
+  );
 }
 
 export const siteUrl = getSiteUrl();

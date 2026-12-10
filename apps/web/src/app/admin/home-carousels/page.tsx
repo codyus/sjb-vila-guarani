@@ -6,12 +6,17 @@ import { useAdminAuth } from "../AdminAuthContext";
 import styles from "./home-carousels.module.css";
 
 type Carousel = { id: string; title: string; subtitle: string; images: string[]; order: number; hidden: boolean };
+type CarouselDraft = Pick<Carousel, "title" | "subtitle">;
+type SaveState = { kind: "success" | "error"; message: string };
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export default function AdminHomeCarouselsPage() {
   const { user, loading, isAdmin, isSuperAdmin } = useAdminAuth();
   const router = useRouter();
   const [carousels, setCarousels] = useState<Carousel[]>([]);
+  const [drafts, setDrafts] = useState<Record<string, CarouselDraft>>({});
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [saveStates, setSaveStates] = useState<Record<string, SaveState | undefined>>({});
   const [newTitle, setNewTitle] = useState("");
   const [newSubtitle, setNewSubtitle] = useState("");
   const [newImages, setNewImages] = useState<string[]>([]);
@@ -30,12 +35,57 @@ export default function AdminHomeCarouselsPage() {
     const response = await fetch(`${API_URL}/api/admin/home-carousels`, {
       headers: { Authorization: `Bearer ${token}` },
     });
-    if (response.ok) setCarousels(await response.json());
+    if (response.ok) {
+      const nextCarousels = (await response.json()) as Carousel[];
+      setCarousels(nextCarousels);
+      setDrafts((current) => {
+        const next = { ...current };
+        for (const carousel of nextCarousels) {
+          if (!next[carousel.id]) next[carousel.id] = { title: carousel.title, subtitle: carousel.subtitle };
+        }
+        return next;
+      });
+    }
   }
 
   useEffect(() => {
     if (user && isAdmin === true) void load();
   }, [user, isAdmin]);
+
+  function updateDraft(id: string, field: keyof CarouselDraft, value: string) {
+    setDrafts((current) => ({ ...current, [id]: { ...current[id], [field]: value } }));
+    setSaveStates((current) => ({ ...current, [id]: undefined }));
+  }
+
+  async function saveMetadata(id: string) {
+    if (!user) return;
+    const carousel = carousels.find((item) => item.id === id);
+    const draft = drafts[id];
+    if (!carousel || !draft || (draft.title === carousel.title && draft.subtitle === carousel.subtitle) || savingId) return;
+    setSavingId(id);
+    setSaveStates((current) => ({ ...current, [id]: undefined }));
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch(`${API_URL}/api/admin/home-carousels/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ title: draft.title, subtitle: draft.subtitle }),
+      });
+      if (response.ok) {
+        const updated = (await response.json()) as Carousel;
+        setCarousels((current) => current.map((item) => item.id === id ? updated : item));
+        setDrafts((current) => ({ ...current, [id]: { title: updated.title, subtitle: updated.subtitle } }));
+        setSaveStates((current) => ({ ...current, [id]: { kind: "success", message: "Alterações salvas." } }));
+      } else {
+        const data = (await response.json().catch(() => null)) as { error?: string } | null;
+        setSaveStates((current) => ({ ...current, [id]: { kind: "error", message: data?.error || "Não foi possível salvar. Tente novamente." } }));
+      }
+    } catch {
+      setSaveStates((current) => ({ ...current, [id]: { kind: "error", message: "Não foi possível salvar. Tente novamente." } }));
+    } finally {
+      setSavingId(null);
+    }
+  }
 
   async function update(id: string, patch: Partial<Carousel>) {
     if (!user) return;
@@ -46,7 +96,9 @@ export default function AdminHomeCarouselsPage() {
       body: JSON.stringify(patch),
     });
     if (response.ok) {
-      await load();
+      const updated = (await response.json()) as Carousel;
+      setCarousels((current) => current.map((item) => item.id === id ? updated : item));
+      setDrafts((current) => ({ ...current, [id]: { title: updated.title, subtitle: updated.subtitle } }));
       setFeedback("Carrossel atualizado.");
     } else {
       const data = await response.json();
@@ -210,8 +262,51 @@ export default function AdminHomeCarouselsPage() {
             <header className={styles.cardHeader}>
               <h2 className={styles.carouselTitle}>Carrossel #{carousel.id.slice(-4)}</h2>
               <div className={styles.carouselFields}>
-                <input className={styles.input} value={carousel.title} onChange={(event) => void update(carousel.id, { title: event.target.value })} aria-label="Título do carrossel" placeholder="Título" />
-                <input className={styles.input} value={carousel.subtitle} onChange={(event) => void update(carousel.id, { subtitle: event.target.value })} aria-label="Subtítulo do carrossel" placeholder="Subtítulo" />
+                <label className={styles.fieldLabel}>
+                  Título
+                  <input
+                    className={styles.input}
+                    value={drafts[carousel.id]?.title ?? carousel.title}
+                    onChange={(event) => updateDraft(carousel.id, "title", event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        void saveMetadata(carousel.id);
+                      }
+                    }}
+                    aria-label="Título do carrossel"
+                    placeholder="Título"
+                  />
+                </label>
+                <label className={styles.fieldLabel}>
+                  Subtítulo
+                  <input
+                    className={styles.input}
+                    value={drafts[carousel.id]?.subtitle ?? carousel.subtitle}
+                    onChange={(event) => updateDraft(carousel.id, "subtitle", event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        void saveMetadata(carousel.id);
+                      }
+                    }}
+                    aria-label="Subtítulo do carrossel"
+                    placeholder="Subtítulo"
+                  />
+                </label>
+                {(() => {
+                  const draft = drafts[carousel.id] ?? { title: carousel.title, subtitle: carousel.subtitle };
+                  const dirty = draft.title !== carousel.title || draft.subtitle !== carousel.subtitle;
+                  const state = saveStates[carousel.id];
+                  return (
+                    <div className={styles.saveRow}>
+                      <button className={styles.saveButton} type="button" onClick={() => void saveMetadata(carousel.id)} disabled={!dirty || savingId !== null}>
+                        {savingId === carousel.id ? "Salvando…" : "Salvar"}
+                      </button>
+                      {state && <span className={state.kind === "error" ? styles.errorMessage : styles.successMessage} role={state.kind === "error" ? "alert" : "status"}>{state.message}</span>}
+                    </div>
+                  );
+                })()}
               </div>
               <div className={styles.carouselControls}>
                 <label>

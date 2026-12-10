@@ -123,11 +123,17 @@
   color: #333;
 }
 
+.carouselFields {
+  display: grid;
+  gap: 0.5rem;
+  min-width: min(100%, 360px);
+}
 .carouselControls {
   display: flex;
   gap: 1rem;
   align-items: center;
 }
+
 
 .smallInput {
   width: 60px;
@@ -216,6 +222,9 @@
 }
 
 .removeImage {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
   color: #dc3545;
 }
 

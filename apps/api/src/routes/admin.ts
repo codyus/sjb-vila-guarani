@@ -21,6 +21,7 @@ import {
   listAllHomeCarousels,
   setHomeCarousels,
   updateHomeCarousel,
+  type HomeCarouselDoc,
 } from "../data/carouselsRepository";
 import { logAdminAction } from "../services/auditLog";
 import { toMediaUrl, toMediaUrls, toMediaUrlFromSourceUrl } from "../utils/mediaUrl";
@@ -407,7 +408,9 @@ router.get("/home-carousels", requireAuth, requireAdmin, async (_req, res) => {
     await setHomeCarousels(
       home.carousels.map((c, index) => ({
         id: c.id,
-        images: toMediaUrls(c.localPaths ?? []),
+        title: c.title ?? "",
+        subtitle: c.subtitle ?? "",
+        images: toMediaUrls(c.localPaths ?? c.images ?? []),
         order: index,
         hidden: false,
       }))
@@ -423,7 +426,9 @@ router.post("/home-carousels", requireAuth, requireAdmin, async (req, res) => {
     res.status(400).json({ error: "Um carrossel deve ter pelo menos 3 imagens visíveis" });
     return;
   }
-  const created = await createHomeCarousel({ images });
+  const title = typeof req.body?.title === "string" ? req.body.title.trim() : "";
+  const subtitle = typeof req.body?.subtitle === "string" ? req.body.subtitle.trim() : "";
+  const created = await createHomeCarousel({ title, subtitle, images });
   await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "create", entityType: "homeCarousel", entityId: created.id, after: created });
   res.status(201).json(created);
 });
@@ -434,7 +439,21 @@ router.patch("/home-carousels/:id", requireAuth, requireAdmin, async (req, res) 
     res.status(404).json({ error: "Carrossel não encontrado" });
     return;
   }
-  const patch: Record<string, unknown> = {};
+  const patch: Partial<Pick<HomeCarouselDoc, "title" | "subtitle" | "images" | "order" | "hidden">> = {};
+  if (req.body?.title !== undefined) {
+    if (typeof req.body.title !== "string") {
+      res.status(400).json({ error: "title deve ser string" });
+      return;
+    }
+    patch.title = req.body.title.trim();
+  }
+  if (req.body?.subtitle !== undefined) {
+    if (typeof req.body.subtitle !== "string") {
+      res.status(400).json({ error: "subtitle deve ser string" });
+      return;
+    }
+    patch.subtitle = req.body.subtitle.trim();
+  }
   if (req.body?.images !== undefined) {
     const images = Array.isArray(req.body.images) ? req.body.images.filter((img: unknown) => typeof img === "string" && img.trim()) : [];
     if (images.length < 3) {

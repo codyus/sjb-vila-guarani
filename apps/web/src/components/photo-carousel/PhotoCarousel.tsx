@@ -7,11 +7,12 @@ import { usePhotoCarousel } from "./usePhotoCarousel";
 
 interface PhotoCarouselProps {
   title?: string;
+  subtitle?: string;
   eventDates?: string[];
   images: string[];
 }
 
-export default function PhotoCarousel({ title, eventDates, images }: PhotoCarouselProps) {
+export default function PhotoCarousel({ title, subtitle, eventDates, images }: PhotoCarouselProps) {
   const { trackRef, scrollNext, scrollPrev } = usePhotoCarousel(images.length);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -28,6 +29,7 @@ export default function PhotoCarousel({ title, eventDates, images }: PhotoCarous
   return (
     <section className={styles.section}>
       {title && <h2 className={styles.title}>{title}</h2>}
+      {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
       {eventDates && eventDates.length > 0 && (
         <p className={styles.eventDates}>{eventDates.join(" · ")}</p>
       )}

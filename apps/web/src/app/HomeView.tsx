@@ -61,7 +61,8 @@ export default async function HomeView() {
         {home.carousels.map((carousel, index) => (
           <PhotoCarousel
             key={carousel.id}
-            title={index === 0 ? content.gallery.title : undefined}
+            title={carousel.title || (index === 0 ? content.gallery.title : undefined)}
+            subtitle={carousel.subtitle || undefined}
             eventDates={index === 0 ? content.gallery.eventDates : undefined}
             images={carousel.images}
           />

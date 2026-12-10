@@ -15,6 +15,8 @@ export interface Banner {
 
 export interface Carousel {
   id: string;
+  title?: string;
+  subtitle?: string;
   images: string[];
   localPaths?: string[];
 }

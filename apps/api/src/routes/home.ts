@@ -56,12 +56,15 @@ router.get("/", async (_req, res) => {
 
   const carousels = configuredCarousels.length > 0
     ? configuredCarousels
-        .filter((c) => !c.hidden)
+        .filter((c) => !c.hidden && c.images.filter((image) => !image.hidden).length >= 3)
         .map((c) => ({
           id: c.id,
           title: c.title,
           subtitle: c.subtitle,
-          images: c.images,
+          images: c.images
+            .filter((image) => !image.hidden)
+            .sort((a, b) => a.order - b.order)
+            .map((image) => image.url),
         }))
     : home.carousels.map((carousel) => ({
         id: carousel.id,

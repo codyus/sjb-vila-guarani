@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
 import styles from "./home-carousels.module.css";
 
-type Carousel = { id: string; title: string; subtitle: string; images: string[]; order: number; hidden: boolean };
+type CarouselImage = { url: string; order: number; hidden: boolean };
+type Carousel = { id: string; title: string; subtitle: string; images: CarouselImage[]; order: number; hidden: boolean };
 type CarouselDraft = Pick<Carousel, "title" | "subtitle">;
 type SaveState = { kind: "success" | "error"; message: string };
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -184,18 +185,43 @@ export default function AdminHomeCarouselsPage() {
     const newIndex = direction === "up" ? index - 1 : index + 1;
     if (newIndex < 0 || newIndex >= images.length) return;
     [images[index], images[newIndex]] = [images[newIndex], images[index]];
-    void update(carouselId, { images });
+    void update(carouselId, { images: images.map((image, order) => ({ ...image, order })) });
   }
 
-  function removeImageFromCarousel(carouselId: string, index: number) {
+  function toggleImage(carouselId: string, index: number) {
     const carousel = carousels.find((c) => c.id === carouselId);
     if (!carousel) return;
-    const images = carousel.images.filter((_, i) => i !== index);
-    if (images.length < 3) {
-      setFeedback("Não é possível remover: o carrossel deve manter pelo menos 3 imagens.");
+    const image = carousel.images[index];
+    if (!image) return;
+    const visibleCount = carousel.images.filter((item) => !item.hidden).length;
+    if (!image.hidden && visibleCount <= 3) {
+      setFeedback("Um carrossel deve manter pelo menos 3 imagens visíveis.");
       return;
     }
-    void update(carouselId, { images });
+    void update(carouselId, { images: carousel.images.map((item, itemIndex) => itemIndex === index ? { ...item, hidden: !item.hidden } : item) });
+  }
+
+  async function removeImageFromCarousel(carouselId: string, index: number) {
+    if (!user || !isSuperAdmin) {
+      setFeedback("A exclusão definitiva de fotos exige superadmin.");
+      return;
+    }
+    const carousel = carousels.find((c) => c.id === carouselId);
+    if (!carousel) return;
+    if (!window.confirm("Excluir esta foto definitivamente? Esta ação não pode ser desfeita.")) return;
+    const token = await user.getIdToken();
+    const response = await fetch(`${API_URL}/api/admin/home-carousels/${carouselId}/images/${index}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (response.ok) {
+      const updated = (await response.json()) as Carousel;
+      setCarousels((current) => current.map((item) => item.id === carouselId ? updated : item));
+      setFeedback("Foto excluída.");
+    } else {
+      const data = (await response.json().catch(() => null)) as { error?: string } | null;
+      setFeedback(data?.error || "Não foi possível excluir a foto.");
+    }
   }
 
   if (loading || !user || isAdmin !== true) return <div className={styles.wrapper}>Carregando…</div>;
@@ -330,9 +356,10 @@ export default function AdminHomeCarouselsPage() {
             </header>
 
             <div className={styles.imageGrid}>
-              {carousel.images.map((img, index) => (
-                <div className={styles.imageItem} key={`${carousel.id}-img-${index}`}>
-                  <img className={styles.imagePreview} src={img} alt="" />
+              {carousel.images.map((image, index) => (
+                <div className={`${styles.imageItem} ${image.hidden ? styles.imageHidden : ""}`} key={`${carousel.id}-img-${image.order}`}>
+                  <img className={styles.imagePreview} src={image.url} alt="" />
+                  <span className={styles.imageStatus}>{image.hidden ? "Oculta" : "Visível"}</span>
                   <div className={styles.imageOverlay}>
                     <button className={styles.iconButton} type="button" onClick={() => moveImage(carousel.id, index, "up")} disabled={index === 0} title="Mover para esquerda">
                       ←
@@ -340,9 +367,14 @@ export default function AdminHomeCarouselsPage() {
                     <button className={styles.iconButton} type="button" onClick={() => moveImage(carousel.id, index, "down")} disabled={index === carousel.images.length - 1} title="Mover para direita">
                       →
                     </button>
-                    <button className={`${styles.iconButton} ${styles.removeImage}`} type="button" onClick={() => removeImageFromCarousel(carousel.id, index)} title="Remover imagem">
-                      🗑
+                    <button className={styles.iconButton} type="button" onClick={() => toggleImage(carousel.id, index)} title={image.hidden ? "Mostrar foto" : "Ocultar foto"}>
+                      {image.hidden ? "👁" : "◌"}
                     </button>
+                    {isSuperAdmin && (
+                      <button className={`${styles.iconButton} ${styles.removeImage}`} type="button" onClick={() => void removeImageFromCarousel(carousel.id, index)} title="Excluir foto definitivamente">
+                        🗑
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}

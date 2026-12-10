@@ -25,3 +25,23 @@ export function toMediaUrls(localPaths: string[] | undefined | null): string[] {
     .map((p) => toMediaUrl(p))
     .filter((u): u is string => Boolean(u));
 }
+
+/**
+ * Resolve uma URL antiga do scraping para o objeto equivalente no bucket
+ * novo. Alguns ambientes ainda têm posts sem localPath persistido; nesses
+ * casos usamos somente o nome do arquivo, sem expor o domínio antigo.
+ */
+export function toMediaUrlFromSourceUrl(
+  sourceUrl: string | undefined | null,
+  folder: string,
+): string | null {
+  if (!sourceUrl) return null;
+  try {
+    const pathname = new URL(sourceUrl).pathname;
+    const filename = pathname.split("/").filter(Boolean).at(-1);
+    if (!filename) return null;
+    return `${MEDIA_BASE_URL}/${folder}/${encodeURIComponent(filename)}`;
+  } catch {
+    return null;
+  }
+}

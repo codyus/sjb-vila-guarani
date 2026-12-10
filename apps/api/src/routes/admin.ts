@@ -23,7 +23,7 @@ import {
   updateHomeCarousel,
 } from "../data/carouselsRepository";
 import { logAdminAction } from "../services/auditLog";
-import { toMediaUrl, toMediaUrls } from "../utils/mediaUrl";
+import { toMediaUrl, toMediaUrls, toMediaUrlFromSourceUrl } from "../utils/mediaUrl";
 
 const router = Router();
 
@@ -63,7 +63,11 @@ router.get("/posts", requireAuth, requireAdmin, async (_req, res) => {
     title: p.title,
     dateText: p.dateText,
     dateSortKey: Number(p.id),
-    image: toMediaUrl(p.featuredImage?.localPath) ?? toMediaUrls(p.images.map((i) => i.localPath ?? "")).at(0) ?? null,
+    image: toMediaUrl(p.featuredImage?.localPath)
+      ?? toMediaUrls(p.images.map((i) => i.localPath ?? "")).at(0)
+      ?? toMediaUrlFromSourceUrl(p.featuredImage?.url, "posts")
+      ?? toMediaUrlFromSourceUrl(p.images.at(0)?.url, "posts")
+      ?? null,
     relatedIds: metaById[p.id]?.relatedIds ?? [],
     hidden: metaById[p.id]?.hidden ?? false,
     contentHtml: contentById[p.id]?.contentHtml ?? plainTextToPostHtml(p.contentText),

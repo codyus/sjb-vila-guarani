@@ -12,7 +12,8 @@ import RelatedPosts from "@/components/related-posts/RelatedPosts";
 import PostShare from "@/components/post-share/PostShare";
 import NewsArticleSchema from "@/components/structured-data/NewsArticleSchema";
 import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
-import { pageMetadata } from "@/lib/seo";
+import { mediaUrl } from "@/lib/media";
+import { pageMetadata, canonicalUrl, siteName } from "@/lib/seo";
 import styles from "./post-detail.module.css";
 
 export const dynamic = "force-dynamic";
@@ -24,11 +25,28 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const post = await getPostBySlug(params.slug);
 
+  const title = post
+    ? `${post.title} | Acontece na Paróquia | Paróquia São João Batista da Vila Guarani`
+    : "Acontece na Paróquia | Paróquia São João Batista da Vila Guarani";
+
+  const description = post?.contentText?.substring(0, 160).trim() ?? "";
+
   return {
-    ...pageMetadata(`/acontece-na-paroquia/${params.slug}`),
-    title: post
-      ? `${post.title} | Acontece na Paróquia | Paróquia São João Batista da Vila Guarani`
-      : "Acontece na Paróquia | Paróquia São João Batista da Vila Guarani",
+    ...pageMetadata(`/acontece-na-paroquia/${params.slug}`, {
+      title,
+      image: post?.images[0] ?? mediaUrl("site/logo-sjb-header.jpg"),
+      description,
+    }),
+    title,
+    openGraph: {
+      type: "article",
+      url: canonicalUrl(`/acontece-na-paroquia/${params.slug}`),
+      title,
+      description,
+      siteName,
+      images: [post?.images[0] ?? mediaUrl("site/logo-sjb-header.jpg")],
+      publishedTime: post?.dateISO ?? undefined,
+    },
   };
 }
 

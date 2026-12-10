@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteUrl } from "@/lib/seo";
 import { Montserrat, Open_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import {
@@ -24,16 +25,11 @@ const playfairDisplay = Playfair_Display({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Paróquia São João Batista da Vila Guarani",
+  title: "Início | Paróquia São João Batista da Vila Guarani",
   description:
     "Site da Paróquia São João Batista da Vila Guarani: missas, pastorais e notícias.",
-  alternates: {
-    canonical: "/",
-  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

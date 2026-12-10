@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getMenu, getPostBySlug } from "@/lib/api";
@@ -11,12 +12,24 @@ import RelatedPosts from "@/components/related-posts/RelatedPosts";
 import PostShare from "@/components/post-share/PostShare";
 import NewsArticleSchema from "@/components/structured-data/NewsArticleSchema";
 import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
+import { pageMetadata } from "@/lib/seo";
 import styles from "./post-detail.module.css";
 
 export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: { slug: string };
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const post = await getPostBySlug(params.slug);
+
+  return {
+    ...pageMetadata(`/acontece-na-paroquia/${params.slug}`),
+    title: post
+      ? `${post.title} | Acontece na Paróquia | Paróquia São João Batista da Vila Guarani`
+      : "Acontece na Paróquia | Paróquia São João Batista da Vila Guarani",
+  };
 }
 
 export default async function Page({ params }: PageProps) {

@@ -1,10 +1,11 @@
+import { canonicalUrl } from "@/lib/seo";
+
 export interface BreadcrumbItem {
   name: string;
   item: string;
 }
 
 export default function BreadcrumbSchema({ items }: { items: BreadcrumbItem[] }) {
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 
   const schema = {
     "@context": "https://schema.org",
@@ -13,7 +14,7 @@ export default function BreadcrumbSchema({ items }: { items: BreadcrumbItem[] })
       "@type": "ListItem",
       "position": index + 1,
       "name": item.name,
-      "item": item.item.startsWith("http") ? item.item : `${siteUrl}${item.item}`
+      "item": item.item.startsWith("http") ? item.item : canonicalUrl(item.item)
     }))
   };
 

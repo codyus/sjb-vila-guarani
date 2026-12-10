@@ -1,5 +1,6 @@
 import type { MenuData } from "@/lib/types";
 import { mediaUrl } from "@/lib/media";
+import { siteUrl } from "@/lib/seo";
 import styles from "./site-footer.module.css";
 import FooterMap from "@/components/footer-map/FooterMap";
 import SocialIcon, { type SocialIconName } from "@/components/social-icon/SocialIcon";
@@ -11,7 +12,6 @@ interface SiteFooterProps {
 
 export default function SiteFooter({ menu, copyright }: SiteFooterProps) {
   const whatsappDigits = menu.topBar.whatsapp.replace(/\D/g, "");
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
   return (
     <footer className={styles.wrapper}>

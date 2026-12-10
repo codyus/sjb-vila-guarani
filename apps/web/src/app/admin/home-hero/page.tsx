@@ -24,7 +24,7 @@ const EMPTY_DRAFT: HomeHeroDraft = {
  * Segue o mesmo padrão visual/estrutural de /admin/noticias.
  */
 export default function AdminHomeHeroPage() {
-  const { user, loading, isSuperAdmin } = useAdminAuth();
+  const { user, loading, isAdmin } = useAdminAuth();
   const router = useRouter();
 
   const [draft, setDraft] = useState<HomeHeroDraft>(EMPTY_DRAFT);
@@ -33,13 +33,13 @@ export default function AdminHomeHeroPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!loading && (!user || isSuperAdmin === false)) {
+    if (!loading && (!user || isAdmin !== true)) {
       router.replace("/admin/login");
     }
-  }, [loading, user, isSuperAdmin, router]);
+  }, [loading, user, isAdmin, router]);
 
   useEffect(() => {
-    if (!user || isSuperAdmin !== true) return;
+    if (!user || isAdmin !== true) return;
     (async () => {
       setFetching(true);
       const token = await user.getIdToken();
@@ -50,7 +50,7 @@ export default function AdminHomeHeroPage() {
       setDraft({ ...data, featured: data.featured ?? true });
       setFetching(false);
     })();
-  }, [user, isSuperAdmin]);
+  }, [user, isAdmin]);
 
   async function save() {
     if (!user) return;
@@ -75,7 +75,7 @@ export default function AdminHomeHeroPage() {
     }
   }
 
-  if (loading || !user || isSuperAdmin !== true) {
+  if (loading || !user || isAdmin !== true) {
     return <div className={styles.wrapper}>Carregando…</div>;
   }
 

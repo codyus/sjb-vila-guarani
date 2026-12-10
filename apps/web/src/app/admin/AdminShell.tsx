@@ -17,6 +17,7 @@ const NAV_ITEMS = [
   { href: "/admin/pastorais", label: "Pastorais" },
   { href: "/admin/contatos", label: "Contatos" },
   { href: "/admin/missa-presencial", label: "Missa presencial" },
+  { href: "/admin/logs", label: "Logs administrativos" },
 ];
 
 /**
@@ -28,7 +29,7 @@ const NAV_ITEMS = [
  */
 export default function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user, loading } = useAdminAuth();
+  const { user, loading, isSuperAdmin } = useAdminAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
   if (pathname === "/admin/login" || loading || !user) {
@@ -60,7 +61,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           className={`${styles.sidebar} ${menuOpen ? styles.sidebarOpen : ""}`}
           aria-label="Navegação do admin"
         >
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.filter((item) => item.href !== "/admin/logs" || isSuperAdmin === true).map((item) => {
             const isActive = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
             return (
               <Link

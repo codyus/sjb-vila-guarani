@@ -6,7 +6,7 @@
  */
 import { Router } from "express";
 import { Logging } from "@google-cloud/logging";
-import { requireAdmin, requireAuth } from "../middleware/auth";
+import { requireAuth, requireSuperAdmin } from "../middleware/auth";
 import { AUDIT_LOG_NAME } from "../services/auditLog";
 
 const router = Router();
@@ -35,7 +35,7 @@ function buildFilter(logName: string, filters: LogFilters): string {
  * Query params: pageSize (máx 100, padrão 25), pageToken (paginação
  * do Cloud Logging), actor, entityType, from, to (ISO 8601).
  */
-router.get("/", requireAuth, requireAdmin, async (req, res) => {
+router.get("/", requireAuth, requireSuperAdmin, async (req, res) => {
   const pageSize = Math.min(Number(req.query.pageSize) || 25, 100);
   const pageToken = typeof req.query.pageToken === "string" ? req.query.pageToken : undefined;
 

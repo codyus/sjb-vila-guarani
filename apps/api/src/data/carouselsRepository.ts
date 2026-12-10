@@ -5,13 +5,37 @@ import { firestore } from "../firebaseAdmin";
 
 const COLLECTION = "homeCarousels";
 
+export interface HomeCarouselImage {
+  url: string;
+  order: number;
+  hidden: boolean;
+}
+
 export interface HomeCarouselDoc {
   id: string;
   title: string;
   subtitle: string;
-  images: string[];
+  images: HomeCarouselImage[];
   order: number;
   hidden: boolean;
+}
+
+export function normalizeCarouselImages(input: unknown[]): HomeCarouselImage[] {
+  return input
+    .map((image, index) => {
+      if (typeof image === "string" && image.trim()) {
+        return { url: image.trim(), order: index, hidden: false };
+      }
+      if (typeof image !== "object" || image === null) return null;
+      const value = image as Record<string, unknown>;
+      if (typeof value.url !== "string" || !value.url.trim()) return null;
+      return {
+        url: value.url.trim(),
+        order: index,
+        hidden: value.hidden === true,
+      };
+    })
+    .filter((image): image is HomeCarouselImage => image !== null);
 }
 
 function fromSnapshot(doc: FirebaseFirestore.DocumentSnapshot): HomeCarouselDoc | null {
@@ -21,7 +45,7 @@ function fromSnapshot(doc: FirebaseFirestore.DocumentSnapshot): HomeCarouselDoc 
     id: doc.id,
     title: typeof data.title === "string" ? data.title : "",
     subtitle: typeof data.subtitle === "string" ? data.subtitle : "",
-    images: data.images.filter((image): image is string => typeof image === "string" && image.trim().length > 0),
+    images: normalizeCarouselImages(data.images),
     order: typeof data.order === "number" ? data.order : 0,
     hidden: data.hidden === true,
   };
@@ -45,7 +69,7 @@ export async function setHomeCarousels(carousels: HomeCarouselDoc[]): Promise<vo
     batch.set(firestore.collection(COLLECTION).doc(carousel.id), {
       title: carousel.title,
       subtitle: carousel.subtitle,
-      images: carousel.images,
+      images: normalizeCarouselImages(carousel.images),
       order: carousel.order,
       hidden: carousel.hidden,
     });
@@ -53,11 +77,11 @@ export async function setHomeCarousels(carousels: HomeCarouselDoc[]): Promise<vo
   await batch.commit();
 }
 
-export async function createHomeCarousel(input: { title: string; subtitle: string; images: string[] }): Promise<HomeCarouselDoc> {
+export async function createHomeCarousel(input: { title: string; subtitle: string; images: unknown[] }): Promise<HomeCarouselDoc> {
   const current = await listAllHomeCarousels();
   const order = current.length === 0 ? 0 : Math.max(...current.map((c) => c.order)) + 1;
   const ref = firestore.collection(COLLECTION).doc();
-  const created = { id: ref.id, title: input.title, subtitle: input.subtitle, images: input.images, order, hidden: false };
+  const created = { id: ref.id, title: input.title, subtitle: input.subtitle, images: normalizeCarouselImages(input.images), order, hidden: false };
   await ref.set({ title: created.title, subtitle: created.subtitle, images: created.images, order: created.order, hidden: created.hidden });
   return created;
 }
@@ -68,7 +92,16 @@ export async function updateHomeCarousel(
 ): Promise<HomeCarouselDoc | null> {
   const ref = firestore.collection(COLLECTION).doc(id);
   if (!(await ref.get()).exists) return null;
-  await ref.update(patch);
+  const storedPatch = patch.images ? { ...patch, images: normalizeCarouselImages(patch.images) } : patch;
+  await ref.update(storedPatch);
+  return getHomeCarousel(id);
+}
+
+export async function deleteHomeCarouselImage(id: string, imageIndex: number): Promise<HomeCarouselDoc | null> {
+  const carousel = await getHomeCarousel(id);
+  if (!carousel || imageIndex < 0 || imageIndex >= carousel.images.length) return null;
+  const images = carousel.images.filter((_image, index) => index !== imageIndex);
+  await firestore.collection(COLLECTION).doc(id).update({ images: normalizeCarouselImages(images) });
   return getHomeCarousel(id);
 }
 

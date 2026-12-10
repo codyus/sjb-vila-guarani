@@ -89,7 +89,7 @@ export default function EditarNoticiaPage() {
         </nav>
       )}
 
-      {feedback && !post && <p className={styles.error}>{feedback}</p>}
+      {feedback && !post && <p className={styles.error} role="alert">{feedback}</p>}
 
       {post && (
         <section className={styles.card}>
@@ -103,7 +103,7 @@ export default function EditarNoticiaPage() {
             >
               {saving ? "Salvando…" : "Salvar conteúdo"}
             </button>
-            {feedback && <p className={styles.feedback}>{feedback}</p>}
+            {feedback && <p className={styles.feedback} role="status">{feedback}</p>}
           </div>
         </section>
       )}

@@ -22,7 +22,23 @@ const ENGLISH_MONTHS: Record<string, number> = {
   december: 11,
 };
 
-const LEGACY_PATTERN = /^(\d{1,2})\s+de\s+([A-Za-zçãéêóô]+)\s+de\s+(\d{4})$/i;
+const PORTUGUESE_MONTHS: Record<string, number> = {
+  janeiro: 0,
+  fevereiro: 1,
+  "março": 2,
+  abril: 3,
+  maio: 4,
+  junho: 5,
+  julho: 6,
+  agosto: 7,
+  setembro: 8,
+  outubro: 9,
+  novembro: 10,
+  dezembro: 11,
+};
+
+const MONTHS = { ...ENGLISH_MONTHS, ...PORTUGUESE_MONTHS };
+const LEGACY_PATTERN = /^(\d{1,2})\s+de\s+([\p{L}]+)\s+de\s+(\d{4})$/iu;
 
 /**
  * Converte o `dateText` legado (pt/en misturado) em um Date real.
@@ -34,13 +50,22 @@ export function parseLegacyDateText(dateText: string): Date | null {
   if (!match) return null;
 
   const [, dayStr, monthName, yearStr] = match;
-  const month = ENGLISH_MONTHS[monthName.toLowerCase()];
+  const month = MONTHS[monthName.toLocaleLowerCase("pt-BR")];
   if (month === undefined) return null;
 
   const day = Number(dayStr);
   const year = Number(yearStr);
   const date = new Date(Date.UTC(year, month, day, 12, 0, 0));
-  return Number.isNaN(date.getTime()) ? null : date;
+  if (Number.isNaN(date.getTime())) return null;
+
+  // Date normaliza silenciosamente valores como "31 de fevereiro" para
+  // março. Datas inválidas devem continuar sem ISO, em vez de aparecerem
+  // no intervalo errado do filtro administrativo.
+  return date.getUTCFullYear() === year
+    && date.getUTCMonth() === month
+    && date.getUTCDate() === day
+    ? date
+    : null;
 }
 
 const PT_BR_LONG_DATE = new Intl.DateTimeFormat("pt-BR", {

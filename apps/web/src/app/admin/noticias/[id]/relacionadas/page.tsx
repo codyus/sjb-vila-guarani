@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useAdminAuth } from "../../../AdminAuthContext";
 import { API_URL, fetchPosts, type AdminPost } from "../../adminPosts";
+import NewsFilters from "../../NewsFilters";
+import { useFilteredNews } from "../../useFilteredNews";
 import styles from "../../noticias.module.css";
 
 export default function RelacionarNoticiasPage() {
@@ -18,9 +20,7 @@ export default function RelacionarNoticiasPage() {
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  const [query, setQuery] = useState("");
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
+  const { filters, filteredPosts, setFilters } = useFilteredNews(posts, id);
 
   useEffect(() => {
     if (!loading && (!user || isAdmin === false)) {
@@ -66,15 +66,7 @@ export default function RelacionarNoticiasPage() {
 
   const current = posts.find((item) => item.id === id);
 
-  const candidates = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase("pt-BR");
-    return posts
-      .filter((post) => post.id !== id)
-      .filter((post) => !normalizedQuery || post.title.toLocaleLowerCase("pt-BR").includes(normalizedQuery))
-      .filter((post) => !fromDate || (post.dateISO !== null && post.dateISO >= fromDate))
-      .filter((post) => !toDate || (post.dateISO !== null && post.dateISO <= `${toDate}T23:59:59.999Z`))
-      .sort((a, b) => (b.dateISO ?? "").localeCompare(a.dateISO ?? ""));
-  }, [fromDate, id, posts, query, toDate]);
+  const candidates = [...filteredPosts].sort((a, b) => (b.dateISO ?? "").localeCompare(a.dateISO ?? ""));
 
   function toggleSelection(postId: string) {
     setSelected((items) =>
@@ -107,44 +99,18 @@ export default function RelacionarNoticiasPage() {
         </nav>
       )}
 
-      {feedback && !current && <p className={styles.error}>{feedback}</p>}
+      {feedback && !current && <p className={styles.error} role="alert">{feedback}</p>}
 
       {current && (
         <section className={styles.card}>
-          <div className={styles.filterGrid}>
-            <label className={styles.fieldLabel}>
-              Buscar por título
-              <input
-                className={styles.textInput}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Digite parte do nome da notícia"
-              />
-            </label>
-            <label className={styles.fieldLabel}>
-              Publicada a partir de
-              <input
-                className={styles.textInput}
-                type="date"
-                value={fromDate}
-                max={toDate || undefined}
-                onChange={(e) => setFromDate(e.target.value)}
-              />
-            </label>
-            <label className={styles.fieldLabel}>
-              Publicada até
-              <input
-                className={styles.textInput}
-                type="date"
-                value={toDate}
-                min={fromDate || undefined}
-                onChange={(e) => setToDate(e.target.value)}
-              />
-            </label>
-          </div>
+          <NewsFilters
+            {...filters}
+            onQueryChange={(query) => setFilters((current) => ({ ...current, query }))}
+            onFromDateChange={(fromDate) => setFilters((current) => ({ ...current, fromDate }))}
+            onToDateChange={(toDate) => setFilters((current) => ({ ...current, toDate }))}
+          />
 
-          <p className={styles.filterSummary}>
+          <p className={styles.filterSummary} aria-live="polite">
             {candidates.length} notícia(s) encontrada(s). Selecionadas: {selected.length}.
           </p>
 
@@ -177,7 +143,7 @@ export default function RelacionarNoticiasPage() {
             >
               {saving ? "Salvando…" : "Salvar relacionamentos"}
             </button>
-            {feedback && <p className={styles.feedback}>{feedback}</p>}
+            {feedback && <p className={styles.feedback} role="status">{feedback}</p>}
           </div>
         </section>
       )}

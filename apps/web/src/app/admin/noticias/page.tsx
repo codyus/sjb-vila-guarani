@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
 import styles from "./noticias.module.css";
 
 import { API_URL, fetchPosts, type AdminPost } from "./adminPosts";
+import NewsFilters from "./NewsFilters";
+import { useFilteredNews } from "./useFilteredNews";
 
 export default function AdminNoticiasPage() {
   const { user, loading, isAdmin } = useAdminAuth();
@@ -15,9 +17,7 @@ export default function AdminNoticiasPage() {
   const [fetching, setFetching] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
 
-  const [query, setQuery] = useState("");
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
+  const { filters, filteredPosts, setFilters } = useFilteredNews(posts);
 
   useEffect(() => {
     if (!loading && (!user || isAdmin === false)) router.replace("/admin/login");
@@ -36,27 +36,23 @@ export default function AdminNoticiasPage() {
     })();
   }, [user, isAdmin]);
 
-  const filteredPosts = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase("pt-BR");
-    return posts
-      .filter((post) => !normalizedQuery || post.title.toLocaleLowerCase("pt-BR").includes(normalizedQuery))
-      .filter((post) => !fromDate || (post.dateISO !== null && post.dateISO >= fromDate))
-      .filter((post) => !toDate || (post.dateISO !== null && post.dateISO <= `${toDate}T23:59:59.999Z`));
-  }, [posts, query, fromDate, toDate]);
-
   async function toggleHidden(post: AdminPost) {
     if (!user) return;
     const hidden = !post.hidden;
-    const response = await fetch(`${API_URL}/api/admin/posts/${post.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${await user.getIdToken()}` },
-      body: JSON.stringify({ hidden }),
-    });
-    if (!response.ok) {
+    try {
+      const response = await fetch(`${API_URL}/api/admin/posts/${post.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await user.getIdToken()}` },
+        body: JSON.stringify({ hidden }),
+      });
+      if (!response.ok) {
+        setFeedback("Erro ao alterar a visibilidade.");
+        return;
+      }
+      setPosts((current) => current.map((item) => item.id === post.id ? { ...item, hidden } : item));
+    } catch {
       setFeedback("Erro ao alterar a visibilidade.");
-      return;
     }
-    setPosts((current) => current.map((item) => item.id === post.id ? { ...item, hidden } : item));
   }
 
   if (loading || !user || isAdmin !== true) return <div className={styles.wrapper}>Carregando…</div>;
@@ -78,41 +74,15 @@ export default function AdminNoticiasPage() {
         <span>3. Relacionar (a partir da seleção)</span>
       </nav>
 
-      {feedback && <p className={styles.error}>{feedback}</p>}
+      {feedback && <p className={styles.error} role="alert">{feedback}</p>}
 
       <section className={styles.card} aria-label="Filtros e lista de notícias">
-        <div className={styles.filterGrid}>
-          <label className={styles.fieldLabel}>
-            Buscar por título
-            <input
-              className={styles.textInput}
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Digite parte do nome da notícia"
-            />
-          </label>
-          <label className={styles.fieldLabel}>
-            Publicada a partir de
-            <input
-              className={styles.textInput}
-              type="date"
-              value={fromDate}
-              max={toDate || undefined}
-              onChange={(e) => setFromDate(e.target.value)}
-            />
-          </label>
-          <label className={styles.fieldLabel}>
-            Publicada até
-            <input
-              className={styles.textInput}
-              type="date"
-              value={toDate}
-              min={fromDate || undefined}
-              onChange={(e) => setToDate(e.target.value)}
-            />
-          </label>
-        </div>
+        <NewsFilters
+          {...filters}
+          onQueryChange={(query) => setFilters((current) => ({ ...current, query }))}
+          onFromDateChange={(fromDate) => setFilters((current) => ({ ...current, fromDate }))}
+          onToDateChange={(toDate) => setFilters((current) => ({ ...current, toDate }))}
+        />
 
         <div className={styles.cardHeader}>
           <h2 className={styles.sectionTitle}>

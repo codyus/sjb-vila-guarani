@@ -78,18 +78,22 @@ router.get("/posts", requireAuth, requireAdmin, async (_req, res) => {
     };
   });
 
-  const customMapped = customPosts.map((p) => ({
-    id: `custom-${p.id}`,
-    slug: p.slug,
-    title: p.title,
-    dateText: p.dateText,
-    dateISO: new Date(p.createdAtMs).toISOString(),
-    dateSortKey: p.createdAtMs,
-    image: p.image ?? null,
-    relatedIds: metaById[`custom-${p.id}`]?.relatedIds ?? [],
-    hidden: metaById[`custom-${p.id}`]?.hidden ?? false,
-    contentHtml: contentById[`custom-${p.id}`]?.contentHtml ?? "",
-  }));
+  const customMapped = customPosts.map((p) => {
+    const parsedDate = new Date(p.dateISO);
+    const dateSortKey = Number.isNaN(parsedDate.getTime()) ? p.createdAtMs : parsedDate.getTime();
+    return {
+      id: `custom-${p.id}`,
+      slug: p.slug,
+      title: p.title,
+      dateText: p.dateText,
+      dateISO: Number.isNaN(parsedDate.getTime()) ? null : parsedDate.toISOString(),
+      dateSortKey,
+      image: p.image ?? null,
+      relatedIds: metaById[`custom-${p.id}`]?.relatedIds ?? [],
+      hidden: metaById[`custom-${p.id}`]?.hidden ?? false,
+      contentHtml: contentById[`custom-${p.id}`]?.contentHtml ?? "",
+    };
+  });
 
   const merged = [...legacyMapped, ...customMapped].sort((a, b) => b.dateSortKey - a.dateSortKey);
   res.json(merged.map(({ dateSortKey: _dateSortKey, ...rest }) => rest));
@@ -128,6 +132,7 @@ router.post("/posts", requireAuth, requireAdmin, async (req, res) => {
     slug: created.slug,
     title: created.title,
     dateText: created.dateText,
+    dateISO: created.dateISO,
     image: created.image,
     relatedIds: [],
     hidden: false,

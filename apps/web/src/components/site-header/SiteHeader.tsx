@@ -56,7 +56,7 @@ export default function SiteHeader({ menu }: SiteHeaderProps) {
         <Link href="/" className={styles.logo}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={mediaUrl("site/logo-sjb-header.jpg")}
+            src={mediaUrl("site/logo-sjb.png")}
             alt="Paróquia São João Batista - Vila Guarani"
             className={styles.logoImageFull}
           />

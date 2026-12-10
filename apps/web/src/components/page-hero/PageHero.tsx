@@ -8,7 +8,7 @@ interface PageHeroProps {
   eyebrow?: string;
   title: string;
   summary?: string;
-  imagePosition?: "default" | "cross";
+  imagePosition?: "default" | "cross" | "church";
   children?: ReactNode;
 }
 
@@ -35,7 +35,8 @@ export default function PageHero({
         fill
         priority
         sizes="100vw"
-        className={`${styles.image} ${imagePosition === "cross" ? styles.imageCross : ""}`}
+        unoptimized
+        className={`${styles.image} ${imagePosition === "cross" ? styles.imageCross : ""} ${imagePosition === "church" ? styles.imageChurch : ""}`}
       />
       <div className={styles.overlay} />
       <div className={styles.content}>

@@ -34,6 +34,7 @@ export default function BannerSlider({ banners }: BannerSliderProps) {
               alt={`Banner da paróquia ${banner.order}`}
               fill
               priority={index === 0}
+              unoptimized
               sizes="100vw"
             />
           </div>
@@ -146,6 +147,7 @@ export default function BannerSlider({ banners }: BannerSliderProps) {
               src={activeSlide.image as string}
               alt={`Banner da paróquia ${activeSlide.order} ampliado`}
               fill
+              unoptimized
               sizes="90vw"
               className={styles.lightboxImage}
             />

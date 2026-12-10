@@ -16,6 +16,9 @@ export default function AdminHomeBannersPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -60,6 +63,42 @@ export default function AdminHomeBannersPage() {
       await load();
     } else {
       setFeedback("Não foi possível excluir o banner.");
+    }
+  }
+
+  async function reorderBanners(sourceId: string, targetId: string) {
+    if (sourceId === targetId || !user) return;
+    const sourceIndex = banners.findIndex((banner) => banner.id === sourceId);
+    const targetIndex = banners.findIndex((banner) => banner.id === targetId);
+    if (sourceIndex < 0 || targetIndex < 0) return;
+
+    const reordered = [...banners];
+    const [moved] = reordered.splice(sourceIndex, 1);
+    reordered.splice(targetIndex, 0, moved);
+    const normalized = reordered.map((banner, index) => ({ ...banner, order: index }));
+    setBanners(normalized);
+    setFeedback("Salvando nova ordem…");
+
+    try {
+      const token = await user.getIdToken();
+      const responses = await Promise.all(
+        normalized.map((banner) =>
+          fetch(`${API_URL}/api/admin/home-banners/${banner.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ order: banner.order }),
+          })
+        )
+      );
+      if (responses.every((response) => response.ok)) {
+        setFeedback("Ordem dos banners atualizada.");
+      } else {
+        setFeedback("Não foi possível salvar a nova ordem.");
+        await load();
+      }
+    } catch {
+      setFeedback("Não foi possível salvar a nova ordem.");
+      await load();
     }
   }
 
@@ -153,16 +192,63 @@ export default function AdminHomeBannersPage() {
       </div>
       {feedback && <p>{feedback}</p>}
       <div className={styles.list}>
-        {banners.map((banner) => (
-          <article className={styles.card} key={banner.id}>
-            <img className={styles.preview} src={banner.image} alt="Prévia do banner" />
-            <div className={styles.controls}>
-              <label>Ordem <input className={styles.smallInput} type="number" value={banner.order} onChange={(event) => void update(banner.id, { order: Number(event.target.value) })} /></label>
-              <button className={styles.button} type="button" onClick={() => void update(banner.id, { hidden: !banner.hidden })}>{banner.hidden ? "Mostrar" : "Ocultar"}</button>
-              <button className={styles.deleteButton} type="button" onClick={() => void removeBanner(banner.id)}>Excluir</button>
-            </div>
-          </article>
-        ))}
+        {banners.map((banner, index) => {
+          const isSelected = selectedId === banner.id;
+          const isDraggedOver = dragOverId === banner.id && draggedId !== banner.id;
+          return (
+            <article
+              className={`${styles.card} ${banner.hidden ? styles.cardHidden : ""} ${isDraggedOver ? styles.cardDragOver : ""}`}
+              key={banner.id}
+              draggable
+              onDragStart={(event) => {
+                setDraggedId(banner.id);
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", banner.id);
+              }}
+              onDragOver={(event) => {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+                setDragOverId(banner.id);
+              }}
+              onDragLeave={() => setDragOverId(null)}
+              onDrop={(event) => {
+                event.preventDefault();
+                const sourceId = event.dataTransfer.getData("text/plain") || draggedId;
+                if (sourceId) void reorderBanners(sourceId, banner.id);
+                setDraggedId(null);
+                setDragOverId(null);
+              }}
+              onDragEnd={() => {
+                setDraggedId(null);
+                setDragOverId(null);
+              }}
+              onClick={() => setSelectedId(isSelected ? null : banner.id)}
+            >
+              <div className={styles.previewFrame}>
+                <img className={styles.preview} src={banner.image} alt={`Prévia do banner ${index + 1}`} />
+                {banner.hidden && <span className={styles.hiddenBadge}>Oculto</span>}
+                <span className={styles.positionBadge}>{index + 1}</span>
+              </div>
+              <div className={styles.cardBody}>
+                <div className={styles.cardSummary}>
+                  <strong>Banner {index + 1}</strong>
+                  <span>{banner.hidden ? "Não aparece na home" : "Visível na home"}</span>
+                </div>
+                <span className={styles.dragHint}>Arraste para reposicionar</span>
+                {isSelected && (
+                  <div className={styles.controls} onClick={(event) => event.stopPropagation()}>
+                    <button className={styles.button} type="button" onClick={() => void update(banner.id, { hidden: !banner.hidden })}>
+                      {banner.hidden ? "Mostrar banner" : "Ocultar banner"}
+                    </button>
+                    <button className={styles.deleteButton} type="button" onClick={() => void removeBanner(banner.id)}>
+                      Excluir banner
+                    </button>
+                  </div>
+                )}
+              </div>
+            </article>
+          );
+        })}
       </div>
     </main>
   );

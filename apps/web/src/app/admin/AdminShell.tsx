@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { href: "/admin/home-carousels", label: "Galerias da home" },
   { href: "/admin/sobre-padres", label: "Sobre os Padres" },
   { href: "/admin/pastorais", label: "Pastorais" },
+  { href: "/admin/sacramentos", label: "Sacramentos" },
   { href: "/admin/contatos", label: "Contatos" },
   { href: "/admin/missa-presencial", label: "Missa presencial" },
   { href: "/admin/logs", label: "Logs administrativos" },

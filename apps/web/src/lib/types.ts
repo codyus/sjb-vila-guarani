@@ -97,6 +97,14 @@ export interface Pastoral {
   images: string[];
 }
 
+export interface Sacramento {
+  id: string;
+  nome: string;
+  slug: string;
+  descricao: string;
+  requisitos: string[];
+}
+
 export interface PostSummary {
   id: string;
   slug: string;

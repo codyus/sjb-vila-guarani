@@ -11,6 +11,7 @@ import type {
   Pastoral,
   PostDetail,
   PostSummary,
+  Sacramento,
 } from "./types";
 
 const API_BASE_URL =
@@ -61,6 +62,10 @@ export function getMissaPresencial(): Promise<MissaPresencialData> {
 
 export function getPastorais(): Promise<Pastoral[]> {
   return apiFetch<Pastoral[]>("/api/pastorais");
+}
+
+export function getSacramentos(): Promise<Sacramento[]> {
+  return apiFetch<Sacramento[]>("/api/sacramentos");
 }
 
 export function getPosts(): Promise<PostSummary[]> {

@@ -14,6 +14,7 @@ const legacyMenu = {
     { label: "Missa Presencial", href: "/missa-presencial" },
     { label: "Acontece na Paróquia", href: "/acontece-na-paroquia" },
     { label: "Pastorais", href: "/pastorais" },
+    { label: "Sacramentos", href: "/sacramentos" },
     { label: "Contato", href: "/contato" },
   ],
 };

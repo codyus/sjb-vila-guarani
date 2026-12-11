@@ -4,7 +4,7 @@ runConfig:
 
 env:
   - variable: NEXT_PUBLIC_SITE_URL
-    value: https://sjb-vila-guarani-web--paroquia-sbj-vila-guarani.us-east4.hosted.app
+    value: https://saojoaobatistavilaguarani.com.br
     availability:
       - BUILD
       - RUNTIME

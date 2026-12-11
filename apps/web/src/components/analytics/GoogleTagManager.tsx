@@ -12,8 +12,14 @@ import Script from "next/script";
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? "GTM-TFFTXJV";
 
 export function GoogleTagManagerScript() {
+  // strategy="lazyOnload" adia o carregamento do GTM para depois da página
+  // ficar interativa (ou durante o tempo ocioso do navegador), em vez de
+  // "afterInteractive". O GTM/gtag não é crítico para o primeiro paint nem
+  // para interatividade do usuário, então isso reduz o Total Blocking Time
+  // no Lighthouse mobile sem impactar a coleta de analytics (ele ainda
+  // carrega, só que mais tarde no ciclo de vida da página).
   return (
-    <Script id="gtm-script" strategy="afterInteractive">
+    <Script id="gtm-script" strategy="lazyOnload">
       {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
       new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
       j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=

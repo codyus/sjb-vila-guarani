@@ -43,7 +43,7 @@ router.post("/", requireAuth, requireAdmin, upload.single("file"), async (req, r
   }
 
   try {
-    const { url, objectPath } = await uploadAdminImage({
+    const { url, miniUrl, objectPath } = await uploadAdminImage({
       entityPrefix,
       buffer: file.buffer,
       mimeType: file.mimetype,
@@ -56,10 +56,13 @@ router.post("/", requireAuth, requireAdmin, upload.single("file"), async (req, r
       action: "create",
       entityType: "upload",
       entityId: objectPath,
-      after: { url, entityPrefix, mimeType: file.mimetype, sizeBytes: file.size },
+      after: { url, miniUrl, entityPrefix, mimeType: file.mimetype, sizeBytes: file.size },
     });
 
-    res.json({ url });
+    // miniUrl: versão reduzida (WebP, até 480px de largura) gerada pelo
+    // pipeline de upload — útil para thumbnails/listagens/carrosséis no
+    // frontend sem precisar baixar a imagem full em resolução completa.
+    res.json({ url, miniUrl });
   } catch (error) {
     console.error("Falha ao enviar imagem para o bucket de mídia:", error);
     res.status(500).json({ error: "Falha ao enviar a imagem" });

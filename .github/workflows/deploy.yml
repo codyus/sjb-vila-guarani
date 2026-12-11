@@ -13,6 +13,16 @@ permissions:
   contents: read
   id-token: write # necessário para o login via Workload Identity Federation (sem chave)
 
+# Se múltiplos merges chegarem em sequência rápida, cada push cancela o
+# deploy anterior ainda em andamento para o mesmo branch (evita 409 de
+# rollout concorrente no Cloud Run/App Hosting). Como cada job de deploy
+# publica o HEAD atual (não um diff), o run mais recente acaba entregando
+# o estado acumulado de todos os merges — equivalente, na prática, a um
+# deploy único para vários PRs mergeados em sequência.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   detect-changes:
     runs-on: ubuntu-latest

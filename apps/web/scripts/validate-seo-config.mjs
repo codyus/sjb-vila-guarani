@@ -11,8 +11,7 @@ const articleSchema = await readFile(
   "utf8",
 );
 
-const productionOrigin =
-  "https://sjb-vila-guarani-web--paroquia-sbj-vila-guarani.us-east4.hosted.app";
+const productionOrigin = "https://saojoaobatistavilaguarani.com.br";
 const failures = [];
 const expect = (condition, message) => {
   if (!condition) failures.push(message);
@@ -29,8 +28,8 @@ expect(robots.includes('canonicalUrl("/sitemap.xml")'),
 expect(sitemap.includes("canonicalUrl"), "sitemap.ts must use canonical URL generation");
 expect(articleSchema.includes("canonicalUrl(`/acontece-na-paroquia/${post.slug}`)"),
   "NewsArticle JSON-LD must expose the article canonical URL");
-expect(!seo.includes("saojoaobatistavilaguarani.com.br"),
-  "seo.ts must not fall back to an unverified custom domain");
+expect(seo.includes("saojoaobatistavilaguarani.com.br"),
+  "seo.ts must fall back to the production custom domain, not the internal App Hosting URL");
 
 const normalize = (value) => {
   try {

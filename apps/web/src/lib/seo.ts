@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 
-// This is the Firebase App Hosting URL documented for production until a custom
-// domain is configured and evidenced in deployment configuration.
-const productionSiteUrl = "https://sjb-vila-guarani-web--paroquia-sbj-vila-guarani.us-east4.hosted.app";
+// Production custom domain. NEXT_PUBLIC_SITE_URL/SITE_URL take precedence when
+// set (see getSiteUrl below); this is only the last-resort fallback and must
+// stay the public custom domain, not the internal App Hosting URL.
+const productionSiteUrl = "https://saojoaobatistavilaguarani.com.br";
 export const siteName = "Paróquia São João Batista da Vila Guarani";
 export const siteDescription =
   "Site da Paróquia São João Batista da Vila Guarani: missas, pastorais e notícias.";

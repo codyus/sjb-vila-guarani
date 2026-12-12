@@ -10,6 +10,8 @@ export interface AdminPost {
   relatedIds: string[];
   contentHtml: string;
   hidden: boolean;
+  /** Epoch ms de quando foi movido para a lixeira, ou null se não está lá. */
+  deletedAtMs: number | null;
 }
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";

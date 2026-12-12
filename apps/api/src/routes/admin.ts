@@ -77,6 +77,7 @@ router.get("/posts", requireAuth, requireAdmin, async (_req, res) => {
         ?? null,
       relatedIds: metaById[p.id]?.relatedIds ?? [],
       hidden: metaById[p.id]?.hidden ?? false,
+      deletedAtMs: metaById[p.id]?.deletedAtMs ?? null,
       subtitle: null,
       summary: metaById[p.id]?.summary ?? null,
       contentHtml: contentById[p.id]?.contentHtml ?? plainTextToPostHtml(p.contentText),
@@ -96,6 +97,7 @@ router.get("/posts", requireAuth, requireAdmin, async (_req, res) => {
       image: p.image ?? null,
       relatedIds: metaById[`custom-${p.id}`]?.relatedIds ?? [],
       hidden: metaById[`custom-${p.id}`]?.hidden ?? false,
+      deletedAtMs: metaById[`custom-${p.id}`]?.deletedAtMs ?? null,
       subtitle: p.subtitle ?? null,
       summary: metaById[`custom-${p.id}`]?.summary ?? null,
       contentHtml: contentById[`custom-${p.id}`]?.contentHtml ?? "",
@@ -216,6 +218,55 @@ router.patch("/posts/:id", requireAuth, requireAdmin, async (req, res) => {
     after: { ...(before ?? {}), ...metaPatch, ...(subtitle !== undefined ? { subtitle } : {}) },
   });
   res.json({ ok: true, ...metaPatch, ...(subtitle !== undefined ? { subtitle } : {}) });
+});
+
+/**
+ * Move um post para a lixeira (soft-delete): continua existindo e
+ * oculto do público (igual a hidden:true), mas fica marcado com
+ * deletedAtMs para o job diário (scripts/cleanup_trashed_posts.ts)
+ * excluir definitivamente depois de 7 dias. Pedido do Alexandre em
+ * 12/12/2026: manter a opção de ocultar/mostrar separada, e adicionar
+ * exclusão com lixeira por cima dela.
+ */
+router.patch("/posts/:id/trash", requireAuth, requireAdmin, async (req, res) => {
+  const before = await getAllPostMeta().then((m) => m[req.params.id]);
+  const metaPatch = { hidden: true, deletedAtMs: Date.now() };
+  await setPostMeta(req.params.id, metaPatch);
+  await logAdminAction({
+    actor: req.user!.email,
+    role: req.user!.role,
+    action: "delete",
+    entityType: "post",
+    entityId: req.params.id,
+    before: before ?? null,
+    after: { ...(before ?? {}), ...metaPatch },
+  });
+  res.json({ ok: true, ...metaPatch });
+});
+
+/**
+ * Restaura um post da lixeira: some de lá e volta a aparecer no site
+ * (hidden:false). Se o admin quiser mantê-lo oculto mas fora da
+ * lixeira, pode ocultar de novo normalmente depois de restaurar.
+ */
+router.patch("/posts/:id/restore", requireAuth, requireAdmin, async (req, res) => {
+  const before = await getAllPostMeta().then((m) => m[req.params.id]);
+  if (!before?.deletedAtMs) {
+    res.status(400).json({ error: "Este post não está na lixeira" });
+    return;
+  }
+  const metaPatch = { hidden: false, deletedAtMs: null };
+  await setPostMeta(req.params.id, metaPatch);
+  await logAdminAction({
+    actor: req.user!.email,
+    role: req.user!.role,
+    action: "update",
+    entityType: "post",
+    entityId: req.params.id,
+    before,
+    after: { ...before, ...metaPatch },
+  });
+  res.json({ ok: true, ...metaPatch });
 });
 
 /** Salva o conteúdo HTML formatado de um post, após sanitização no backend. */

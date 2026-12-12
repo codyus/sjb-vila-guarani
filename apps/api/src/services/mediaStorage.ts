@@ -91,3 +91,35 @@ export async function uploadAdminImage(params: {
     objectPath: fullObjectPath,
   };
 }
+
+/**
+ * Apaga um arquivo do bucket a partir da URL pública salva no
+ * Firestore/postContent (ex: `${MEDIA_BASE_URL}/posts/<uuid>.webp`).
+ * Usada só pelo job de limpeza da lixeira (scripts/cleanup_trashed_posts.ts)
+ * ao excluir definitivamente um post — nunca por fluxos normais do admin.
+ *
+ * Também tenta apagar a variante "-mini" correspondente (convenção de
+ * uploadAdminImage), e silenciosamente ignora arquivos que já não existem
+ * (idempotente, seguro de rodar de novo se o job falhar no meio).
+ */
+export async function deleteMediaByUrl(url: string): Promise<void> {
+  if (!url.startsWith(`${MEDIA_BASE_URL}/`)) return; // não é um upload nosso (ex: asset estático), nada a fazer
+  const objectPath = url.slice(`${MEDIA_BASE_URL}/`.length);
+  const bucket = storage.bucket(BUCKET_NAME);
+
+  const candidates = [objectPath];
+  if (objectPath.endsWith(".webp") && !objectPath.endsWith("-mini.webp")) {
+    candidates.push(objectPath.replace(/\.webp$/, "-mini.webp"));
+  }
+
+  await Promise.all(
+    candidates.map(async (path) => {
+      try {
+        await bucket.file(path).delete();
+      } catch (err) {
+        const code = (err as { code?: number })?.code;
+        if (code !== 404) throw err; // 404 = já não existia, ok ignorar
+      }
+    })
+  );
+}

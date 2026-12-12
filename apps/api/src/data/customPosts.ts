@@ -13,6 +13,8 @@ export interface CustomPostDoc {
   id: string;
   slug: string;
   title: string;
+  /** Subtítulo opcional, exibido como linha de apoio abaixo do título. */
+  subtitle?: string;
   dateText: string;
   dateISO: string;
   author?: string;
@@ -42,6 +44,7 @@ function fromSnapshot(doc: FirebaseFirestore.DocumentSnapshot): CustomPostDoc | 
     id: doc.id,
     slug: typeof data.slug === "string" ? data.slug : doc.id,
     title: data.title,
+    subtitle: typeof data.subtitle === "string" ? data.subtitle : undefined,
     dateText: typeof data.dateText === "string" ? data.dateText : "",
     dateISO: typeof data.dateISO === "string" ? data.dateISO : new Date().toISOString(),
     author: typeof data.author === "string" ? data.author : undefined,
@@ -76,6 +79,7 @@ async function uniqueSlug(title: string): Promise<string> {
 
 export async function createCustomPost(input: {
   title: string;
+  subtitle?: string;
   author?: string;
   image?: string | null;
 }): Promise<CustomPostDoc> {
@@ -85,6 +89,7 @@ export async function createCustomPost(input: {
     id: ref.id,
     slug: await uniqueSlug(input.title),
     title: input.title,
+    subtitle: input.subtitle,
     dateText: now.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }),
     dateISO: now.toISOString(),
     author: input.author,
@@ -94,6 +99,7 @@ export async function createCustomPost(input: {
   await ref.set({
     slug: created.slug,
     title: created.title,
+    subtitle: created.subtitle ?? null,
     dateText: created.dateText,
     dateISO: created.dateISO,
     author: created.author ?? null,
@@ -105,7 +111,7 @@ export async function createCustomPost(input: {
 
 export async function updateCustomPost(
   id: string,
-  patch: Partial<Pick<CustomPostDoc, "title" | "image">>
+  patch: Partial<Pick<CustomPostDoc, "title" | "subtitle" | "image" | "author">>
 ): Promise<CustomPostDoc | null> {
   const ref = firestore.collection(COLLECTION).doc(id);
   if (!(await ref.get()).exists) return null;

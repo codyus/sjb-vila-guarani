@@ -2,6 +2,8 @@ export interface AdminPost {
   id: string;
   slug: string;
   title: string;
+  subtitle: string | null;
+  summary: string | null;
   dateText: string;
   dateISO: string | null;
   image: string | null;

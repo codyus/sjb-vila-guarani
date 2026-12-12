@@ -27,18 +27,18 @@ const playfairDisplay = Playfair_Display({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Início | Paróquia São João Batista da Vila Guarani",
+  title: siteName,
   description: siteDescription,
   openGraph: {
     type: "website",
     url: siteUrl,
-    title: "Início | Paróquia São João Batista da Vila Guarani",
+    title: siteName,
     description: siteDescription,
     siteName,
   },
   twitter: {
     card: "summary",
-    title: "Início | Paróquia São João Batista da Vila Guarani",
+    title: siteName,
     description: siteDescription,
   },
 };

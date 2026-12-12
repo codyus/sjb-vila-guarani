@@ -6,6 +6,7 @@ import { mediaUrl } from "@/lib/media";
 import styles from "./site-header.module.css";
 import { useMobileMenu } from "./useMobileMenu";
 import { useLayoutEffect } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 interface SiteHeaderProps {
   menu: MenuData;
@@ -48,6 +49,7 @@ export default function SiteHeader({ menu }: SiteHeaderProps) {
           target="_blank"
           rel="noopener noreferrer"
           className={styles.topBarWhatsapp}
+          onClick={() => trackEvent("whatsapp_click", { location: "header" })}
         >
           Whatsapp {menu.topBar.whatsapp}
         </a>

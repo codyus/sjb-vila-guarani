@@ -1,4 +1,7 @@
+"use client";
+
 import styles from "./footer-map.module.css";
+import { trackEvent } from "@/lib/analytics";
 
 /**
  * Mapa embutido do Google Maps, replicando o mesmo embed presente no
@@ -22,7 +25,13 @@ export default function FooterMap() {
         scrolling="no"
         referrerPolicy="no-referrer-when-downgrade"
       />
-      <a className={styles.link} href={MAP_LINK_URL} target="_blank" rel="noopener noreferrer">
+      <a
+        className={styles.link}
+        href={MAP_LINK_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => trackEvent("map_click")}
+      >
         Ver no mapa
       </a>
     </div>

@@ -1,9 +1,12 @@
+"use client";
+
 import type { MenuData } from "@/lib/types";
 import { mediaUrl } from "@/lib/media";
 import { siteUrl } from "@/lib/seo";
 import styles from "./site-footer.module.css";
 import FooterMap from "@/components/footer-map/FooterMap";
 import SocialIcon, { type SocialIconName } from "@/components/social-icon/SocialIcon";
+import { trackEvent } from "@/lib/analytics";
 
 interface SiteFooterProps {
   menu: MenuData;
@@ -40,6 +43,7 @@ export default function SiteFooter({ menu, copyright }: SiteFooterProps) {
               target="_blank"
               rel="noopener noreferrer"
               className={`${styles.whatsappLink} u-url`}
+              onClick={() => trackEvent("whatsapp_click", { location: "footer" })}
             >
               <span className={styles.whatsappIcon}>
                 <SocialIcon name="whatsapp" />
@@ -68,6 +72,9 @@ export default function SiteFooter({ menu, copyright }: SiteFooterProps) {
                 aria-label={social.label}
                 title={social.label}
                 className={styles.socialIconLink}
+                onClick={() =>
+                  trackEvent("social_click", { network: social.icon, label: social.label })
+                }
               >
                 <SocialIcon name={social.icon as SocialIconName} />
               </a>

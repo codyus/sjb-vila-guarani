@@ -5,6 +5,7 @@ import styles from "./pastorais.module.css";
 import PastoralCard from "@/components/pastoral-card/PastoralCard";
 import type { Pastoral } from "@/lib/types";
 import { normalizeSearchText } from "@/lib/normalizeSearchText";
+import { trackEvent } from "@/lib/analytics";
 
 interface PastoraisLayoutProps {
   pastorais: Pastoral[];
@@ -39,8 +40,9 @@ export default function PastoraisLayout({ pastorais }: PastoraisLayoutProps) {
     );
   }, [sortedPastorais, search]);
 
-  const handleNavClick = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+  const handleNavClick = (event: React.MouseEvent<HTMLAnchorElement>, id: string, title: string) => {
     event.preventDefault();
+    trackEvent("pastoral_click", { pastoralId: id, pastoral: title });
     const target = document.getElementById(id);
     if (!target) return;
 
@@ -73,7 +75,7 @@ export default function PastoraisLayout({ pastorais }: PastoraisLayoutProps) {
               <a
                 href={`#${pastoral.id}`}
                 className={styles.sidebarLink}
-                onClick={(event) => handleNavClick(event, pastoral.id)}
+                onClick={(event) => handleNavClick(event, pastoral.id, pastoral.title)}
               >
                 {pastoral.title}
               </a>

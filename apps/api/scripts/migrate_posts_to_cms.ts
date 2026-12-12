@@ -50,6 +50,8 @@ const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
 const limitArg = args.find((a) => a.startsWith("--limit"));
 const limit = limitArg ? Number(limitArg.split("=")[1] ?? args[args.indexOf(limitArg) + 1]) : undefined;
+const onlyArg = args.find((a) => a.startsWith("--only"));
+const onlySlugs = onlyArg ? new Set((onlyArg.split("=")[1] ?? "").split(",")) : undefined;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -150,8 +152,10 @@ async function migratePost(post: ApiPost): Promise<"migrated" | "skipped" | "fai
   }
 
   if (uniqueImages.length > 0 && newGalleryUrls.length === 0) {
-    appendLine(FAILED_LOG, { slug: post.slug, reason: "todas as imagens falharam", imageCount: uniqueImages.length });
-    return "failed";
+    appendLine(FAILED_LOG, { slug: post.slug, reason: "todas as imagens falharam (link externo morto) - migrado sem imagem", imageCount: uniqueImages.length });
+    // Segue sem imagem em vez de pular o post inteiro — a imagem única era um
+    // link externo (ex.: elo7.com.br) já fora do ar, não uma falha nossa; o
+    // conteúdo textual do post ainda é válido e deve ser importado.
   }
 
   let contentHtml = post.contentHtml;
@@ -211,7 +215,8 @@ async function migratePost(post: ApiPost): Promise<"migrated" | "skipped" | "fai
 
 async function main(): Promise<void> {
   const allPosts: ApiPost[] = JSON.parse(fs.readFileSync(INPUT_PATH, "utf-8")).acontecenaParoquia;
-  const posts = limit ? allPosts.slice(0, limit) : allPosts;
+  let posts = limit ? allPosts.slice(0, limit) : allPosts;
+  if (onlySlugs) posts = posts.filter((p) => onlySlugs.has(p.slug));
   console.log(`Migrando ${posts.length} de ${allPosts.length} posts${dryRun ? " (DRY RUN)" : ""}...`);
 
   let migrated = 0;

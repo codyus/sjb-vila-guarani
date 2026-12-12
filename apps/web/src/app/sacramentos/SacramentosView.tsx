@@ -7,6 +7,15 @@ import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
 import styles from "./sacramentos.module.css";
 
 /**
+ * Foto do altar com a cruz e a imagem de Nossa Senhora, usada como hero da
+ * página de Sacramentos (pedido do Alexandre em 12/12/2026). Hospedada no
+ * bucket de mídia (mesmo pipeline de upload/WebP do admin — ver
+ * apps/api/src/services/mediaStorage.ts), não é um asset estático do app.
+ */
+const HERO_IMAGE_URL =
+  "https://storage.googleapis.com/paroquia-sbj-vila-guarani-media/sacramentos/0dba9fc0-9ea7-419e-b1d0-30e42541b8e7.webp";
+
+/**
  * Conteúdo institucional estático dos cinco sacramentos, usado apenas como
  * fallback caso a API (coleção Firestore `sacramentos`, gerenciável pelo
  * admin — ver apps/api/src/data/sacramentosRepository.ts) esteja
@@ -120,6 +129,9 @@ export default async function SacramentosView() {
           eyebrow="Vida sacramental"
           title="Sacramentos"
           subtitle="Batismo, Primeira Eucaristia, Crisma, Matrimônio e Confissão: conheça cada sacramento e saiba como se inscrever."
+          backgroundImage={HERO_IMAGE_URL}
+          backgroundAlt="Altar da paróquia com a cruz, velas e a imagem de Nossa Senhora"
+          showPattern={false}
         />
         <div className={styles.intro}>
           <p>

@@ -64,6 +64,7 @@ export function pageMetadata(pathname: string, options?: PageMetadataOptions): M
   };
 
   return {
+    title,
     alternates: { canonical: canonicalUrl(pathname) },
     description,
     openGraph,

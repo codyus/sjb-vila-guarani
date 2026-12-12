@@ -4,6 +4,7 @@ import SiteHeader from "@/components/site-header/SiteHeader";
 import SiteFooter from "@/components/site-footer/SiteFooter";
 import PageBanner from "@/components/page-banner/PageBanner";
 import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
+import SacramentosCtaLinks from "./SacramentosCtaLinks";
 import styles from "./sacramentos.module.css";
 
 /**
@@ -164,14 +165,12 @@ export default async function SacramentosView() {
               secretaria paroquial pelo telefone ou WhatsApp abaixo, ou compareça
               pessoalmente em {menu.topBar.address}.
             </p>
-            <div className={styles.ctaLinks}>
-              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className={styles.ctaLink}>
-                Whatsapp {menu.topBar.whatsapp}
-              </a>
-              <a href={`tel:${menu.topBar.phone.replace(/\D/g, "")}`} className={styles.ctaLink}>
-                Telefone {menu.topBar.phone}
-              </a>
-            </div>
+            <SacramentosCtaLinks
+              whatsappHref={whatsappHref}
+              whatsappLabel={menu.topBar.whatsapp}
+              phoneHref={`tel:${menu.topBar.phone.replace(/\D/g, "")}`}
+              phoneLabel={menu.topBar.phone}
+            />
           </div>
         </div>
       </main>

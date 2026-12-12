@@ -5,7 +5,7 @@ import { getPostContent } from "../data/postContent";
 import { listAllCustomPosts } from "../data/customPosts";
 import { plainTextToPostHtml } from "../services/postHtml";
 import { toMediaUrl, toMediaUrls } from "../utils/mediaUrl";
-import { formatLegacyDate } from "../utils/dateFormat";
+import { formatLegacyDate, toRelativeText } from "../utils/dateFormat";
 
 const router = Router();
 
@@ -45,12 +45,18 @@ async function customToSummary(
   summary: string | null
 ): Promise<PostSummary> {
   const content = await getPostContent(`custom-${p.id}`);
+  // Bug anterior: dateRelative repetia o mesmo texto de dateText (mostrava
+  // "18 de novembro de 2026 · 18 de novembro de 2026" nos cards). Devia ser
+  // a versão relativa ("há 3 anos"), igual ao que já acontece nos posts
+  // legados via formatLegacyDate/toRelativeText — corrigido 12/12/2026.
+  const parsedDate = new Date(p.dateISO);
+  const dateRelative = Number.isNaN(parsedDate.getTime()) ? null : toRelativeText(parsedDate);
   return {
     id: `custom-${p.id}`,
     slug: p.slug,
     title: p.title,
     dateText: p.dateText,
-    dateRelative: p.dateText,
+    dateRelative,
     dateISO: p.dateISO,
     excerpt: (content?.contentHtml ?? "").replace(/<[^>]+>/g, " ").slice(0, 220).trim(),
     summary,

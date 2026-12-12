@@ -16,6 +16,8 @@ export default function EditarNoticiaPage() {
 
   const [post, setPost] = useState<AdminPost | null>(null);
   const [content, setContent] = useState("");
+  const [subtitle, setSubtitle] = useState("");
+  const [summary, setSummary] = useState("");
   const [token, setToken] = useState("");
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -37,6 +39,8 @@ export default function EditarNoticiaPage() {
         if (!found) throw new Error("Notícia não encontrada");
         setPost(found);
         setContent(found.contentHtml);
+        setSubtitle(found.subtitle ?? "");
+        setSummary(found.summary ?? "");
       } catch {
         setFeedback("Não foi possível carregar esta notícia.");
       }
@@ -48,15 +52,32 @@ export default function EditarNoticiaPage() {
     setSaving(true);
     setFeedback(null);
     try {
-      const response = await fetch(`${API_URL}/api/admin/posts/${post.id}/content`, {
+      const authToken = await user.getIdToken();
+      const contentResponse = await fetch(`${API_URL}/api/admin/posts/${post.id}/content`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${await user.getIdToken()}`,
+          Authorization: `Bearer ${authToken}`,
         },
         body: JSON.stringify({ contentHtml: content }),
       });
-      setFeedback(response.ok ? "Conteúdo salvo." : "Erro ao salvar o conteúdo.");
+
+      // Subtítulo só é editável em notícias criadas pelo admin (custom-*);
+      // posts legados do scraping não têm onde persistir esse campo no backend.
+      const metaPayload: { summary: string; subtitle?: string } = { summary: summary.trim() };
+      if (post.id.startsWith("custom-")) {
+        metaPayload.subtitle = subtitle.trim();
+      }
+      const metaResponse = await fetch(`${API_URL}/api/admin/posts/${post.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify(metaPayload),
+      });
+
+      setFeedback(contentResponse.ok && metaResponse.ok ? "Conteúdo salvo." : "Erro ao salvar o conteúdo.");
     } catch {
       setFeedback("Erro de conexão ao salvar.");
     } finally {
@@ -93,6 +114,27 @@ export default function EditarNoticiaPage() {
 
       {post && (
         <section className={styles.card}>
+          {post.id.startsWith("custom-") && (
+            <label className={styles.fieldLabel}>
+              Subtítulo
+              <input
+                className={styles.textInput}
+                value={subtitle}
+                onChange={(e) => setSubtitle(e.target.value)}
+                placeholder="Linha de apoio exibida abaixo do título"
+              />
+            </label>
+          )}
+          <label className={styles.fieldLabel}>
+            Resumo
+            <textarea
+              className={styles.textInput}
+              value={summary}
+              onChange={(e) => setSummary(e.target.value)}
+              placeholder="Resumo curto exibido na listagem/compartilhamento (1-2 frases)"
+              rows={3}
+            />
+          </label>
           <RichTextEditor value={content} token={token} onChange={setContent} />
           <div className={styles.saveRow}>
             <button

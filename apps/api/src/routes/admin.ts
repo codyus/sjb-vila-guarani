@@ -3,7 +3,7 @@ import { requireAdmin, requireAuth, requireSuperAdmin } from "../middleware/auth
 import { getBlogPosts, getHome } from "../data/repository";
 import { getAllPostMeta, setPostMeta } from "../data/postMeta";
 import { getAllPostContent, getPostContent, setPostContent } from "../data/postContent";
-import { createCustomPost, listAllCustomPosts } from "../data/customPosts";
+import { createCustomPost, listAllCustomPosts, updateCustomPost } from "../data/customPosts";
 import { plainTextToPostHtml, sanitizePostHtml } from "../services/postHtml";
 import { fallbackAboutPriests, getAboutPriests, getHomeHero, setAboutPriests, setHomeHero, fallbackHomeHero, getContacts, setContacts, fallbackContacts, type AboutPriests, type HomeHero, type HomeHeroCta, type SiteContacts, type ContactPhone } from "../data/siteConfig";
 import {
@@ -77,6 +77,8 @@ router.get("/posts", requireAuth, requireAdmin, async (_req, res) => {
         ?? null,
       relatedIds: metaById[p.id]?.relatedIds ?? [],
       hidden: metaById[p.id]?.hidden ?? false,
+      subtitle: null,
+      summary: metaById[p.id]?.summary ?? null,
       contentHtml: contentById[p.id]?.contentHtml ?? plainTextToPostHtml(p.contentText),
     };
   });
@@ -94,6 +96,8 @@ router.get("/posts", requireAuth, requireAdmin, async (_req, res) => {
       image: p.image ?? null,
       relatedIds: metaById[`custom-${p.id}`]?.relatedIds ?? [],
       hidden: metaById[`custom-${p.id}`]?.hidden ?? false,
+      subtitle: p.subtitle ?? null,
+      summary: metaById[`custom-${p.id}`]?.summary ?? null,
       contentHtml: contentById[`custom-${p.id}`]?.contentHtml ?? "",
     };
   });
@@ -117,8 +121,10 @@ router.post("/posts", requireAuth, requireAdmin, async (req, res) => {
   }
   const image = typeof req.body?.image === "string" && req.body.image.trim() ? req.body.image.trim() : null;
   const author = typeof req.body?.author === "string" && req.body.author.trim() ? req.body.author.trim() : undefined;
+  const subtitle =
+    typeof req.body?.subtitle === "string" && req.body.subtitle.trim() ? req.body.subtitle.trim() : undefined;
 
-  const created = await createCustomPost({ title, image, author });
+  const created = await createCustomPost({ title, image, author, subtitle });
   const id = `custom-${created.id}`;
 
   await logAdminAction({
@@ -127,13 +133,15 @@ router.post("/posts", requireAuth, requireAdmin, async (req, res) => {
     action: "create",
     entityType: "post",
     entityId: id,
-    after: { title: created.title, slug: created.slug, image: created.image },
+    after: { title: created.title, slug: created.slug, image: created.image, subtitle: created.subtitle ?? null },
   });
 
   res.status(201).json({
     id,
     slug: created.slug,
     title: created.title,
+    subtitle: created.subtitle ?? null,
+    summary: null,
     dateText: created.dateText,
     dateISO: created.dateISO,
     image: created.image,
@@ -143,32 +151,61 @@ router.post("/posts", requireAuth, requireAdmin, async (req, res) => {
   });
 });
 
-/** Salva metadados editáveis (relacionadas e/ou visibilidade) de um post. */
+/** Salva metadados editáveis (relacionadas, visibilidade, resumo e/ou subtítulo) de um post. */
 router.patch("/posts/:id", requireAuth, requireAdmin, async (req, res) => {
-  const { relatedIds, hidden } = req.body as { relatedIds?: unknown; hidden?: unknown };
-  const patch: { relatedIds?: string[]; hidden?: boolean } = {};
+  const { relatedIds, hidden, summary, subtitle } = req.body as {
+    relatedIds?: unknown;
+    hidden?: unknown;
+    summary?: unknown;
+    subtitle?: unknown;
+  };
+  const metaPatch: { relatedIds?: string[]; hidden?: boolean; summary?: string } = {};
 
   if (relatedIds !== undefined) {
     if (!Array.isArray(relatedIds) || !relatedIds.every((id) => typeof id === "string")) {
       res.status(400).json({ error: "relatedIds deve ser um array de strings" });
       return;
     }
-    patch.relatedIds = relatedIds;
+    metaPatch.relatedIds = relatedIds;
   }
   if (hidden !== undefined) {
     if (typeof hidden !== "boolean") {
       res.status(400).json({ error: "hidden deve ser booleano" });
       return;
     }
-    patch.hidden = hidden;
+    metaPatch.hidden = hidden;
   }
-  if (Object.keys(patch).length === 0) {
-    res.status(400).json({ error: "informe relatedIds e/ou hidden" });
+  if (summary !== undefined) {
+    if (typeof summary !== "string") {
+      res.status(400).json({ error: "summary deve ser uma string" });
+      return;
+    }
+    metaPatch.summary = summary.trim();
+  }
+
+  // Subtítulo só existe no documento customPosts (posts criados/migrados pelo
+  // admin) — posts legados do scraping não têm onde persistir esse campo.
+  if (subtitle !== undefined) {
+    if (typeof subtitle !== "string") {
+      res.status(400).json({ error: "subtitle deve ser uma string" });
+      return;
+    }
+    if (!req.params.id.startsWith("custom-")) {
+      res.status(400).json({ error: "subtitle só pode ser editado em notícias criadas pelo admin" });
+      return;
+    }
+    await updateCustomPost(req.params.id.slice("custom-".length), { subtitle: subtitle.trim() });
+  }
+
+  if (Object.keys(metaPatch).length === 0 && subtitle === undefined) {
+    res.status(400).json({ error: "informe relatedIds, hidden, summary e/ou subtitle" });
     return;
   }
 
   const before = await getAllPostMeta().then((m) => m[req.params.id]);
-  await setPostMeta(req.params.id, patch);
+  if (Object.keys(metaPatch).length > 0) {
+    await setPostMeta(req.params.id, metaPatch);
+  }
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
@@ -176,9 +213,9 @@ router.patch("/posts/:id", requireAuth, requireAdmin, async (req, res) => {
     entityType: "post",
     entityId: req.params.id,
     before: before ?? null,
-    after: { ...(before ?? {}), ...patch },
+    after: { ...(before ?? {}), ...metaPatch, ...(subtitle !== undefined ? { subtitle } : {}) },
   });
-  res.json({ ok: true, ...patch });
+  res.json({ ok: true, ...metaPatch, ...(subtitle !== undefined ? { subtitle } : {}) });
 });
 
 /** Salva o conteúdo HTML formatado de um post, após sanitização no backend. */

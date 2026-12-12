@@ -40,7 +40,10 @@ function legacyToSummary(
 }
 
 /** Posts criados pelo admin (não vêm do scraping) convertidos para o mesmo formato público. */
-async function customToSummary(p: Awaited<ReturnType<typeof listAllCustomPosts>>[number]): Promise<PostSummary> {
+async function customToSummary(
+  p: Awaited<ReturnType<typeof listAllCustomPosts>>[number],
+  summary: string | null
+): Promise<PostSummary> {
   const content = await getPostContent(`custom-${p.id}`);
   return {
     id: `custom-${p.id}`,
@@ -50,7 +53,7 @@ async function customToSummary(p: Awaited<ReturnType<typeof listAllCustomPosts>>
     dateRelative: p.dateText,
     dateISO: p.dateISO,
     excerpt: (content?.contentHtml ?? "").replace(/<[^>]+>/g, " ").slice(0, 220).trim(),
-    summary: null,
+    summary,
     image: p.image ?? null,
   };
 }
@@ -63,7 +66,9 @@ router.get("/", async (_req, res) => {
   const visibleLegacyPosts = posts.filter((p) => !metaById[p.id]?.hidden);
   const visibleCustomPosts = customPosts.filter((p) => !metaById[`custom-${p.id}`]?.hidden);
   const legacySummaries = visibleLegacyPosts.map((p) => legacyToSummary(p, metaById[p.id]?.summary ?? null));
-  const customSummaries = await Promise.all(visibleCustomPosts.map(customToSummary));
+  const customSummaries = await Promise.all(
+    visibleCustomPosts.map((p) => customToSummary(p, metaById[`custom-${p.id}`]?.summary ?? null))
+  );
 
   const merged = [...legacySummaries, ...customSummaries].sort((a, b) =>
     (a.dateISO ?? "") < (b.dateISO ?? "") ? 1 : -1
@@ -92,7 +97,7 @@ router.get("/:slug", async (req, res) => {
   const allCustom = customPosts.filter((p) => !metaById[`custom-${p.id}`]?.hidden);
   const allSummaries = [
     ...allLegacy.map((p) => legacyToSummary(p, metaById[p.id]?.summary ?? null)),
-    ...(await Promise.all(allCustom.map(customToSummary))),
+    ...(await Promise.all(allCustom.map((p) => customToSummary(p, metaById[`custom-${p.id}`]?.summary ?? null)))),
   ];
 
   if (customMatch) {
@@ -114,6 +119,8 @@ router.get("/:slug", async (req, res) => {
       id,
       slug: customMatch.slug,
       title: customMatch.title,
+      subtitle: customMatch.subtitle ?? null,
+      summary: meta?.summary ?? null,
       dateText: customMatch.dateText,
       dateRelative: customMatch.dateText,
       dateISO: customMatch.dateISO,
@@ -150,6 +157,7 @@ router.get("/:slug", async (req, res) => {
     id: post.id,
     slug: post.slug,
     title: post.title,
+    summary: meta?.summary ?? null,
     dateText,
     dateRelative,
     dateISO,

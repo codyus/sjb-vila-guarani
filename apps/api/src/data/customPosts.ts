@@ -17,6 +17,10 @@ export interface CustomPostDoc {
   dateISO: string;
   author?: string;
   image?: string | null;
+  /** Galeria completa (inclui a capa em `image`). Usada por posts importados em massa com várias fotos. */
+  images?: string[];
+  /** Slug original no WordPress, preenchido só por posts migrados — usado para evitar reimportação duplicada. */
+  legacySlug?: string;
   createdAtMs: number;
 }
 
@@ -42,6 +46,8 @@ function fromSnapshot(doc: FirebaseFirestore.DocumentSnapshot): CustomPostDoc | 
     dateISO: typeof data.dateISO === "string" ? data.dateISO : new Date().toISOString(),
     author: typeof data.author === "string" ? data.author : undefined,
     image: typeof data.image === "string" ? data.image : null,
+    images: Array.isArray(data.images) ? data.images.filter((u): u is string => typeof u === "string") : undefined,
+    legacySlug: typeof data.legacySlug === "string" ? data.legacySlug : undefined,
     createdAtMs: typeof data.createdAtMs === "number" ? data.createdAtMs : 0,
   };
 }
@@ -112,4 +118,56 @@ export async function deleteCustomPost(id: string): Promise<boolean> {
   if (!(await ref.get()).exists) return false;
   await ref.delete();
   return true;
+}
+
+/**
+ * Cria um custom post preservando dados originais (slug, data, galeria) —
+ * usado pelo migrador em massa de "Acontece na Paróquia" (ver
+ * apps/api/scripts/migrate_posts_to_cms.ts), que precisa manter URLs e
+ * datas já indexadas/compartilhadas, diferente de createCustomPost()
+ * (usado pela tela de admin, que sempre gera slug/data novos).
+ */
+export async function createMigratedCustomPost(input: {
+  slug: string;
+  title: string;
+  dateText: string;
+  dateISO: string;
+  author?: string;
+  image?: string | null;
+  images?: string[];
+  legacySlug: string;
+}): Promise<CustomPostDoc> {
+  const ref = firestore.collection(COLLECTION).doc();
+  const now = new Date();
+  const created: CustomPostDoc = {
+    id: ref.id,
+    slug: input.slug,
+    title: input.title,
+    dateText: input.dateText,
+    dateISO: input.dateISO,
+    author: input.author,
+    image: input.image ?? null,
+    images: input.images,
+    legacySlug: input.legacySlug,
+    createdAtMs: now.getTime(),
+  };
+  await ref.set({
+    slug: created.slug,
+    title: created.title,
+    dateText: created.dateText,
+    dateISO: created.dateISO,
+    author: created.author ?? null,
+    image: created.image,
+    images: created.images ?? [],
+    legacySlug: created.legacySlug,
+    createdAtMs: created.createdAtMs,
+  });
+  return created;
+}
+
+/** Usado pelo migrador para checar idempotência antes de reimportar um slug já migrado. */
+export async function findCustomPostByLegacySlug(legacySlug: string): Promise<CustomPostDoc | null> {
+  const snapshot = await firestore.collection(COLLECTION).where("legacySlug", "==", legacySlug).limit(1).get();
+  if (snapshot.empty) return null;
+  return fromSnapshot(snapshot.docs[0]);
 }

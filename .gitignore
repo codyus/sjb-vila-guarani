@@ -25,6 +25,8 @@ data/.scrape_eventos_checkpoint.json
 data/.fetch_posts_api_log.json
 data/.migrate_posts_progress.jsonl
 data/.migrate_posts_failed.jsonl
+data/blog_posts_eventos_parsed.json
+data/.migrate_eventos_progress.jsonl
 data/assets/
 logs/
 

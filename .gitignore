@@ -13,3 +13,18 @@ apps/api/.env
 # Mídia (fotos, logos) vive no bucket GCS paroquia-sbj-vila-guarani-media,
 # nunca mais no git (ver apps/api/src/utils/mediaUrl.ts).
 data/media/
+
+# Dumps brutos de scraping/import (Acontece na Paróquia): alimentam o CMS
+# (Firestore) uma única vez via apps/api/scripts/migrate_posts_to_cms.ts e
+# depois ficam obsoletos — a fonte de verdade passa a ser o Firestore.
+data/blog_posts_api.json
+data/blog_posts_eventos.json
+data/.scrape_posts_checkpoint.json
+data/.scrape_posts_urls.json
+data/.scrape_eventos_checkpoint.json
+data/.fetch_posts_api_log.json
+data/.migrate_posts_progress.jsonl
+data/.migrate_posts_failed.jsonl
+data/assets/
+logs/
+

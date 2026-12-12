@@ -120,7 +120,11 @@ router.get("/:slug", async (req, res) => {
       author: customMatch.author ?? null,
       contentText: (content?.contentHtml ?? "").replace(/<[^>]+>/g, " ").trim(),
       contentHtml: content?.contentHtml ?? "<p>Conteúdo em preparação.</p>",
-      images: customMatch.image ? [customMatch.image] : [],
+      images: customMatch.images && customMatch.images.length > 0
+        ? customMatch.images
+        : customMatch.image
+          ? [customMatch.image]
+          : [],
       relatedPosts,
     });
     return;

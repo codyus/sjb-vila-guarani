@@ -16,19 +16,24 @@ export function useFilteredNews(posts: AdminPost[], excludedId?: string) {
     query: "",
     fromDate: "",
     toDate: "",
+    status: "all",
   });
 
   const filteredPosts = useMemo(() => {
     const normalizedQuery = filters.query.trim().toLocaleLowerCase("pt-BR");
-    return posts.filter((post) => {
-      if (post.id === excludedId) return false;
-      if (normalizedQuery && !post.title.toLocaleLowerCase("pt-BR").includes(normalizedQuery)) return false;
+    return posts
+      .filter((post) => !post.deletedAtMs) // lixeira nunca aparece na lista principal
+      .filter((post) => {
+        if (post.id === excludedId) return false;
+        if (normalizedQuery && !post.title.toLocaleLowerCase("pt-BR").includes(normalizedQuery)) return false;
+        if (filters.status === "visible" && post.hidden) return false;
+        if (filters.status === "hidden" && !post.hidden) return false;
 
-      const publishedOn = dateKey(post.dateISO);
-      if (filters.fromDate && (!publishedOn || publishedOn < filters.fromDate)) return false;
-      if (filters.toDate && (!publishedOn || publishedOn > filters.toDate)) return false;
-      return true;
-    });
+        const publishedOn = dateKey(post.dateISO);
+        if (filters.fromDate && (!publishedOn || publishedOn < filters.fromDate)) return false;
+        if (filters.toDate && (!publishedOn || publishedOn > filters.toDate)) return false;
+        return true;
+      });
   }, [excludedId, filters, posts]);
 
   return { filters, filteredPosts, setFilters };

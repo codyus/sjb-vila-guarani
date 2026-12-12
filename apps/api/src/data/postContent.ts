@@ -24,3 +24,8 @@ export async function getAllPostContent(): Promise<Record<string, PostContent>> 
 export async function setPostContent(id: string, data: PostContent): Promise<void> {
   await firestore.collection(COLLECTION).doc(id).set(data, { merge: true });
 }
+
+/** Usada só pelo job de limpeza da lixeira ao excluir definitivamente um post. */
+export async function deletePostContent(id: string): Promise<void> {
+  await firestore.collection(COLLECTION).doc(id).delete();
+}

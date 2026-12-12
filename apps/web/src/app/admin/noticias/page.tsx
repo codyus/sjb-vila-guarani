@@ -55,6 +55,24 @@ export default function AdminNoticiasPage() {
     }
   }
 
+  async function trash(post: AdminPost) {
+    if (!user) return;
+    if (!window.confirm(`Excluir "${post.title}"? Vai para a lixeira por 7 dias antes de ser apagada de vez.`)) return;
+    try {
+      const response = await fetch(`${API_URL}/api/admin/posts/${post.id}/trash`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${await user.getIdToken()}` },
+      });
+      if (!response.ok) {
+        setFeedback("Erro ao excluir a notícia.");
+        return;
+      }
+      setPosts((current) => current.filter((item) => item.id !== post.id));
+    } catch {
+      setFeedback("Erro ao excluir a notícia.");
+    }
+  }
+
   if (loading || !user || isAdmin !== true) return <div className={styles.wrapper}>Carregando…</div>;
 
   return (
@@ -65,7 +83,10 @@ export default function AdminNoticiasPage() {
           <h1 className={styles.title}>Notícias</h1>
           <p className={styles.hint}>A lista, o editor e os relacionamentos agora ficam em janelas separadas.</p>
         </div>
-        <Link className={styles.primaryButton} href="/admin/noticias/nova">+ Nova notícia</Link>
+        <div className={styles.rowActions}>
+          <Link className={styles.secondaryButton} href="/admin/noticias/lixeira">Lixeira</Link>
+          <Link className={styles.primaryButton} href="/admin/noticias/nova">+ Nova notícia</Link>
+        </div>
       </div>
 
       <nav className={styles.flowNav} aria-label="Fluxos de notícias">
@@ -82,6 +103,7 @@ export default function AdminNoticiasPage() {
           onQueryChange={(query) => setFilters((current) => ({ ...current, query }))}
           onFromDateChange={(fromDate) => setFilters((current) => ({ ...current, fromDate }))}
           onToDateChange={(toDate) => setFilters((current) => ({ ...current, toDate }))}
+          onStatusChange={(status) => setFilters((current) => ({ ...current, status }))}
         />
 
         <div className={styles.cardHeader}>
@@ -90,7 +112,7 @@ export default function AdminNoticiasPage() {
           </h2>
           {!fetching && (
             <span className={styles.counter}>
-              {filteredPosts.length} de {posts.length} item(ns)
+              {filteredPosts.length} de {posts.filter((p) => !p.deletedAtMs).length} item(ns)
             </span>
           )}
         </div>
@@ -109,6 +131,7 @@ export default function AdminNoticiasPage() {
                 <Link className={styles.secondaryButton} href={`/admin/noticias/${encodeURIComponent(post.id)}`}>Editar</Link>
                 <Link className={styles.secondaryButton} href={`/admin/noticias/${encodeURIComponent(post.id)}/relacionadas`}>Relacionar</Link>
                 <button className={styles.textButton} type="button" onClick={() => void toggleHidden(post)}>{post.hidden ? "Mostrar" : "Ocultar"}</button>
+                <button className={styles.textButton} type="button" onClick={() => void trash(post)}>Excluir</button>
               </div>
             </article>
           ))}

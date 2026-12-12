@@ -16,6 +16,13 @@ export interface PostMeta {
   relatedIds?: string[];
   /** When true, the post remains stored but is excluded from public listings. */
   hidden?: boolean;
+  /**
+   * Epoch ms de quando o post foi movido para a lixeira pelo admin, ou
+   * `null`/ausente quando não está na lixeira. Um job diário (meia-noite)
+   * exclui definitivamente (e limpa recursos relacionados) os posts com
+   * mais de 7 dias aqui — ver scripts/cleanup_trashed_posts.ts.
+   */
+  deletedAtMs?: number | null;
 }
 
 export async function getPostMeta(id: string): Promise<PostMeta | undefined> {
@@ -34,4 +41,13 @@ export async function getAllPostMeta(): Promise<Record<string, PostMeta>> {
 
 export async function setPostMeta(id: string, data: PostMeta): Promise<void> {
   await firestore.collection(COLLECTION).doc(id).set(data, { merge: true });
+}
+
+/**
+ * Apaga um documento de postMeta inteiro (usado só pelo job de limpeza da
+ * lixeira, depois de excluir definitivamente um post custom-* — nesse caso
+ * não sobra nada para "esconder", então o doc de meta pode sumir também).
+ */
+export async function deletePostMeta(id: string): Promise<void> {
+  await firestore.collection(COLLECTION).doc(id).delete();
 }

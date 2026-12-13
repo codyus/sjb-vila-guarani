@@ -205,71 +205,85 @@ export default function AdminSacramentosPage() {
   }
 
   if (loading || !user || isAdmin !== true) {
-    return <div className={styles.wrapper}>Carregando…</div>;
+    return <div className={styles.loading}>Carregando…</div>;
   }
 
   return (
-    <div className={styles.wrapper}>
-      <h1 className={styles.title}>Sacramentos</h1>
-      <p className={styles.hint}>
-        Gerencie nome, slug, descrição e requisitos de cada sacramento exibido
-        na página pública. Ocultar/mostrar e reordenar exigem papel de
-        administrador; excluir exige superadministrador. Enquanto a coleção
-        estiver vazia, os cinco textos atuais (Batismo, Primeira Eucaristia,
-        Crisma, Matrimônio e Confissão) são importados automaticamente na
-        primeira vez que esta tela é aberta.
-      </p>
+    <div className={styles.page}>
+      <div className={styles.pageHeader}>
+        <span className={styles.eyebrow}>Conteúdo público</span>
+        <h1>Sacramentos</h1>
+        <p>
+          Gerencie nome, slug, descrição e requisitos de cada sacramento exibido
+          na página pública. Ocultar/mostrar e reordenar exigem papel de
+          administrador; excluir exige superadministrador. Enquanto a coleção
+          estiver vazia, os cinco textos atuais (Batismo, Primeira Eucaristia,
+          Crisma, Matrimônio e Confissão) são importados automaticamente na
+          primeira vez que esta tela é aberta.
+        </p>
+      </div>
 
       <div className={styles.topBar}>
-        <button type="button" className={styles.newButton} onClick={openCreate}>
-          Novo sacramento
+        <button type="button" className={styles.primaryButton} onClick={openCreate}>
+          + Novo sacramento
         </button>
       </div>
 
       {fetching ? (
-        <p>Carregando sacramentos…</p>
+        <p className={styles.loading}>Carregando sacramentos…</p>
       ) : (
         <div className={styles.layout}>
-          <ul className={styles.list}>
-            {sacramentos.map((sacramento, index) => (
-              <li key={sacramento.id}>
-                <div
-                  className={`${styles.listItem} ${selectedId === sacramento.id ? styles.listItemActive : ""} ${sacramento.hidden ? styles.listItemHidden : ""}`}
-                >
-                  <button
-                    type="button"
-                    className={styles.listItemInfo}
-                    onClick={() => openEditor(sacramento)}
-                  >
-                    <span className={styles.listItemTitle}>{sacramento.nome}</span>
-                    <span className={styles.listItemMeta}>
-                      {sacramento.hidden ? "Oculto" : "Visível"} · ordem {sacramento.order}
-                    </span>
-                  </button>
-                  <div className={styles.reorderButtons}>
-                    <button
-                      type="button"
-                      className={styles.reorderButton}
-                      onClick={() => move(sacramento, -1)}
-                      disabled={index === 0}
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.reorderButton}
-                      onClick={() => move(sacramento, 1)}
-                      disabled={index === sacramentos.length - 1}
-                    >
-                      ↓
-                    </button>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <div className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <h2>Sacramentos cadastrados</h2>
+              <span className={styles.countBadge}>{sacramentos.length}</span>
+            </div>
 
-          <div className={styles.editor}>
+            {sacramentos.length === 0 ? (
+              <p className={styles.emptyState}>Nenhum sacramento cadastrado ainda.</p>
+            ) : (
+              <ul className={styles.list}>
+                {sacramentos.map((sacramento, index) => (
+                  <li key={sacramento.id}>
+                    <div
+                      className={`${styles.listItem} ${selectedId === sacramento.id ? styles.listItemActive : ""} ${sacramento.hidden ? styles.listItemHidden : ""}`}
+                    >
+                      <button
+                        type="button"
+                        className={styles.listItemInfo}
+                        onClick={() => openEditor(sacramento)}
+                      >
+                        <span className={styles.listItemTitle}>{sacramento.nome}</span>
+                        <span className={styles.listItemMeta}>
+                          {sacramento.hidden ? "Oculto" : "Visível"} · ordem {sacramento.order}
+                        </span>
+                      </button>
+                      <div className={styles.reorderButtons}>
+                        <button
+                          type="button"
+                          className={styles.reorderButton}
+                          onClick={() => move(sacramento, -1)}
+                          disabled={index === 0}
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.reorderButton}
+                          onClick={() => move(sacramento, 1)}
+                          disabled={index === sacramentos.length - 1}
+                        >
+                          ↓
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className={styles.panel}>
             {creating || selectedSacramento ? (
               <>
                 <h2 className={styles.editorTitle}>
@@ -327,20 +341,20 @@ export default function AdminSacramentosPage() {
                 </div>
 
                 <div className={styles.actions}>
-                  <button type="button" className={styles.saveButton} onClick={save} disabled={saving}>
+                  <button type="button" className={styles.primaryButton} onClick={save} disabled={saving}>
                     {saving ? "Salvando…" : "Salvar"}
                   </button>
                   {selectedSacramento && (
                     <button
                       type="button"
-                      className={styles.hideButton}
+                      className={styles.secondaryButton}
                       onClick={() => toggleHidden(selectedSacramento)}
                     >
                       {selectedSacramento.hidden ? "Mostrar" : "Ocultar"}
                     </button>
                   )}
                   {selectedSacramento && isSuperAdmin === true && (
-                    <button type="button" className={styles.deleteButton} onClick={remove}>
+                    <button type="button" className={styles.dangerButton} onClick={remove}>
                       Excluir
                     </button>
                   )}
@@ -351,7 +365,7 @@ export default function AdminSacramentosPage() {
                 )}
               </>
             ) : (
-              <p>Selecione um sacramento na lista para editar, ou crie um novo.</p>
+              <p className={styles.editorEmpty}>Selecione um sacramento na lista para editar, ou crie um novo.</p>
             )}
           </div>
         </div>

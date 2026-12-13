@@ -1,59 +1,38 @@
-.section {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px 48px;
-  font-family: var(--font-montserrat), sans-serif;
+.wrap {
+  margin-top: 40px;
+  display: flex;
+  justify-content: center;
 }
 
 .card {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 6px;
   width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-  padding: 12px;
-  border: 1px solid #dddddd;
+  max-width: 420px;
+  padding: 16px 24px;
+  border: none;
   border-radius: 12px;
   background-color: #ffffff;
   cursor: pointer;
-  text-align: left;
-  box-shadow: 0 10px 24px rgba(59, 59, 66, 0.12);
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .card:hover,
 .card:focus-visible {
   transform: translateY(-2px);
-  box-shadow: 0 16px 32px rgba(59, 59, 66, 0.2);
-  outline: 2px solid var(--color-primary);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3);
+  outline: 2px solid var(--color-accent);
   outline-offset: -2px;
-}
-
-.thumbWrap {
-  position: relative;
-  flex: 0 0 auto;
-  width: 96px;
-  height: 96px;
-  border-radius: 8px;
-  overflow: hidden;
-  background-color: #eeeeee;
-}
-
-.thumbWrap :global(img) {
-  object-fit: cover;
-}
-
-.cardText {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
 }
 
 .cardTitle {
   font-size: 16px;
   font-weight: 700;
-  color: rgb(59, 59, 66);
+  color: var(--color-accent);
 }
 
 .cardHint {
@@ -103,7 +82,7 @@
   bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
-  background-color: var(--color-primary);
+  background-color: var(--color-accent);
   color: #ffffff;
   padding: 10px 20px;
   border-radius: 999px;
@@ -115,5 +94,5 @@
 }
 
 .downloadButton:hover {
-  opacity: 0.9;
+  background-color: var(--color-accent-hover);
 }

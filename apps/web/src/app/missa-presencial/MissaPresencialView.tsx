@@ -27,8 +27,9 @@ export default async function MissaPresencialView() {
           title={missaPresencial.title}
           description={missaPresencial.body}
           schedule={home.horarioMissas?.schedule ?? []}
-        />
-        <ChristmasHighlight />
+        >
+          <ChristmasHighlight />
+        </MassSchedule>
         <PhotoCarousel images={missaPresencial.images} />
       </main>
       <SiteFooter menu={menu} />

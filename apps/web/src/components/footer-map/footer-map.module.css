@@ -11,6 +11,17 @@
   display: block;
 }
 
+/* No mobile a coluna é bem mais estreita que no desktop, então uma
+   altura fixa de 300px faz o mapa parecer pequeno/espremido. Aumenta
+   a altura para o mapa ocupar mais espaço vertical, continuando a
+   ocupar 100% da largura da coluna, com o link "Ver no mapa" logo
+   abaixo (sem espaço extra entre os dois). */
+@media (max-width: 640px) {
+  .frame {
+    height: 420px;
+  }
+}
+
 .link {
   display: inline-block;
   margin-top: 8px;

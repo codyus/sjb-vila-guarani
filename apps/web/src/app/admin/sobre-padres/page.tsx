@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
 import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
+import { mediaUrl } from "@/lib/media";
 import styles from "./sobre-padres.module.css";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -112,7 +113,7 @@ export default function AdminAboutPriestsPage() {
         <label>Biografia<textarea rows={6} value={draft.bio} onChange={(event) => setDraft({ ...draft, bio: event.target.value })} /></label>
         <div className={styles.imageEditor}>
           <span>Imagem</span>
-          {draft.imageUrl && <img className={styles.preview} src={draft.imageUrl.startsWith("http") ? draft.imageUrl : `${API_URL}/media/${draft.imageUrl}`} alt="Prévia da seção Sobre os Padres" />}
+          {draft.imageUrl && <img className={styles.preview} src={draft.imageUrl.startsWith("http") ? draft.imageUrl : mediaUrl(draft.imageUrl)} alt="Prévia da seção Sobre os Padres" />}
           <div className={styles.imageActions}>
             <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading}>{uploading ? "Enviando imagem…" : "Enviar imagem"}</button>
             <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadImage(file); }} />

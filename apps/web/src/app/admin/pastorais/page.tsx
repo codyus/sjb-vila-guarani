@@ -189,68 +189,82 @@ export default function AdminPastoraisPage() {
   }
 
   if (loading || !user || isAdmin !== true) {
-    return <div className={styles.wrapper}>Carregando…</div>;
+    return <div className={styles.loading}>Carregando…</div>;
   }
 
   return (
-    <div className={styles.wrapper}>
-      <h1 className={styles.title}>Pastorais</h1>
-      <p className={styles.hint}>
-        Gerencie título, subtítulo e resumo de cada pastoral exibida na página
-        pública. Ocultar/mostrar e reordenar exigem papel de administrador;
-        excluir exige superadministrador.
-      </p>
+    <div className={styles.page}>
+      <div className={styles.pageHeader}>
+        <span className={styles.eyebrow}>Conteúdo público</span>
+        <h1>Pastorais</h1>
+        <p>
+          Gerencie título, subtítulo e resumo de cada pastoral exibida na página
+          pública. Ocultar/mostrar e reordenar exigem papel de administrador;
+          excluir exige superadministrador.
+        </p>
+      </div>
 
       <div className={styles.topBar}>
-        <button type="button" className={styles.newButton} onClick={openCreate}>
-          Nova pastoral
+        <button type="button" className={styles.primaryButton} onClick={openCreate}>
+          + Nova pastoral
         </button>
       </div>
 
       {fetching ? (
-        <p>Carregando pastorais…</p>
+        <p className={styles.loading}>Carregando pastorais…</p>
       ) : (
         <div className={styles.layout}>
-          <ul className={styles.list}>
-            {pastorais.map((pastoral, index) => (
-              <li key={pastoral.id}>
-                <div
-                  className={`${styles.listItem} ${selectedId === pastoral.id ? styles.listItemActive : ""} ${pastoral.hidden ? styles.listItemHidden : ""}`}
-                >
-                  <button
-                    type="button"
-                    className={styles.listItemInfo}
-                    onClick={() => openEditor(pastoral)}
-                  >
-                    <span className={styles.listItemTitle}>{pastoral.title}</span>
-                    <span className={styles.listItemMeta}>
-                      {pastoral.hidden ? "Oculta" : "Visível"} · ordem {pastoral.order}
-                    </span>
-                  </button>
-                  <div className={styles.reorderButtons}>
-                    <button
-                      type="button"
-                      className={styles.reorderButton}
-                      onClick={() => move(pastoral, -1)}
-                      disabled={index === 0}
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.reorderButton}
-                      onClick={() => move(pastoral, 1)}
-                      disabled={index === pastorais.length - 1}
-                    >
-                      ↓
-                    </button>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <div className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <h2>Pastorais cadastradas</h2>
+              <span className={styles.countBadge}>{pastorais.length}</span>
+            </div>
 
-          <div className={styles.editor}>
+            {pastorais.length === 0 ? (
+              <p className={styles.emptyState}>Nenhuma pastoral cadastrada ainda.</p>
+            ) : (
+              <ul className={styles.list}>
+                {pastorais.map((pastoral, index) => (
+                  <li key={pastoral.id}>
+                    <div
+                      className={`${styles.listItem} ${selectedId === pastoral.id ? styles.listItemActive : ""} ${pastoral.hidden ? styles.listItemHidden : ""}`}
+                    >
+                      <button
+                        type="button"
+                        className={styles.listItemInfo}
+                        onClick={() => openEditor(pastoral)}
+                      >
+                        <span className={styles.listItemTitle}>{pastoral.title}</span>
+                        <span className={styles.listItemMeta}>
+                          {pastoral.hidden ? "Oculta" : "Visível"} · ordem {pastoral.order}
+                        </span>
+                      </button>
+                      <div className={styles.reorderButtons}>
+                        <button
+                          type="button"
+                          className={styles.reorderButton}
+                          onClick={() => move(pastoral, -1)}
+                          disabled={index === 0}
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.reorderButton}
+                          onClick={() => move(pastoral, 1)}
+                          disabled={index === pastorais.length - 1}
+                        >
+                          ↓
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className={styles.panel}>
             {creating || selectedPastoral ? (
               <>
                 <h2 className={styles.editorTitle}>
@@ -294,20 +308,20 @@ export default function AdminPastoraisPage() {
                 </div>
 
                 <div className={styles.actions}>
-                  <button type="button" className={styles.saveButton} onClick={save} disabled={saving}>
+                  <button type="button" className={styles.primaryButton} onClick={save} disabled={saving}>
                     {saving ? "Salvando…" : "Salvar"}
                   </button>
                   {selectedPastoral && (
                     <button
                       type="button"
-                      className={styles.hideButton}
+                      className={styles.secondaryButton}
                       onClick={() => toggleHidden(selectedPastoral)}
                     >
                       {selectedPastoral.hidden ? "Mostrar" : "Ocultar"}
                     </button>
                   )}
                   {selectedPastoral && isSuperAdmin === true && (
-                    <button type="button" className={styles.deleteButton} onClick={remove}>
+                    <button type="button" className={styles.dangerButton} onClick={remove}>
                       Excluir
                     </button>
                   )}
@@ -318,7 +332,7 @@ export default function AdminPastoraisPage() {
                 )}
               </>
             ) : (
-              <p>Selecione uma pastoral na lista para editar, ou crie uma nova.</p>
+              <p className={styles.editorEmpty}>Selecione uma pastoral na lista para editar, ou crie uma nova.</p>
             )}
           </div>
         </div>

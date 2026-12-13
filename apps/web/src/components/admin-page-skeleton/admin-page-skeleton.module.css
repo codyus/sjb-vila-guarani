@@ -1,0 +1,54 @@
+.wrapper {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 42px clamp(20px, 4vw, 56px) 72px;
+}
+
+.headingRow {
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  width: 140px;
+  height: 13px;
+  border-radius: 4px;
+  margin-bottom: 14px;
+}
+
+.title {
+  width: min(320px, 60%);
+  height: 30px;
+  border-radius: 6px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e2c7c4;
+  border-radius: 12px;
+}
+
+.row {
+  height: 48px;
+  border-radius: 8px;
+}
+
+.eyebrow,
+.title,
+.row {
+  background: linear-gradient(90deg, #eeeeee 25%, #f5f5f5 37%, #eeeeee 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}

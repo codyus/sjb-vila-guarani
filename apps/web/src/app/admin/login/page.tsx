@@ -5,6 +5,7 @@ import { signInWithEmailAndPassword, signInWithPopup, signOut } from "firebase/a
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createGoogleProvider, getFirebaseAuth } from "@/lib/firebaseClient";
+import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
 import { useAdminAuth } from "../AdminAuthContext";
 import styles from "./login.module.css";
 
@@ -62,7 +63,7 @@ export default function AdminLoginPage() {
   };
 
   if (loading) {
-    return <div className={styles.wrapper}>Carregando…</div>;
+    return <AdminPageSkeleton showHeading={false} rows={3} />;
   }
 
   if (user && isAdmin === false) {
@@ -87,7 +88,7 @@ export default function AdminLoginPage() {
   }
 
   if (user && isAdmin === true) {
-    return <div className={styles.wrapper}>Redirecionando…</div>;
+    return <AdminPageSkeleton showHeading={false} rows={3} />;
   }
 
   return (

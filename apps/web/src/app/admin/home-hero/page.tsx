@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
 import CtaListEditor from "./CtaListEditor";
 import type { HomeHeroDraft } from "./types";
+import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
 import styles from "./home-hero.module.css";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -76,7 +77,7 @@ export default function AdminHomeHeroPage() {
   }
 
   if (loading || !user || isAdmin !== true) {
-    return <div className={styles.wrapper}>Carregando…</div>;
+    return <AdminPageSkeleton />;
   }
 
   return (
@@ -88,7 +89,7 @@ export default function AdminHomeHeroPage() {
       </p>
 
       {fetching ? (
-        <p>Carregando…</p>
+        <AdminPageSkeleton showHeading={false} rows={3} />
       ) : (
         <div className={styles.form}>
           <label className={styles.field}>

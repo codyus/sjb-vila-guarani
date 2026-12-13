@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "./AdminAuthContext";
-import loginStyles from "./login/login.module.css";
+import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
 import styles from "./admin-home.module.css";
 
 export const dynamic = "force-dynamic";
@@ -34,11 +34,11 @@ export default function AdminHomePage() {
     void load();
     return () => { cancelled = true; };
   }, [user, isAdmin]);
-  if (loading || !user || isAdmin !== true) return <div className={loginStyles.wrapper}>Carregando…</div>;
+  if (loading || !user || isAdmin !== true) return <AdminPageSkeleton />;
   return <div className={styles.wrapper}>
     <div className={styles.headingRow}><div><p className={styles.eyebrow}>Visão geral</p><h1 className={styles.title}>Painel administrativo</h1><p className={styles.subtitle}>Indicadores atuais do conteúdo e da navegação do site.</p></div><span className={styles.updated}>Atualizado ao abrir esta tela</span></div>
     {error && <p className={styles.error}>{error}</p>}
-    {!stats && !error && <div className={styles.loading}>Carregando indicadores…</div>}
+    {!stats && !error && <AdminPageSkeleton showHeading={false} rows={3} />}
     {stats && <><section className={styles.grid} aria-label="Indicadores principais">
       <article className={styles.card}><span className={styles.cardLabel}>Última notícia</span><strong className={styles.cardValue}>{stats.daysSinceLastPost === null ? "—" : `${stats.daysSinceLastPost}d`}</strong><span className={styles.cardHint}>{date(stats.lastPostAt)}</span></article>
       <article className={styles.card}><span className={styles.cardLabel}>Pastorais</span><strong className={styles.cardValue}>{number(stats.pastoraisCount)}</strong><span className={styles.cardHint}>{number(stats.pastoraisVisibleCount)} visíveis no site</span></article>

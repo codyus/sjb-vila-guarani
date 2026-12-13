@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAdminAuth } from "../AdminAuthContext";
-import loginStyles from "../login/login.module.css";
+import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
 import styles from "../admin-home.module.css";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -29,7 +29,7 @@ export default function AdminLogsPage() {
       setLogs(body.logs ?? body.entries ?? []);
     }).catch(() => setError("Não foi possível carregar os logs agora."));
   }, [user, isSuperAdmin]);
-  if (loading || !user || isSuperAdmin === null) return <div className={loginStyles.wrapper}>Carregando…</div>;
+  if (loading || !user || isSuperAdmin === null) return <AdminPageSkeleton />;
   if (!isSuperAdmin) return <div className={styles.wrapper} role="alert"><p className={styles.eyebrow}>Permissão necessária</p><h1 className={styles.title}>Acesso negado</h1><p className={styles.subtitle}>A tela de logs administrativos está disponível somente para superadministradores.</p><Link className={styles.permissionLink} href="/admin">Voltar ao início do admin</Link></div>;
   return <div className={styles.wrapper}><p className={styles.eyebrow}>Operação</p><h1 className={styles.title}>Logs administrativos</h1><p className={styles.subtitle}>Eventos recentes registrados pela API.</p>{error && <p className={styles.error}>{error}</p>}{!error && logs.length === 0 && <div className={styles.loading}>Nenhum log encontrado.</div>}{logs.map((log, index) => <article className={styles.logEntry} key={`${log.timestamp ?? "log"}-${index}`}><div><strong>{log.severity ?? "DEFAULT"}</strong><span>{log.timestamp ? new Date(log.timestamp).toLocaleString("pt-BR") : "Sem data"}</span></div><p>{messageFor(log)}</p></article>)}</div>;
 }

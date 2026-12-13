@@ -5,7 +5,6 @@ import Image from "next/image";
 import styles from "./christmas-highlight.module.css";
 
 const FULL_IMAGE_SRC = "/images/natal-fim-de-ano-2026.jpg";
-const THUMB_IMAGE_SRC = "/images/natal-fim-de-ano-2026-thumb.jpg";
 const IMAGE_ALT = "Programação de Natal e Fim de Ano 2026 da Paróquia São João Batista";
 
 export default function ChristmasHighlight() {
@@ -15,15 +14,10 @@ export default function ChristmasHighlight() {
   const closeModal = () => setIsOpen(false);
 
   return (
-    <section className={styles.section}>
+    <div className={styles.wrap}>
       <button type="button" className={styles.card} onClick={openModal} aria-haspopup="dialog">
-        <div className={styles.thumbWrap}>
-          <Image src={THUMB_IMAGE_SRC} alt={IMAGE_ALT} fill sizes="(max-width: 600px) 220px, 320px" />
-        </div>
-        <div className={styles.cardText}>
-          <span className={styles.cardTitle}>Programação de Natal e Fim de Ano 2026</span>
-          <span className={styles.cardHint}>Toque para ver em tamanho grande e salvar</span>
-        </div>
+        <span className={styles.cardTitle}>Programação de Natal e Fim de Ano 2026</span>
+        <span className={styles.cardHint}>Toque para ver em tamanho grande e salvar</span>
       </button>
 
       {isOpen && (
@@ -56,6 +50,6 @@ export default function ChristmasHighlight() {
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }

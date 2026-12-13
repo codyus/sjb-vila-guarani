@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import styles from "./mass-schedule.module.css";
 import { splitScheduleLine } from "@/lib/splitScheduleLine";
 import ScheduleTime from "./ScheduleTime";
@@ -6,9 +7,10 @@ interface MassScheduleProps {
   title?: string;
   description?: string;
   schedule: string[];
+  children?: ReactNode;
 }
 
-export default function MassSchedule({ title, description, schedule }: MassScheduleProps) {
+export default function MassSchedule({ title, description, schedule, children }: MassScheduleProps) {
   if (schedule.length === 0) {
     return null;
   }
@@ -31,6 +33,7 @@ export default function MassSchedule({ title, description, schedule }: MassSched
           );
         })}
       </div>
+      {children}
     </section>
   );
 }

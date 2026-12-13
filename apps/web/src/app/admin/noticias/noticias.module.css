@@ -538,6 +538,10 @@
 .primaryButton { border:1px solid var(--color-primary); background:var(--color-primary); color:#fff; }
 .secondaryButton { border:1px solid #c9c2b8; background:#fff; color:#4f4640; }
 .textButton { min-height:auto; padding:4px; border:0; background:transparent; color:var(--color-primary); }
+.publishRow { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:8px; }
+.badgePublished,.badgeDraft { display:inline-flex; align-items:center; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+.badgePublished { background:#e4f3e4; color:#1f7a1f; }
+.badgeDraft { background:#fbeede; color:#9a5b00; }
 .card { border:1px solid #e3e3e3; border-radius:10px; padding:20px; background:#fff; }
 .narrowCard { max-width:720px; }
 .cardHeader,.postRow,.rowActions { display:flex; align-items:center; }

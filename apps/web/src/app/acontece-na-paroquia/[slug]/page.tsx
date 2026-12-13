@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { getMenu, getPostBySlug } from "@/lib/api";
 import SiteHeader from "@/components/site-header/SiteHeader";
@@ -20,10 +20,12 @@ export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: { slug: string };
+  searchParams: { preview?: string };
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const post = await getPostBySlug(params.slug);
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+  const result = await getPostBySlug(params.slug, searchParams.preview);
+  const post = "redirect" in result ? null : result;
 
   const title = post
     ? `${post.title} | Acontece na Paróquia | Paróquia São João Batista da Vila Guarani`
@@ -50,8 +52,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function Page({ params }: PageProps) {
-  const [menu, post] = await Promise.all([getMenu(), getPostBySlug(params.slug)]);
+export default async function Page({ params, searchParams }: PageProps) {
+  const [menu, result] = await Promise.all([getMenu(), getPostBySlug(params.slug, searchParams.preview)]);
+
+  // Slug antigo (a notícia foi renomeada no admin): redirect permanente e
+  // amigável de SEO para a URL atual, em vez de 404.
+  if ("redirect" in result) {
+    redirect(`/acontece-na-paroquia/${result.slug}`);
+  }
+  const post = result;
 
   if (!post) {
     notFound();

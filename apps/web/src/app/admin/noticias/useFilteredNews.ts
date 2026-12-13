@@ -17,6 +17,7 @@ export function useFilteredNews(posts: AdminPost[], excludedId?: string) {
     fromDate: "",
     toDate: "",
     status: "all",
+    publishStatus: "all",
   });
 
   const filteredPosts = useMemo(() => {
@@ -28,6 +29,8 @@ export function useFilteredNews(posts: AdminPost[], excludedId?: string) {
         if (normalizedQuery && !post.title.toLocaleLowerCase("pt-BR").includes(normalizedQuery)) return false;
         if (filters.status === "visible" && post.hidden) return false;
         if (filters.status === "hidden" && !post.hidden) return false;
+        if (filters.publishStatus === "published" && !post.published) return false;
+        if (filters.publishStatus === "draft" && post.published) return false;
 
         const publishedOn = dateKey(post.dateISO);
         if (filters.fromDate && (!publishedOn || publishedOn < filters.fromDate)) return false;

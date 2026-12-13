@@ -3,7 +3,7 @@ import { requireAdmin, requireAuth, requireSuperAdmin } from "../middleware/auth
 import { getBlogPosts, getHome } from "../data/repository";
 import { getAllPostMeta, setPostMeta } from "../data/postMeta";
 import { getAllPostContent, getPostContent, setPostContent } from "../data/postContent";
-import { createCustomPost, listAllCustomPosts, updateCustomPost } from "../data/customPosts";
+import { changeCustomPostSlug, createCustomPost, ensurePreviewToken, listAllCustomPosts, updateCustomPost } from "../data/customPosts";
 import { plainTextToPostHtml, sanitizePostHtml } from "../services/postHtml";
 import { fallbackAboutPriests, getAboutPriests, getHomeHero, setAboutPriests, setHomeHero, fallbackHomeHero, getContacts, setContacts, fallbackContacts, type AboutPriests, type HomeHero, type HomeHeroCta, type SiteContacts, type ContactPhone } from "../data/siteConfig";
 import {
@@ -81,10 +81,13 @@ router.get("/posts", requireAuth, requireAdmin, async (_req, res) => {
       subtitle: null,
       summary: metaById[p.id]?.summary ?? null,
       contentHtml: contentById[p.id]?.contentHtml ?? plainTextToPostHtml(p.contentText),
+      // Posts legados (scraping) não têm conceito de rascunho — sempre publicados, sem link de prévia.
+      published: true,
+      previewToken: null,
     };
   });
 
-  const customMapped = customPosts.map((p) => {
+  const customMapped = await Promise.all(customPosts.map(async (p) => {
     const parsedDate = new Date(p.dateISO);
     const dateSortKey = Number.isNaN(parsedDate.getTime()) ? p.createdAtMs : parsedDate.getTime();
     return {
@@ -101,8 +104,10 @@ router.get("/posts", requireAuth, requireAdmin, async (_req, res) => {
       subtitle: p.subtitle ?? null,
       summary: metaById[`custom-${p.id}`]?.summary ?? null,
       contentHtml: contentById[`custom-${p.id}`]?.contentHtml ?? "",
+      published: p.published,
+      previewToken: await ensurePreviewToken(p),
     };
-  });
+  }));
 
   const merged = [...legacyMapped, ...customMapped].sort((a, b) => b.dateSortKey - a.dateSortKey);
   res.json(merged.map(({ dateSortKey: _dateSortKey, ...rest }) => rest));
@@ -150,16 +155,20 @@ router.post("/posts", requireAuth, requireAdmin, async (req, res) => {
     relatedIds: [],
     hidden: false,
     contentHtml: "",
+    published: created.published,
+    previewToken: created.previewToken,
   });
 });
 
-/** Salva metadados editáveis (relacionadas, visibilidade, resumo e/ou subtítulo) de um post. */
+/** Salva metadados editáveis (relacionadas, visibilidade, resumo, subtítulo, slug e/ou status de publicação) de um post. */
 router.patch("/posts/:id", requireAuth, requireAdmin, async (req, res) => {
-  const { relatedIds, hidden, summary, subtitle } = req.body as {
+  const { relatedIds, hidden, summary, subtitle, slug, published } = req.body as {
     relatedIds?: unknown;
     hidden?: unknown;
     summary?: unknown;
     subtitle?: unknown;
+    slug?: unknown;
+    published?: unknown;
   };
   const metaPatch: { relatedIds?: string[]; hidden?: boolean; summary?: string } = {};
 
@@ -185,8 +194,9 @@ router.patch("/posts/:id", requireAuth, requireAdmin, async (req, res) => {
     metaPatch.summary = summary.trim();
   }
 
-  // Subtítulo só existe no documento customPosts (posts criados/migrados pelo
-  // admin) — posts legados do scraping não têm onde persistir esse campo.
+  // Subtítulo, slug e status de publicação só existem no documento
+  // customPosts (posts criados/migrados pelo admin) — posts legados do
+  // scraping não têm onde persistir esses campos.
   if (subtitle !== undefined) {
     if (typeof subtitle !== "string") {
       res.status(400).json({ error: "subtitle deve ser uma string" });
@@ -199,8 +209,40 @@ router.patch("/posts/:id", requireAuth, requireAdmin, async (req, res) => {
     await updateCustomPost(req.params.id.slice("custom-".length), { subtitle: subtitle.trim() });
   }
 
-  if (Object.keys(metaPatch).length === 0 && subtitle === undefined) {
-    res.status(400).json({ error: "informe relatedIds, hidden, summary e/ou subtitle" });
+  let newSlug: string | undefined;
+  if (slug !== undefined) {
+    if (typeof slug !== "string" || !slug.trim()) {
+      res.status(400).json({ error: "slug deve ser uma string não vazia" });
+      return;
+    }
+    if (!req.params.id.startsWith("custom-")) {
+      res.status(400).json({ error: "slug só pode ser editado em notícias criadas pelo admin" });
+      return;
+    }
+    const updated = await changeCustomPostSlug(req.params.id.slice("custom-".length), slug.trim());
+    if (!updated) {
+      res.status(404).json({ error: "Notícia não encontrada" });
+      return;
+    }
+    newSlug = updated.slug;
+  }
+
+  let newPublished: boolean | undefined;
+  if (published !== undefined) {
+    if (typeof published !== "boolean") {
+      res.status(400).json({ error: "published deve ser booleano" });
+      return;
+    }
+    if (!req.params.id.startsWith("custom-")) {
+      res.status(400).json({ error: "published só pode ser alterado em notícias criadas pelo admin" });
+      return;
+    }
+    await updateCustomPost(req.params.id.slice("custom-".length), { published });
+    newPublished = published;
+  }
+
+  if (Object.keys(metaPatch).length === 0 && subtitle === undefined && newSlug === undefined && newPublished === undefined) {
+    res.status(400).json({ error: "informe relatedIds, hidden, summary, subtitle, slug e/ou published" });
     return;
   }
 
@@ -211,13 +253,25 @@ router.patch("/posts/:id", requireAuth, requireAdmin, async (req, res) => {
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
-    action: hidden !== undefined ? "hide" : "update",
+    action: newPublished !== undefined ? (newPublished ? "publish" : "unpublish") : hidden !== undefined ? "hide" : "update",
     entityType: "post",
     entityId: req.params.id,
     before: before ?? null,
-    after: { ...(before ?? {}), ...metaPatch, ...(subtitle !== undefined ? { subtitle } : {}) },
+    after: {
+      ...(before ?? {}),
+      ...metaPatch,
+      ...(subtitle !== undefined ? { subtitle } : {}),
+      ...(newSlug !== undefined ? { slug: newSlug } : {}),
+      ...(newPublished !== undefined ? { published: newPublished } : {}),
+    },
   });
-  res.json({ ok: true, ...metaPatch, ...(subtitle !== undefined ? { subtitle } : {}) });
+  res.json({
+    ok: true,
+    ...metaPatch,
+    ...(subtitle !== undefined ? { subtitle } : {}),
+    ...(newSlug !== undefined ? { slug: newSlug } : {}),
+    ...(newPublished !== undefined ? { published: newPublished } : {}),
+  });
 });
 
 /**

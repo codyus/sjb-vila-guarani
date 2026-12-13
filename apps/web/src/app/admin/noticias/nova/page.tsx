@@ -114,6 +114,8 @@ export default function NovaNoticiaPage() {
           <h1 className={styles.title}>Adicionar notícia</h1>
           <p className={styles.hint}>
             Título, subtítulo, autor, capa e o texto completo (com imagens no corpo) são criados juntos aqui.
+            A notícia começa como rascunho — depois de criar, use o botão "Publicar" na tela de edição
+            para ela aparecer no site.
           </p>
         </div>
         <Link className={styles.secondaryButton} href="/admin/noticias">Voltar à lista</Link>

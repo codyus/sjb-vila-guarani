@@ -10,6 +10,7 @@ import type {
   MissaPresencialData,
   Pastoral,
   PostDetail,
+  PostRedirect,
   PostSummary,
   Sacramento,
 } from "./types";
@@ -72,6 +73,7 @@ export function getPosts(): Promise<PostSummary[]> {
   return apiFetch<PostSummary[]>("/api/posts");
 }
 
-export function getPostBySlug(slug: string): Promise<PostDetail> {
-  return apiFetch<PostDetail>(`/api/posts/${slug}`);
+export function getPostBySlug(slug: string, previewToken?: string): Promise<PostDetail | PostRedirect> {
+  const query = previewToken ? `?preview=${encodeURIComponent(previewToken)}` : "";
+  return apiFetch<PostDetail | PostRedirect>(`/api/posts/${slug}${query}`);
 }

@@ -18,7 +18,7 @@ const log = logging.log(AUDIT_LOG_NAME);
 export interface AdminActionLog {
   actor: string;
   role: AdminRole | undefined;
-  action: "create" | "update" | "delete" | "hide" | "reorder";
+  action: "create" | "update" | "delete" | "hide" | "reorder" | "publish" | "unpublish";
   entityType: string;
   entityId: string;
   before?: unknown;

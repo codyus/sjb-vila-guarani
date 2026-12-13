@@ -28,5 +28,15 @@ data/.migrate_posts_failed.jsonl
 data/blog_posts_eventos_parsed.json
 data/.migrate_eventos_progress.jsonl
 data/assets/
-logs/
+
+# Atenção: regra ancorada na raiz (/logs/), NUNCA "logs/" sem a barra
+# inicial — um padrão sem barra no .gitignore casa com QUALQUER
+# diretório chamado "logs" em qualquer profundidade, inclusive
+# apps/web/src/app/admin/logs/ (a página de logs do admin). O Firebase
+# App Hosting respeita o .gitignore ao zipar o código-fonte para
+# deploy, então essa regra ampla fazia a pasta da página ser excluída
+# do pacote enviado — mesmo estando versionada no git — causando 404
+# em produção em /admin/logs. Bug real reportado: "a página de logs
+# aponta para um erro 404 no admin".
+/logs/
 

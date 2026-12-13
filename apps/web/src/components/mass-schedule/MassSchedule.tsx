@@ -8,16 +8,32 @@ interface MassScheduleProps {
   description?: string;
   schedule: string[];
   children?: ReactNode;
+  /**
+   * Nível do heading do título da seção. A home já tem seu próprio H1 (ver
+   * PageHero em HomeView), então aqui o título deve ser H2. Já a página
+   * dedicada de Missa Presencial usa este componente como heading principal
+   * da página, então precisa de H1 (ver MissaPresencialView). Default "h2"
+   * para manter o comportamento atual em quem não passar a prop.
+   */
+  headingLevel?: "h1" | "h2";
 }
 
-export default function MassSchedule({ title, description, schedule, children }: MassScheduleProps) {
+export default function MassSchedule({
+  title,
+  description,
+  schedule,
+  children,
+  headingLevel = "h2",
+}: MassScheduleProps) {
   if (schedule.length === 0) {
     return null;
   }
 
+  const Heading = headingLevel;
+
   return (
     <section id="horarios" className={styles.section}>
-      <h2 className={styles.title}>{title || "Horário das Missas"}</h2>
+      <Heading className={styles.title}>{title || "Horário das Missas"}</Heading>
       {description && <p className={styles.description}>{description}</p>}
       <div className={styles.grid}>
         {schedule.map((line, index) => {

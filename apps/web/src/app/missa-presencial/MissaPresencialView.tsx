@@ -3,6 +3,7 @@ import SiteHeader from "@/components/site-header/SiteHeader";
 import SiteFooter from "@/components/site-footer/SiteFooter";
 import PhotoCarousel from "@/components/photo-carousel/PhotoCarousel";
 import MassSchedule from "@/components/mass-schedule/MassSchedule";
+import ChristmasHighlight from "@/components/christmas-highlight/ChristmasHighlight";
 import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
 
 export default async function MissaPresencialView() {
@@ -27,6 +28,7 @@ export default async function MissaPresencialView() {
           description={missaPresencial.body}
           schedule={home.horarioMissas?.schedule ?? []}
         />
+        <ChristmasHighlight />
         <PhotoCarousel images={missaPresencial.images} />
       </main>
       <SiteFooter menu={menu} />

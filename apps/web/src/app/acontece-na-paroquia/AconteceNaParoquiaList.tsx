@@ -11,7 +11,7 @@ interface AconteceNaParoquiaListProps {
   posts: PostSummary[];
 }
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 21; // múltiplo de 3 — cards aparecem em linhas de 3 no desktop
 
 /**
  * Client component: busca textual + paginação "carregar mais". A lista

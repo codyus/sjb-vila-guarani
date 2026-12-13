@@ -10,15 +10,22 @@ on:
   workflow_dispatch: {} # escape hatch manual para redeploy
 
 permissions:
-  contents: read
+  contents: write # id-token p/ WIF + write p/ marcar o SHA do último deploy bem-sucedido (tags deployed-backend/deployed-frontend)
   id-token: write # necessário para o login via Workload Identity Federation (sem chave)
 
 # Se múltiplos merges chegarem em sequência rápida, cada push cancela o
 # deploy anterior ainda em andamento para o mesmo branch (evita 409 de
-# rollout concorrente no Cloud Run/App Hosting). Como cada job de deploy
-# publica o HEAD atual (não um diff), o run mais recente acaba entregando
-# o estado acumulado de todos os merges — equivalente, na prática, a um
-# deploy único para vários PRs mergeados em sequência.
+# rollout concorrente no Cloud Run/App Hosting).
+#
+# Isso por si só NÃO garante que tudo acumulado seja deployado: se o run
+# cancelado ainda não tinha chegado a marcar seu alvo como deployado
+# (ver tags abaixo), o próximo run detecta que aquele alvo continua
+# pendente e deploya de novo — mesmo que o diff do push atual, sozinho,
+# não tivesse tocado aquele alvo. Por isso a detecção de mudanças compara
+# com o último SHA marcado como deployado com sucesso para cada alvo
+# (tags `deployed-backend`/`deployed-frontend`), não com o commit anterior
+# da main — assim nenhum merge fica "esquecido" entre dois deploys
+# cancelados em sequência.
 concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: true
@@ -32,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 2
+          fetch-depth: 0 # histórico completo: precisa alcançar as tags deployed-* mesmo que estejam vários commits atrás
       - id: filter
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
@@ -40,24 +47,41 @@ jobs:
             echo "frontend=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          BEFORE="${{ github.event.before }}"
-          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
-            CHANGED=$(git show --name-only --pretty="" HEAD)
-          else
-            CHANGED=$(git diff --name-only "$BEFORE" "${{ github.sha }}")
-          fi
-          echo "Arquivos alterados:"
-          echo "$CHANGED"
-          if echo "$CHANGED" | grep -Eq '^(apps/api/|data/|Dockerfile)'; then
-            echo "backend=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "backend=false" >> "$GITHUB_OUTPUT"
-          fi
-          if echo "$CHANGED" | grep -Eq '^apps/web/'; then
-            echo "frontend=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "frontend=false" >> "$GITHUB_OUTPUT"
-          fi
+
+          # Compara com o SHA marcado como último deploy bem-sucedido daquele alvo
+          # (tag deployed-backend/deployed-frontend, atualizada só depois que o
+          # respectivo job de deploy termina OK). Se a tag ainda não existe (primeira
+          # execução deste mecanismo), cai pra trás no diff before->sha deste push,
+          # que é o comportamento antigo — só vale pra essa primeira vez, porque assim
+          # que o deploy rodar a tag é criada e as próximas comparações já usam ela.
+          check_target() {
+            tag="$1"
+            pattern="$2"
+            if git rev-parse "refs/tags/$tag" >/dev/null 2>&1; then
+              base="$tag"
+            else
+              base="${{ github.event.before }}"
+              if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+                base="${{ github.sha }}~1"
+              fi
+            fi
+            CHANGED=$(git diff --name-only "$base" "${{ github.sha }}")
+            echo "  base=$base" >&2
+            echo "$CHANGED" | sed 's/^/  /' >&2
+            if echo "$CHANGED" | grep -Eq "$pattern"; then
+              echo "true"
+            else
+              echo "false"
+            fi
+          }
+
+          echo "Checando backend (apps/api/, data/, Dockerfile):" >&2
+          BACKEND=$(check_target deployed-backend '^(apps/api/|data/|Dockerfile)')
+          echo "Checando frontend (apps/web/):" >&2
+          FRONTEND=$(check_target deployed-frontend '^apps/web/')
+
+          echo "backend=$BACKEND" >> "$GITHUB_OUTPUT"
+          echo "frontend=$FRONTEND" >> "$GITHUB_OUTPUT"
 
   deploy-backend:
     needs: detect-changes
@@ -80,6 +104,10 @@ jobs:
             --project "${{ vars.GCP_PROJECT_ID }}" \
             --set-env-vars WEB_ORIGIN="${{ vars.WEB_ORIGIN }}" \
             --quiet
+      - name: Marca este SHA como último deploy de backend bem-sucedido
+        run: |
+          git tag -f deployed-backend "${{ github.sha }}"
+          git push origin deployed-backend --force
 
   deploy-frontend:
     needs: detect-changes
@@ -102,3 +130,8 @@ jobs:
             --only apphosting:sjb-vila-guarani-web \
             --project "${{ vars.GCP_PROJECT_ID }}" \
             --non-interactive
+      - name: Marca este SHA como último deploy de frontend bem-sucedido
+        run: |
+          git tag -f deployed-frontend "${{ github.sha }}"
+          git push origin deployed-frontend --force
+

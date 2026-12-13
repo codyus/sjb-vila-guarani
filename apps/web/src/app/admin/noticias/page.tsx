@@ -105,6 +105,7 @@ export default function AdminNoticiasPage() {
           onFromDateChange={(fromDate) => setFilters((current) => ({ ...current, fromDate }))}
           onToDateChange={(toDate) => setFilters((current) => ({ ...current, toDate }))}
           onStatusChange={(status) => setFilters((current) => ({ ...current, status }))}
+          onPublishStatusChange={(publishStatus) => setFilters((current) => ({ ...current, publishStatus }))}
         />
 
         <div className={styles.cardHeader}>
@@ -127,7 +128,11 @@ export default function AdminNoticiasPage() {
               </div>
               <div className={styles.postInfo}>
                 <h3>{post.title}</h3>
-                <p>{post.dateText} · {post.relatedIds.length} relacionada(s){post.hidden ? " · oculto" : ""}</p>
+                <p>
+                  {post.dateText} · {post.relatedIds.length} relacionada(s)
+                  {post.hidden ? " · oculto" : ""}
+                  {post.published ? "" : " · rascunho (não publicado)"}
+                </p>
               </div>
               <div className={styles.rowActions}>
                 <Link className={styles.secondaryButton} href={`/admin/noticias/${encodeURIComponent(post.id)}`}>Editar</Link>

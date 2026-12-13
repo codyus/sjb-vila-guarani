@@ -110,6 +110,7 @@ export default function RelacionarNoticiasPage() {
             onFromDateChange={(fromDate) => setFilters((current) => ({ ...current, fromDate }))}
             onToDateChange={(toDate) => setFilters((current) => ({ ...current, toDate }))}
             onStatusChange={(status) => setFilters((current) => ({ ...current, status }))}
+            onPublishStatusChange={(publishStatus) => setFilters((current) => ({ ...current, publishStatus }))}
           />
 
           <p className={styles.filterSummary} aria-live="polite">

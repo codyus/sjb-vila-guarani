@@ -130,3 +130,9 @@ export interface PostDetail {
   images: string[];
   relatedPosts: PostSummary[];
 }
+
+/** Resposta da API quando o slug pedido é antigo (o post mudou de slug) — o chamador deve redirecionar para `slug`. */
+export interface PostRedirect {
+  redirect: true;
+  slug: string;
+}

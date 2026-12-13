@@ -2,7 +2,7 @@ import { Router } from "express";
 import { getBlogPostBySlug, getBlogPosts } from "../data/repository";
 import { getAllPostMeta, getPostMeta } from "../data/postMeta";
 import { getPostContent } from "../data/postContent";
-import { listAllCustomPosts } from "../data/customPosts";
+import { listAllCustomPosts, resolveSlugRedirect } from "../data/customPosts";
 import { plainTextToPostHtml } from "../services/postHtml";
 import { toMediaUrl, toMediaUrls } from "../utils/mediaUrl";
 import { formatLegacyDate, toRelativeText } from "../utils/dateFormat";
@@ -70,7 +70,9 @@ router.get("/", async (_req, res) => {
   const metaById = await getAllPostMeta();
 
   const visibleLegacyPosts = posts.filter((p) => !metaById[p.id]?.hidden);
-  const visibleCustomPosts = customPosts.filter((p) => !metaById[`custom-${p.id}`]?.hidden);
+  // Rascunhos (published:false) nunca aparecem na listagem pública —
+  // só são visíveis via link de prévia com token (ver GET /:slug).
+  const visibleCustomPosts = customPosts.filter((p) => p.published && !metaById[`custom-${p.id}`]?.hidden);
   const legacySummaries = visibleLegacyPosts.map((p) => legacyToSummary(p, metaById[p.id]?.summary ?? null));
   const customSummaries = await Promise.all(
     visibleCustomPosts.map((p) => customToSummary(p, metaById[`custom-${p.id}`]?.summary ?? null))
@@ -87,7 +89,24 @@ router.get("/:slug", async (req, res) => {
   const customPosts = await listAllCustomPosts();
   const customMatch = customPosts.find((p) => p.slug === req.params.slug);
 
-  if (!legacyPost && !customMatch) {
+  // Notícia em rascunho: só é visível com o token de prévia correto na
+  // query string (?preview=<token>) — qualquer outro acesso trata como
+  // se o post não existisse publicamente.
+  const previewToken = typeof req.query.preview === "string" ? req.query.preview : null;
+  const isAuthorizedPreview = Boolean(
+    customMatch && !customMatch.published && previewToken && previewToken === customMatch.previewToken
+  );
+  const customVisible = customMatch && (customMatch.published || isAuthorizedPreview);
+
+  if (!legacyPost && !customVisible) {
+    // Sem post atual com esse slug: pode ser uma URL antiga de uma notícia
+    // que teve o slug alterado no admin — nesse caso devolvemos para onde
+    // ela foi (redirect amigável de SEO), em vez de 404.
+    const redirectTarget = await resolveSlugRedirect(req.params.slug);
+    if (redirectTarget && redirectTarget.published) {
+      res.json({ redirect: true, slug: redirectTarget.slug });
+      return;
+    }
     res.status(404).json({ error: "Notícia não encontrada" });
     return;
   }
@@ -100,7 +119,7 @@ router.get("/:slug", async (req, res) => {
   }
 
   const allLegacy = getBlogPosts().filter((p) => !metaById[p.id]?.hidden);
-  const allCustom = customPosts.filter((p) => !metaById[`custom-${p.id}`]?.hidden);
+  const allCustom = customPosts.filter((p) => p.published && !metaById[`custom-${p.id}`]?.hidden);
   const allSummaries = [
     ...allLegacy.map((p) => legacyToSummary(p, metaById[p.id]?.summary ?? null)),
     ...(await Promise.all(allCustom.map((p) => customToSummary(p, metaById[`custom-${p.id}`]?.summary ?? null)))),

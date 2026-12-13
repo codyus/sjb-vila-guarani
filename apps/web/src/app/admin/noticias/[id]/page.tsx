@@ -7,6 +7,7 @@ import { useAdminAuth } from "../../AdminAuthContext";
 import RichTextEditor from "../RichTextEditor";
 import { API_URL, fetchPosts, type AdminPost } from "../adminPosts";
 import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
+import { canonicalUrl } from "@/lib/seo";
 import styles from "../noticias.module.css";
 
 export default function EditarNoticiaPage() {
@@ -19,8 +20,10 @@ export default function EditarNoticiaPage() {
   const [content, setContent] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [summary, setSummary] = useState("");
+  const [slug, setSlug] = useState("");
   const [token, setToken] = useState("");
   const [saving, setSaving] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
@@ -42,6 +45,7 @@ export default function EditarNoticiaPage() {
         setContent(found.contentHtml);
         setSubtitle(found.subtitle ?? "");
         setSummary(found.summary ?? "");
+        setSlug(found.slug);
       } catch {
         setFeedback("Não foi possível carregar esta notícia.");
       }
@@ -63,11 +67,15 @@ export default function EditarNoticiaPage() {
         body: JSON.stringify({ contentHtml: content }),
       });
 
-      // Subtítulo só é editável em notícias criadas pelo admin (custom-*);
-      // posts legados do scraping não têm onde persistir esse campo no backend.
-      const metaPayload: { summary: string; subtitle?: string } = { summary: summary.trim() };
+      // Subtítulo e slug só são editáveis em notícias criadas pelo admin
+      // (custom-*); posts legados do scraping não têm onde persistir esses
+      // campos no backend.
+      const metaPayload: { summary: string; subtitle?: string; slug?: string } = { summary: summary.trim() };
       if (post.id.startsWith("custom-")) {
         metaPayload.subtitle = subtitle.trim();
+        if (slug.trim() && slug.trim() !== post.slug) {
+          metaPayload.slug = slug.trim();
+        }
       }
       const metaResponse = await fetch(`${API_URL}/api/admin/posts/${post.id}`, {
         method: "PATCH",
@@ -78,11 +86,53 @@ export default function EditarNoticiaPage() {
         body: JSON.stringify(metaPayload),
       });
 
-      setFeedback(contentResponse.ok && metaResponse.ok ? "Conteúdo salvo." : "Erro ao salvar o conteúdo.");
+      if (contentResponse.ok && metaResponse.ok) {
+        const metaResult = (await metaResponse.json()) as { slug?: string };
+        if (metaResult.slug) {
+          // O backend pode ter ajustado o slug digitado (normalização e/ou
+          // sufixo -2, -3... por colisão) — refletimos o valor real salvo.
+          setSlug(metaResult.slug);
+          setPost((current) => (current ? { ...current, slug: metaResult.slug! } : current));
+          setFeedback(
+            metaResult.slug === slug.trim()
+              ? "Conteúdo salvo."
+              : `Conteúdo salvo. O slug ficou como "${metaResult.slug}" (já existia outro igual ao digitado).`
+          );
+        } else {
+          setFeedback("Conteúdo salvo.");
+        }
+      } else {
+        setFeedback("Erro ao salvar o conteúdo.");
+      }
     } catch {
       setFeedback("Erro de conexão ao salvar.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function togglePublish() {
+    if (!user || !post) return;
+    const published = !post.published;
+    setPublishing(true);
+    setFeedback(null);
+    try {
+      const authToken = await user.getIdToken();
+      const response = await fetch(`${API_URL}/api/admin/posts/${post.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${authToken}` },
+        body: JSON.stringify({ published }),
+      });
+      if (!response.ok) {
+        setFeedback("Erro ao alterar a publicação.");
+        return;
+      }
+      setPost((current) => (current ? { ...current, published } : current));
+      setFeedback(published ? "Notícia publicada." : "Notícia despublicada (voltou a ser rascunho).");
+    } catch {
+      setFeedback("Erro de conexão ao alterar a publicação.");
+    } finally {
+      setPublishing(false);
     }
   }
 
@@ -115,16 +165,61 @@ export default function EditarNoticiaPage() {
 
       {post && (
         <section className={styles.card}>
+          <div className={styles.publishRow}>
+            <span className={post.published ? styles.badgePublished : styles.badgeDraft}>
+              {post.published ? "Publicada" : "Rascunho (não publicada)"}
+            </span>
+            <button
+              className={styles.secondaryButton}
+              type="button"
+              onClick={() => void togglePublish()}
+              disabled={publishing}
+            >
+              {publishing ? "Aguarde…" : post.published ? "Despublicar" : "Publicar"}
+            </button>
+            {post.previewToken && (
+              <a
+                className={styles.secondaryButton}
+                href={canonicalUrl(`/acontece-na-paroquia/${post.slug}`) + `?preview=${post.previewToken}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Visualizar no site
+              </a>
+            )}
+          </div>
+          <p className={styles.hint}>
+            {post.published
+              ? "Publicada: já aparece no site para qualquer visitante."
+              : "Rascunho: só aparece para quem abrir o link de prévia acima. Publique quando estiver pronta."}
+          </p>
+
           {post.id.startsWith("custom-") && (
-            <label className={styles.fieldLabel}>
-              Subtítulo
-              <input
-                className={styles.textInput}
-                value={subtitle}
-                onChange={(e) => setSubtitle(e.target.value)}
-                placeholder="Linha de apoio exibida abaixo do título"
-              />
-            </label>
+            <>
+              <label className={styles.fieldLabel}>
+                Subtítulo
+                <input
+                  className={styles.textInput}
+                  value={subtitle}
+                  onChange={(e) => setSubtitle(e.target.value)}
+                  placeholder="Linha de apoio exibida abaixo do título"
+                />
+              </label>
+              <label className={styles.fieldLabel}>
+                Slug (parte final da URL)
+                <input
+                  className={styles.textInput}
+                  value={slug}
+                  onChange={(e) => setSlug(e.target.value)}
+                  placeholder="identificador-da-noticia-na-url"
+                />
+              </label>
+              <p className={styles.hint}>
+                Ao trocar o slug e salvar, o link antigo continua funcionando: quem acessá-lo é
+                redirecionado automaticamente para a nova URL. Se o slug digitado já existir em
+                outra notícia, um número é acrescentado no final (ex.: -2, -3...).
+              </p>
+            </>
           )}
           <label className={styles.fieldLabel}>
             Resumo

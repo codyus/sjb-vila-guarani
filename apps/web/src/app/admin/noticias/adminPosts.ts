@@ -12,6 +12,10 @@ export interface AdminPost {
   hidden: boolean;
   /** Epoch ms de quando foi movido para a lixeira, ou null se não está lá. */
   deletedAtMs: number | null;
+  /** `false` = rascunho (só visível via link de prévia); posts legados são sempre `true`. */
+  published: boolean;
+  /** Token do link de prévia pública (`?preview=<token>`); `null` em posts legados, que não têm prévia. */
+  previewToken: string | null;
 }
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";

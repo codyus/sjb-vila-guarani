@@ -8,6 +8,8 @@ export interface NewsFilterValues {
   toDate: string;
   /** "all" = todas (exceto lixeira); "visible" = só visíveis; "hidden" = só ocultas. */
   status: "all" | "visible" | "hidden";
+  /** "all" = todas; "draft" = só rascunhos; "published" = só publicadas. */
+  publishStatus: "all" | "draft" | "published";
 }
 
 interface NewsFiltersProps extends NewsFilterValues {
@@ -15,6 +17,7 @@ interface NewsFiltersProps extends NewsFilterValues {
   onFromDateChange: (date: string) => void;
   onToDateChange: (date: string) => void;
   onStatusChange: (status: NewsFilterValues["status"]) => void;
+  onPublishStatusChange: (status: NewsFilterValues["publishStatus"]) => void;
 }
 
 export default function NewsFilters({
@@ -22,10 +25,12 @@ export default function NewsFilters({
   fromDate,
   toDate,
   status,
+  publishStatus,
   onQueryChange,
   onFromDateChange,
   onToDateChange,
   onStatusChange,
+  onPublishStatusChange,
 }: NewsFiltersProps) {
   return (
     <div className={styles.filterGrid}>
@@ -49,6 +54,18 @@ export default function NewsFilters({
           <option value="all">Todas (exceto lixeira)</option>
           <option value="visible">Só visíveis</option>
           <option value="hidden">Só ocultas</option>
+        </select>
+      </label>
+      <label className={styles.fieldLabel}>
+        Publicação
+        <select
+          className={styles.textInput}
+          value={publishStatus}
+          onChange={(event) => onPublishStatusChange(event.target.value as NewsFilterValues["publishStatus"])}
+        >
+          <option value="all">Todas</option>
+          <option value="published">Só publicadas</option>
+          <option value="draft">Só rascunhos</option>
         </select>
       </label>
       <label className={styles.fieldLabel}>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../../AdminAuthContext";
+import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
 import styles from "../noticias.module.css";
 import { API_URL, fetchPosts, type AdminPost } from "../adminPosts";
 
@@ -62,7 +63,7 @@ export default function LixeiraPage() {
     }
   }
 
-  if (loading || !user || isAdmin !== true) return <div className={styles.wrapper}>Carregando…</div>;
+  if (loading || !user || isAdmin !== true) return <AdminPageSkeleton />;
 
   const trashed = posts.filter((p) => p.deletedAtMs);
 
@@ -84,10 +85,13 @@ export default function LixeiraPage() {
 
       <section className={styles.card} aria-label="Notícias na lixeira">
         <div className={styles.cardHeader}>
-          <h2 className={styles.sectionTitle}>{fetching ? "Carregando…" : "Na lixeira"}</h2>
+          <h2 className={styles.sectionTitle}>Na lixeira</h2>
           {!fetching && <span className={styles.counter}>{trashed.length} item(ns)</span>}
         </div>
 
+        {fetching ? (
+          <AdminPageSkeleton showHeading={false} rows={4} />
+        ) : (
         <div className={styles.postList}>
           {trashed.map((post) => (
             <article key={post.id} className={styles.postRow}>
@@ -110,6 +114,7 @@ export default function LixeiraPage() {
             <p className={styles.emptyState}>A lixeira está vazia.</p>
           )}
         </div>
+        )}
       </section>
     </div>
   );

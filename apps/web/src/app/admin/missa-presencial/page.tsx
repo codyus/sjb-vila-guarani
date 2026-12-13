@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
 import RichTextEditor from "../noticias/RichTextEditor";
 import type { MissaPresencialGroup } from "@/lib/types";
+import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
 import styles from "./missa-presencial.module.css";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -72,7 +73,7 @@ export default function AdminMissaPresencialPage() {
     setSaving(false);
   }
 
-  if (loading || !user || isAdmin !== true || fetching || !draft) return <div className={styles.wrapper}>Carregando…</div>;
+  if (loading || !user || isAdmin !== true || fetching || !draft) return <AdminPageSkeleton />;
 
   return (
     <div className={styles.wrapper}>

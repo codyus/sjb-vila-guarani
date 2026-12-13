@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
+import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
 import { mediaUrl } from "@/lib/media";
 import styles from "./sobre-padres.module.css";
 
@@ -100,13 +101,13 @@ export default function AdminAboutPriestsPage() {
     }
   }
 
-  if (loading || !user || isAdmin !== true) return <div className={styles.wrapper}>Carregando…</div>;
+  if (loading || !user || isAdmin !== true) return <AdminPageSkeleton />;
 
   return (
     <section className={styles.wrapper}>
       <h1>Sobre os Padres</h1>
       <p className={styles.hint}>Edite o texto e a imagem exibidos na home. PNG transparente é preservado exatamente como enviado.</p>
-      {fetching ? <p>Carregando…</p> : <div className={styles.form}>
+      {fetching ? <AdminPageSkeleton showHeading={false} rows={3} /> : <div className={styles.form}>
         <label>Título<input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></label>
         <label>Subtítulo<input value={draft.subtitle} onChange={(event) => setDraft({ ...draft, subtitle: event.target.value })} /></label>
         <label>Biografia<textarea rows={6} value={draft.bio} onChange={(event) => setDraft({ ...draft, bio: event.target.value })} /></label>

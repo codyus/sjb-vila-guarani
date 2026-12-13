@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
+import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
 import styles from "./noticias.module.css";
 
 import { API_URL, fetchPosts, type AdminPost } from "./adminPosts";
@@ -73,7 +74,7 @@ export default function AdminNoticiasPage() {
     }
   }
 
-  if (loading || !user || isAdmin !== true) return <div className={styles.wrapper}>Carregando…</div>;
+  if (loading || !user || isAdmin !== true) return <AdminPageSkeleton />;
 
   return (
     <div className={styles.wrapper}>
@@ -107,9 +108,7 @@ export default function AdminNoticiasPage() {
         />
 
         <div className={styles.cardHeader}>
-          <h2 className={styles.sectionTitle}>
-            {fetching ? "Carregando notícias…" : "Todas as notícias"}
-          </h2>
+          <h2 className={styles.sectionTitle}>Todas as notícias</h2>
           {!fetching && (
             <span className={styles.counter}>
               {filteredPosts.length} de {posts.filter((p) => !p.deletedAtMs).length} item(ns)
@@ -117,6 +116,9 @@ export default function AdminNoticiasPage() {
           )}
         </div>
 
+        {fetching ? (
+          <AdminPageSkeleton showHeading={false} rows={4} />
+        ) : (
         <div className={styles.postList}>
           {filteredPosts.map((post) => (
             <article key={post.id} className={styles.postRow}>
@@ -139,6 +141,7 @@ export default function AdminNoticiasPage() {
             <p className={styles.emptyState}>Nenhuma notícia encontrada com os filtros atuais.</p>
           )}
         </div>
+        )}
       </section>
     </div>
   );

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
+import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
 import styles from "./pastorais.module.css";
 
 interface AdminPastoral {
@@ -189,7 +190,7 @@ export default function AdminPastoraisPage() {
   }
 
   if (loading || !user || isAdmin !== true) {
-    return <div className={styles.loading}>Carregando…</div>;
+    return <AdminPageSkeleton />;
   }
 
   return (
@@ -211,7 +212,7 @@ export default function AdminPastoraisPage() {
       </div>
 
       {fetching ? (
-        <p className={styles.loading}>Carregando pastorais…</p>
+        <AdminPageSkeleton showHeading={false} rows={3} />
       ) : (
         <div className={styles.layout}>
           <div className={styles.panel}>

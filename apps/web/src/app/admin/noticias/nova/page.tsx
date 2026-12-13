@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../../AdminAuthContext";
 import RichTextEditor from "../RichTextEditor";
 import { API_URL, type AdminPost } from "../adminPosts";
+import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
 import styles from "../noticias.module.css";
 
 export default function NovaNoticiaPage() {
@@ -102,7 +103,7 @@ export default function NovaNoticiaPage() {
   }
 
   if (loading || !user || isAdmin !== true) {
-    return <div className={styles.wrapper}>Carregando…</div>;
+    return <AdminPageSkeleton />;
   }
 
   return (

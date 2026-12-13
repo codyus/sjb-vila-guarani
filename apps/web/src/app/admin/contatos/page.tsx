@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useAdminAuth } from "../AdminAuthContext";
+import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
 import styles from "./contatos.module.css";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
@@ -124,7 +125,7 @@ export default function ContatosAdminPage() {
   }
 
   if (!contacts) {
-    return <section className={styles.page}><h1>Contatos</h1><p className={styles.loading}>{message || "Carregando…"}</p></section>;
+    return <AdminPageSkeleton rows={4} />;
   }
 
   return (

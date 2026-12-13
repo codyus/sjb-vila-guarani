@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
+import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
 import styles from "./sacramentos.module.css";
 
 interface AdminSacramento {
@@ -205,7 +206,7 @@ export default function AdminSacramentosPage() {
   }
 
   if (loading || !user || isAdmin !== true) {
-    return <div className={styles.loading}>Carregando…</div>;
+    return <AdminPageSkeleton />;
   }
 
   return (
@@ -230,7 +231,7 @@ export default function AdminSacramentosPage() {
       </div>
 
       {fetching ? (
-        <p className={styles.loading}>Carregando sacramentos…</p>
+        <AdminPageSkeleton showHeading={false} rows={3} />
       ) : (
         <div className={styles.layout}>
           <div className={styles.panel}>

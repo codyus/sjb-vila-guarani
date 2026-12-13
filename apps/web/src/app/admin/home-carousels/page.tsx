@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
+import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
 import styles from "./home-carousels.module.css";
 
 type CarouselImage = { url: string; order: number; hidden: boolean };
@@ -224,7 +225,7 @@ export default function AdminHomeCarouselsPage() {
     }
   }
 
-  if (loading || !user || isAdmin !== true) return <div className={styles.wrapper}>Carregando…</div>;
+  if (loading || !user || isAdmin !== true) return <AdminPageSkeleton />;
 
   return (
     <main className={styles.wrapper}>

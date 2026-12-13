@@ -40,3 +40,8 @@ data/assets/
 # aponta para um erro 404 no admin".
 /logs/
 
+# Artefatos gerados pelo Playwright ao rodar o teste E2E (apps/web/e2e).
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/blob-report/
+

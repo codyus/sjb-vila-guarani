@@ -4,8 +4,14 @@ interface ScheduleTimeProps {
   time: string;
 }
 
-const massTimeSplitPattern = /(às\s+\d+\s+horas(?:\s+e\s+\d+\s+min)?)/gi;
-const massTimePattern = /^às\s+\d+\s+horas(?:\s+e\s+\d+\s+min)?$/i;
+// Reconhece tanto "às 10 horas" (e "às 10 horas e 30 min") quanto o
+// formato curto "às 07h30", usado no horário de domingo salvo pelo admin.
+// Sem o segundo ramo, "às 07h30" não era detectado como horário e a
+// quebra de linha antes do horário seguinte ("às 10 horas") era
+// suprimida incorretamente (o parser achava que "às 10 horas" era o
+// primeiro horário da linha).
+const massTimeSplitPattern = /(às\s+\d+\s*h\d{2}|às\s+\d+\s+horas(?:\s+e\s+\d+\s+min)?)/gi;
+const massTimePattern = /^às\s+\d+\s*h\d{2}$|^às\s+\d+\s+horas(?:\s+e\s+\d+\s+min)?$/i;
 
 export default function ScheduleTime({ time }: ScheduleTimeProps) {
   let sawFirstTime = false;

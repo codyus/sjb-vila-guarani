@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getHome } from "../data/repository";
+import { getHome, type HorarioMissas } from "../data/repository";
 import { listAllHomeBanners } from "../data/bannersRepository";
 import { listAllHomeCarousels } from "../data/carouselsRepository";
 import {
@@ -10,7 +10,40 @@ import {
   type AboutPriests,
   type HomeHero,
 } from "../data/siteConfig";
+import { getMissaPresencialConfig } from "../data/missaPresencialRepository";
+import { htmlToScheduleLines } from "../services/scheduleHtml";
 import { toMediaUrl, toMediaUrls } from "../utils/mediaUrl";
+
+const SCHEDULE_GROUP_ID = "horarios-das-missas";
+
+/**
+ * O horário de missas exibido na home e na página de missa presencial
+ * precisa refletir o que foi editado no admin (/admin/missa-presencial),
+ * não o texto estático legado (data/extracted.json). Antes desta correção
+ * os dois nunca eram sincronizados: o admin salvava em
+ * siteConfig/missaPresencial, mas a home continuava lendo apenas o
+ * arquivo estático, deixando a página pública desatualizada. Convertemos
+ * o HTML do grupo "Horários das missas" para o mesmo formato de linhas
+ * que os boxes de MassSchedule sempre esperaram, então os boxes (CSS,
+ * estrutura) não mudam — só a fonte do conteúdo.
+ */
+async function resolveHorarioMissas(fallback: HorarioMissas): Promise<HorarioMissas> {
+  try {
+    const config = await getMissaPresencialConfig();
+    const group = config.groups.find((g) => g.id === SCHEDULE_GROUP_ID && !g.hidden);
+    if (!group) {
+      return fallback;
+    }
+    const schedule = htmlToScheduleLines(group.contentHtml);
+    if (schedule.length === 0) {
+      return fallback;
+    }
+    return { title: group.title || fallback.title, schedule };
+  } catch (error) {
+    console.error("Falha ao buscar horário de missas administrável, usando legado:", error);
+    return fallback;
+  }
+}
 
 const router = Router();
 
@@ -80,6 +113,8 @@ router.get("/", async (_req, res) => {
     console.error("Falha ao buscar siteConfig/sobrePadres, usando fallback:", error);
     sobrePadres = fallbackAboutPriests(home.headings, home.paragraphs);
   }
+  const horarioMissas = await resolveHorarioMissas(home.horarioMissas);
+
   res.json({
     id: home.id,
     hero,
@@ -92,7 +127,7 @@ router.get("/", async (_req, res) => {
     headings: home.headings,
     paragraphs: home.paragraphs,
     sobrePadres,
-    horarioMissas: home.horarioMissas,
+    horarioMissas,
   });
 });
 

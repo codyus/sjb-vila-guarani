@@ -8,6 +8,7 @@ const staticRoutes = [
   "/pastorais",
   "/sacramentos",
   "/acontece-na-paroquia",
+  "/bazar-solidario",
   "/contato",
 ] as const;
 

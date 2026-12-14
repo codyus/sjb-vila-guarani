@@ -1,6 +1,7 @@
 import { getHome, getMenu, getMissaPresencial } from "@/lib/api";
 import { mapHomeContent } from "@/lib/mapHomeContent";
 import { mediaUrl } from "@/lib/media";
+import { siteName } from "@/lib/seo";
 import SiteHeader from "@/components/site-header/SiteHeader";
 import SiteFooter from "@/components/site-footer/SiteFooter";
 import PageHero from "@/components/page-hero/PageHero";
@@ -43,7 +44,14 @@ export default async function HomeView() {
             imageAlt="Fachada da Paróquia São João Batista da Vila Guarani"
             imagePosition="church"
             eyebrow={hero.subtitle}
-            title={hero.title}
+            // O H1 da home é sempre o nome oficial da paróquia (regra de
+            // SEO/acessibilidade: 1 H1 por página, com o nome da entidade).
+            // Antes usávamos hero.title, cujo fallback vinha de
+            // home.headings[0] ("Nossa paróquia") — mesmo texto do H2 da
+            // seção ParishIntro logo abaixo, duplicado. hero.title (campo
+            // editável em /admin/home-hero) deixa de alimentar o H1; o
+            // eyebrow/summary do hero continuam editáveis pelo admin.
+            title={siteName}
             summary={hero.summary}
           >
             {visibleCtas.map((cta, index) => (

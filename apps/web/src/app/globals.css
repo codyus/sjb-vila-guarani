@@ -27,6 +27,7 @@ html {
 }
 
 body {
+  min-width: 0;
   margin: 0;
   font-family: var(--font-open-sans), sans-serif;
   color: var(--color-text);

@@ -1,0 +1,88 @@
+name: Migrar mídia legada (manual)
+
+# Único jeito de rodar apps/api/scripts/migrate_post_external_media_to_gcs.ts
+# com credenciais reais: localmente o script falha por falta de
+# Application Default Credentials do Google Cloud, e o login interativo
+# (`gcloud auth application-default login`) não é viável fora de um
+# ambiente com browser. Aqui reusamos o MESMO padrão de autenticação via
+# Workload Identity Federation já usado em `deploy.yml` (sem gerar/baixar
+# nenhuma chave de service account).
+#
+# Sempre disparado manualmente (nunca em push/PR), com `execute=false`
+# por padrão (dry-run: só mostra o que faria, não grava nada). Só rode
+# com `execute=true` depois que o dono do projeto autorizar
+# explicitamente a execução real, separadamente da aprovação do código.
+on:
+  workflow_dispatch:
+    inputs:
+      execute:
+        description: "Gravação real (upload no bucket + reescrita no Firestore). Deixe 'false' para dry-run (padrão, seguro)."
+        type: boolean
+        default: false
+      limit:
+        description: "Limite opcional de posts a processar nesta execução (vazio = todos)."
+        type: string
+        default: ""
+      only:
+        description: "Lista opcional de slugs separados por vírgula, para rodar só nesses posts (vazio = todos)."
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write # necessário para o login via Workload Identity Federation (sem chave)
+
+concurrency:
+  group: migrate-legacy-media
+  cancel-in-progress: false # nunca cancela uma gravação real em andamento
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Instala dependências (monorepo)
+        run: npm ci
+
+      - name: Roda o script de migração (dry-run por padrão)
+        env:
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          FIREBASE_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+        run: |
+          ARGS=()
+          if [ "${{ inputs.execute }}" = "true" ]; then
+            ARGS+=(--execute)
+          fi
+          if [ -n "${{ inputs.limit }}" ]; then
+            ARGS+=(--limit=${{ inputs.limit }})
+          fi
+          if [ -n "${{ inputs.only }}" ]; then
+            ARGS+=(--only=${{ inputs.only }})
+          fi
+          echo "Rodando com args: ${ARGS[*]}"
+          npx tsx apps/api/scripts/migrate_post_external_media_to_gcs.ts "${ARGS[@]}"
+
+      - name: Publica os logs/índices gerados como artefato
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: migrate-legacy-media-logs
+          path: |
+            data/.migrate_external_media_*.json
+            data/.migrate_external_media_*.jsonl
+          if-no-files-found: ignore
+          retention-days: 30

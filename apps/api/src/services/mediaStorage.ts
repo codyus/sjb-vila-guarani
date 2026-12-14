@@ -93,6 +93,33 @@ export async function uploadAdminImage(params: {
 }
 
 /**
+ * Upload de um arquivo binário SEM nenhuma conversão (usado para vídeos e
+ * PDFs migrados do domínio legado, onde não faz sentido reprocessar como
+ * fizemos com imagens via `sharp`). Mantém o nome original sanitizado para
+ * facilitar auditoria/depuração, sob o prefixo `posts/legacy-media/`.
+ */
+export async function uploadRawMediaFile(params: {
+  buffer: Buffer;
+  contentType: string;
+  originalFileName: string;
+}): Promise<{ url: string; objectPath: string }> {
+  const bucket = storage.bucket(BUCKET_NAME);
+  const safeName = params.originalFileName
+    .normalize("NFKD")
+    .replace(/[^\w.-]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+  const objectPath = `posts/legacy-media/${safeName}`;
+
+  await bucket.file(objectPath).save(params.buffer, {
+    contentType: params.contentType,
+    metadata: { cacheControl: "public, max-age=31536000, immutable" },
+  });
+
+  return { url: `${MEDIA_BASE_URL}/${objectPath}`, objectPath };
+}
+
+/**
  * Apaga um arquivo do bucket a partir da URL pública salva no
  * Firestore/postContent (ex: `${MEDIA_BASE_URL}/posts/<uuid>.webp`).
  * Usada só pelo job de limpeza da lixeira (scripts/cleanup_trashed_posts.ts)

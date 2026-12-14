@@ -4,6 +4,7 @@
  * (saojoaobatistavilaguarani.com.br) é usada em nenhum lugar do projeto.
  */
 import { notFound } from "next/navigation";
+import { fixLegacyVideoPlaylists } from "./fixLegacyVideoPlaylists";
 import type {
   HomeData,
   MenuData,
@@ -73,7 +74,13 @@ export function getPosts(): Promise<PostSummary[]> {
   return apiFetch<PostSummary[]>("/api/posts");
 }
 
-export function getPostBySlug(slug: string, previewToken?: string): Promise<PostDetail | PostRedirect> {
+export async function getPostBySlug(slug: string, previewToken?: string): Promise<PostDetail | PostRedirect> {
   const query = previewToken ? `?preview=${encodeURIComponent(previewToken)}` : "";
-  return apiFetch<PostDetail | PostRedirect>(`/api/posts/${slug}${query}`);
+  const post = await apiFetch<PostDetail | PostRedirect>(`/api/posts/${slug}${query}`);
+  if ("redirect" in post) {
+    return post;
+  }
+  // Conteúdo legado do WordPress injeta a URL do vídeo via JS (wp-playlist-script),
+  // que nunca roda com dangerouslySetInnerHTML — normaliza para <source> real.
+  return { ...post, contentHtml: fixLegacyVideoPlaylists(post.contentHtml) };
 }

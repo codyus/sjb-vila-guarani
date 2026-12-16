@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { getMenu, getPastorais } from "@/lib/api";
 import SiteHeader from "@/components/site-header/SiteHeader";
 import SiteFooter from "@/components/site-footer/SiteFooter";
 import PageBanner from "@/components/page-banner/PageBanner";
 import PastoraisLayout from "./PastoraisLayout";
 import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
+import styles from "./pastorais.module.css";
 
 /**
  * Componente de servidor que busca a lista de pastorais na API própria e
@@ -33,6 +35,12 @@ export default async function PastoraisView() {
           showPattern={false}
         />
         <PastoraisLayout pastorais={pastorais} />
+        <p className={styles.relatedLinks}>
+          Conheça também o{" "}
+          <Link href="/bazar-solidario">Bazar Solidário</Link>, nossa ação de
+          partilha com a comunidade, e confira os horários da{" "}
+          <Link href="/missa-presencial">Missa Presencial</Link>.
+        </p>
       </main>
       <SiteFooter menu={menu} />
     </>

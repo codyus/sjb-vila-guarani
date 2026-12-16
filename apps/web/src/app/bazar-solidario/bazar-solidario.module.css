@@ -108,6 +108,19 @@
   }
 }
 
+.relatedLinks {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+  color: var(--color-text);
+  text-align: center;
+}
+
+.relatedLinks a {
+  text-decoration: underline;
+  font-weight: 600;
+}
+
 @media (max-width: 640px) {
   .intro {
     padding-left: 16px;

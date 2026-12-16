@@ -124,7 +124,7 @@ export default function AdminNoticiasPage() {
           {filteredPosts.map((post) => (
             <article key={post.id} className={styles.postRow}>
               <div className={styles.postThumb}>
-                {post.image ? <img src={post.image} alt="" /> : <span>sem foto</span>}
+                {post.image ? <img src={post.image} alt={`Foto de capa da notícia "${post.title}"`} /> : <span>sem foto</span>}
               </div>
               <div className={styles.postInfo}>
                 <h3>{post.title}</h3>

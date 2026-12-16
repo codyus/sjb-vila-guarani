@@ -391,7 +391,11 @@ export default function RichTextEditor({ value, token, onChange }: RichTextEdito
             {images.map((image) => (
               <div key={image.src} className={styles.imageGalleryItem}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={image.src} alt="" className={styles.imageGalleryThumb} />
+                <img
+                  src={image.src}
+                  alt="Miniatura de imagem inserida no conteúdo da notícia"
+                  className={styles.imageGalleryThumb}
+                />
                 <button
                   type="button"
                   className={styles.imageGalleryDelete}

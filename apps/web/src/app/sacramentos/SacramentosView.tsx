@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getMenu, getSacramentos } from "@/lib/api";
 import type { Sacramento } from "@/lib/types";
 import SiteHeader from "@/components/site-header/SiteHeader";
@@ -141,6 +142,13 @@ export default async function SacramentosView() {
             exigidos e como dar o primeiro passo para recebê-lo. Datas e turmas de
             preparação variam a cada ano: consulte a secretaria paroquial para o
             calendário atual.
+          </p>
+          <p>
+            Muitos sacramentos são celebrados durante a{" "}
+            <Link href="/missa-presencial">Missa Presencial</Link>: confira os
+            horários. E se você quer se aprofundar na vida da comunidade entre
+            uma preparação e outra, conheça também as nossas{" "}
+            <Link href="/pastorais">Pastorais e Movimentos</Link>.
           </p>
         </div>
         <div className={styles.grid}>

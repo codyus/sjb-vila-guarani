@@ -96,7 +96,7 @@ export default function LixeiraPage() {
           {trashed.map((post) => (
             <article key={post.id} className={styles.postRow}>
               <div className={styles.postThumb}>
-                {post.image ? <img src={post.image} alt="" /> : <span>sem foto</span>}
+                {post.image ? <img src={post.image} alt={`Foto de capa da notícia "${post.title}" (na lixeira)`} /> : <span>sem foto</span>}
               </div>
               <div className={styles.postInfo}>
                 <h3>{post.title}</h3>

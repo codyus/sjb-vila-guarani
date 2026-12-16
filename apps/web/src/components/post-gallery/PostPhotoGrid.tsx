@@ -31,6 +31,9 @@ export default function PostPhotoGrid() {
             onClick={() => openLightbox(realIndex)}
             aria-label={`Ampliar foto ${realIndex + 1}`}
           >
+            {/* alt vazio é intencional: o <button> pai já expõe o nome acessível
+                via aria-label ("Ampliar foto N"); duplicar a descrição na <Image>
+                faria leitores de tela anunciarem o mesmo texto duas vezes. */}
             <Image src={image} alt="" fill sizes="(max-width: 640px) 50vw, 240px" className={styles.image} />
           </button>
         );

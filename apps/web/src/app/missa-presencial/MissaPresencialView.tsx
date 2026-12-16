@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getHome, getMenu, getMissaPresencial } from "@/lib/api";
 import SiteHeader from "@/components/site-header/SiteHeader";
 import SiteFooter from "@/components/site-footer/SiteFooter";
@@ -5,6 +6,7 @@ import PhotoCarousel from "@/components/photo-carousel/PhotoCarousel";
 import MassSchedule from "@/components/mass-schedule/MassSchedule";
 import ChristmasHighlight from "@/components/christmas-highlight/ChristmasHighlight";
 import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
+import styles from "./missa-presencial.module.css";
 import EventSchema from "@/components/structured-data/EventSchema";
 
 export default async function MissaPresencialView() {
@@ -38,6 +40,13 @@ export default async function MissaPresencialView() {
           <ChristmasHighlight />
         </MassSchedule>
         <PhotoCarousel images={missaPresencial.images} />
+        <p className={styles.relatedLinks}>
+          Quer se preparar para receber um sacramento? Veja{" "}
+          <Link href="/sacramentos">Batismo, Primeira Eucaristia, Crisma,
+          Matrimônio e Confissão</Link>. Para conhecer os grupos e serviços da
+          nossa comunidade, visite também{" "}
+          <Link href="/pastorais">Pastorais e Movimentos</Link>.
+        </p>
       </main>
       <SiteFooter menu={menu} />
     </>

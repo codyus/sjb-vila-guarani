@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { getMenu } from "@/lib/api";
 import SiteHeader from "@/components/site-header/SiteHeader";
 import SiteFooter from "@/components/site-footer/SiteFooter";
@@ -97,6 +98,12 @@ export default async function BazarSolidarioView() {
             />
           </div>
         </div>
+        <p className={styles.relatedLinks}>
+          Quer se envolver em outras frentes da nossa comunidade? Conheça
+          nossas <Link href="/pastorais">Pastorais e Movimentos</Link> ou
+          confira os horários da <Link href="/missa-presencial">Missa
+          Presencial</Link>.
+        </p>
       </main>
       <SiteFooter menu={menu} />
     </>

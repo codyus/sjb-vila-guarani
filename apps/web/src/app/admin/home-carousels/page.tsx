@@ -359,7 +359,11 @@ export default function AdminHomeCarouselsPage() {
             <div className={styles.imageGrid}>
               {carousel.images.map((image, index) => (
                 <div className={`${styles.imageItem} ${image.hidden ? styles.imageHidden : ""}`} key={`${carousel.id}-img-${image.order}`}>
-                  <img className={styles.imagePreview} src={image.url} alt="" />
+                  <img
+                    className={styles.imagePreview}
+                    src={image.url}
+                    alt={`Imagem ${index + 1} do carrossel "${carousel.title || carousel.id}"`}
+                  />
                   <span className={styles.imageStatus}>{image.hidden ? "Oculta" : "Visível"}</span>
                   <div className={styles.imageOverlay}>
                     <button className={styles.iconButton} type="button" onClick={() => moveImage(carousel.id, index, "up")} disabled={index === 0} title="Mover para esquerda">

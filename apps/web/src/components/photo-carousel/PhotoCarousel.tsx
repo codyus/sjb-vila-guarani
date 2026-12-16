@@ -65,6 +65,7 @@ export default function PhotoCarousel({ title, subtitle, eventDates, images }: P
                 alt={`Foto da paróquia ${index + 1}`}
                 fill
                 loading="lazy"
+                quality={75}
                 sizes="(max-width: 600px) 220px, 340px"
               />
               <span className={styles.zoomHint} aria-hidden="true">
@@ -129,6 +130,8 @@ export default function PhotoCarousel({ title, subtitle, eventDates, images }: P
               src={images[lightboxIndex]}
               alt={`Foto ampliada ${lightboxIndex + 1} da paróquia`}
               fill
+              loading="lazy"
+              quality={80}
               sizes="90vw"
               className={styles.lightboxImage}
             />

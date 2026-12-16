@@ -33,8 +33,14 @@ export default function BannerSlider({ banners }: BannerSliderProps) {
               src={banner.image as string}
               alt={`Banner da paróquia ${banner.order}`}
               fill
+              // Só o 1º banner pode ser LCP (primeiro slide visível no
+              // load); os demais carregam lazy, sem prioridade. Removido
+              // `unoptimized`: o Next agora otimiza/redimensiona e converte
+              // para WebP on-the-fly via remotePatterns (ver next.config.js),
+              // em vez de servir o JPEG cru de até ~400 KiB do GCS.
               priority={index === 0}
-              unoptimized
+              loading={index === 0 ? undefined : "lazy"}
+              quality={75}
               sizes="100vw"
             />
           </div>
@@ -147,7 +153,7 @@ export default function BannerSlider({ banners }: BannerSliderProps) {
               src={activeSlide.image as string}
               alt={`Banner da paróquia ${activeSlide.order} ampliado`}
               fill
-              unoptimized
+              quality={80}
               sizes="90vw"
               className={styles.lightboxImage}
             />

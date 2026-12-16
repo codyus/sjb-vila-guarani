@@ -32,12 +32,16 @@
 .cardTitle {
   font-size: 16px;
   font-weight: 700;
-  color: var(--color-accent);
+  /* Darkened from var(--color-accent) #20c7ca (contrast 2.08:1 on
+     white) to meet WCAG AA 4.5:1 for normal text (now ~5.33:1). */
+  color: #137779;
 }
 
 .cardHint {
   font-size: 13px;
-  color: var(--color-text-muted);
+  /* Darkened from var(--color-text-muted) #9fa0a3 (contrast 2.61:1 on
+     white) to meet WCAG AA 4.5:1 for normal text (now ~5.58:1). */
+  color: rgb(103, 104, 105);
 }
 
 /* Modal: visualização ampliada da programação, com opção de salvar. */

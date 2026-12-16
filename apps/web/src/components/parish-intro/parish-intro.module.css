@@ -14,7 +14,9 @@
 }
 
 .paragraph {
-  color: rgb(159, 160, 163);
+  /* Darkened from rgb(159, 160, 163) (contrast 2.61:1 on white) to
+     meet WCAG AA 4.5:1 for normal text (now ~5.58:1). */
+  color: rgb(103, 104, 105);
   font-size: 15px;
   line-height: 1.8;
   margin-bottom: 12px;

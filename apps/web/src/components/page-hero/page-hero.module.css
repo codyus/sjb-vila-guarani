@@ -92,12 +92,16 @@
   text-transform: uppercase;
   text-decoration: none;
   color: #ffffff;
-  background-color: var(--color-accent);
+  /* Darkened from var(--color-accent) #20c7ca to meet WCAG AA 4.5:1 for
+     white text (contrast was 2.08:1, now ~5.33:1). */
+  background-color: #137779;
   transition: background-color 0.2s ease;
 }
 
 .ctaPrimary:hover {
-  background-color: var(--color-accent-hover);
+  /* Darkened from var(--color-accent-hover) #189799 (contrast 3.54:1)
+     to keep the hover state passing AA as well (~5.78:1). */
+  background-color: #127172;
 }
 
 .ctaSecondary {

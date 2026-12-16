@@ -4,6 +4,7 @@ import SiteHeader from "@/components/site-header/SiteHeader";
 import SiteFooter from "@/components/site-footer/SiteFooter";
 import PageBanner from "@/components/page-banner/PageBanner";
 import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
+import FAQSchema, { FAQItem } from "@/components/structured-data/FAQSchema";
 import SacramentosCtaLinks from "./SacramentosCtaLinks";
 import styles from "./sacramentos.module.css";
 
@@ -121,9 +122,31 @@ export default async function SacramentosView() {
     { name: "Sacramentos", item: "/sacramentos" },
   ];
 
+  /**
+   * Perguntas/respostas montadas a partir do conteúdo real já exibido na
+   * página: cada sacramento já tem uma descrição ("O que é") e uma lista de
+   * requisitos ("Quais documentos") renderizadas acima; aqui só reaproveitamos
+   * esse mesmo texto, sem criar conteúdo novo, mais a pergunta sobre como se
+   * inscrever (parágrafo do CTA logo abaixo dos cards).
+   */
+  const faqItems: FAQItem[] = [
+    ...sacramentos.flatMap((sacramento): FAQItem[] => [
+      { question: `O que é o sacramento de ${sacramento.nome}?`, answer: sacramento.descricao },
+      {
+        question: `Quais documentos/requisitos são geralmente exigidos para ${sacramento.nome}?`,
+        answer: sacramento.requisitos.join("; "),
+      },
+    ]),
+    {
+      question: "Como se inscrever para um sacramento?",
+      answer: `Para agendar ou tirar dúvidas sobre qualquer sacramento, fale com a secretaria paroquial pelo telefone ${menu.topBar.phone} ou WhatsApp ${menu.topBar.whatsapp}, ou compareça pessoalmente em ${menu.topBar.address}.`,
+    },
+  ];
+
   return (
     <>
       <BreadcrumbSchema items={breadcrumbs} />
+      <FAQSchema items={faqItems} />
       <SiteHeader menu={menu} />
       <main>
         <PageBanner

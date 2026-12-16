@@ -5,6 +5,7 @@ import PhotoCarousel from "@/components/photo-carousel/PhotoCarousel";
 import MassSchedule from "@/components/mass-schedule/MassSchedule";
 import ChristmasHighlight from "@/components/christmas-highlight/ChristmasHighlight";
 import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
+import EventSchema from "@/components/structured-data/EventSchema";
 
 export default async function MissaPresencialView() {
   const [menu, home, missaPresencial] = await Promise.all([
@@ -21,6 +22,11 @@ export default async function MissaPresencialView() {
   return (
     <>
       <BreadcrumbSchema items={breadcrumbs} />
+      <EventSchema
+        schedule={home.horarioMissas?.schedule ?? []}
+        menu={menu}
+        pathname="/missa-presencial"
+      />
       <SiteHeader menu={menu} />
       <main>
         <MassSchedule

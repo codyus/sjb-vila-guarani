@@ -13,8 +13,15 @@ const staticRoutes = [
 ] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Build-time fallback: static routes have no per-page publish/edit date,
+  // so use the current build/deploy time to guarantee lastModified is never
+  // undefined (was previously omitted entirely, leaving these 7 URLs with
+  // no <lastmod> in the generated sitemap.xml).
+  const buildDate = new Date();
+
   const staticEntries = staticRoutes.map((pathname) => ({
     url: canonicalUrl(pathname),
+    lastModified: buildDate,
     changeFrequency: pathname === "/" ? ("weekly" as const) : ("monthly" as const),
     priority: pathname === "/" ? 1 : 0.7,
   }));
@@ -25,7 +32,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...staticEntries,
       ...posts.map((post) => ({
         url: canonicalUrl(`/acontece-na-paroquia/${post.slug}`),
-        lastModified: post.dateISO,
+        // post.dateISO is `string | null`; fall back to build date so a
+        // post without a publish date doesn't drop its lastmod either.
+        lastModified: post.dateISO ?? buildDate,
         changeFrequency: "monthly" as const,
         priority: 0.7,
       })),

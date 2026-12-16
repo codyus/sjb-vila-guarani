@@ -34,8 +34,8 @@ export default function PageHero({
         alt={imageAlt}
         fill
         priority
+        quality={80}
         sizes="100vw"
-        unoptimized
         className={`${styles.image} ${imagePosition === "cross" ? styles.imageCross : ""} ${imagePosition === "church" ? styles.imageChurch : ""}`}
       />
       <div className={styles.overlay} />

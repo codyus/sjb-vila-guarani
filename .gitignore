@@ -45,3 +45,12 @@ apps/web/test-results/
 apps/web/playwright-report/
 apps/web/blob-report/
 
+# Logs do Firebase Emulator Suite (apps/api/tests, rodado via
+# `npm run test` -> firebase emulators:exec) e do firebase.json
+# na raiz — gerados localmente a cada execução, nunca versionados.
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+apps/api/firestore-debug.log
+apps/api/firebase-debug.log
+

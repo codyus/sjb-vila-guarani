@@ -22,6 +22,8 @@ import adminPastoraisRouter from "./routes/adminPastorais";
 import adminMissaPresencialRouter from "./routes/adminMissaPresencial";
 import sacramentosRouter from "./routes/sacramentos";
 import adminSacramentosRouter from "./routes/adminSacramentos";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { createParishMcpServer } from "./mcp/server";
 
 const app = express();
 
@@ -30,6 +32,39 @@ app.use(express.json());
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
+});
+
+// Servidor MCP (Model Context Protocol) somente leitura, expondo o
+// mesmo conteúdo público já servido pelas rotas /api/* abaixo (menu,
+// missa presencial, notícias, pastorais, sacramentos) para agentes de
+// IA. Transporte Streamable HTTP em modo stateless: cada requisição
+// cria seu próprio McpServer/transport, sem sessão nem autenticação —
+// não há nenhuma rota de escrita/admin exposta via MCP.
+app.post("/mcp", async (req, res) => {
+  const server = createParishMcpServer();
+  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+  res.on("close", () => {
+    transport.close();
+    server.close();
+  });
+  await server.connect(transport);
+  await transport.handleRequest(req, res, req.body);
+});
+
+app.get("/mcp", (_req, res) => {
+  res.status(405).json({
+    jsonrpc: "2.0",
+    error: { code: -32000, message: "Method not allowed." },
+    id: null,
+  });
+});
+
+app.delete("/mcp", (_req, res) => {
+  res.status(405).json({
+    jsonrpc: "2.0",
+    error: { code: -32000, message: "Method not allowed." },
+    id: null,
+  });
 });
 
 app.use("/api/home", homeRouter);

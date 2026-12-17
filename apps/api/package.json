@@ -8,7 +8,9 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "firebase emulators:exec --project paroquia-sbj-vila-guarani --only auth,firestore \"vitest run\"",
+    "test:watch": "FIRESTORE_EMULATOR_HOST=127.0.0.1:8180 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9199 vitest"
   },
   "dependencies": {
     "@google-analytics/data": "^5.1.0",
@@ -16,7 +18,7 @@
     "@google-cloud/storage": "^7.22.0",
     "cors": "^2.8.5",
     "express": "^4.21.2",
-    "firebase-admin": "^13.10.0",
+    "firebase-admin": "^14.7.0",
     "multer": "^2.5.0",
     "sharp": "^0.35.6",
     "uuid": "^14.0.3"
@@ -25,9 +27,10 @@
     "@types/cors": "^2.8.17",
     "@types/express": "^4.17.21",
     "@types/multer": "^2.3.0",
-    "@types/node": "^20.14.0",
+    "@types/node": "^22.10.0",
     "@types/uuid": "^10.0.0",
     "tsx": "^4.19.2",
-    "typescript": "^5.6.3"
+    "typescript": "^5.6.3",
+    "vitest": "^5.1.2"
   }
 }

@@ -33,3 +33,8 @@ env:
     availability:
       - BUILD
       - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    value: "1:451336205960:web:5a8e1a6c64101d0aa9113d"
+    availability:
+      - BUILD
+      - RUNTIME

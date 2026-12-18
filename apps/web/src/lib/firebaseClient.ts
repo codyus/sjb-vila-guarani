@@ -25,6 +25,8 @@ function getFirebaseApp(): FirebaseApp {
     authDomain:
       process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ?? "paroquia-sbj-vila-guarani.firebaseapp.com",
     projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ?? "paroquia-sbj-vila-guarani",
+    appId:
+      process.env.NEXT_PUBLIC_FIREBASE_APP_ID ?? "1:451336205960:web:5a8e1a6c64101d0aa9113d",
   });
 }
 
@@ -54,7 +56,14 @@ let cachedPerformance: FirebasePerformance | null = null;
 export function getFirebasePerformance(): FirebasePerformance | null {
   if (typeof window === "undefined") return null;
   if (!cachedPerformance) {
-    cachedPerformance = getPerformance(getFirebaseApp());
+    try {
+      cachedPerformance = getPerformance(getFirebaseApp());
+    } catch (error) {
+      // Nunca deixar uma falha de SDK secundário (Performance/Installations)
+      // derrubar a aplicação inteira. Loga e segue sem instrumentação.
+      console.error("Falha ao inicializar Firebase Performance Monitoring:", error);
+      return null;
+    }
   }
   return cachedPerformance;
 }

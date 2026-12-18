@@ -6,6 +6,7 @@ import {
   GoogleTagManagerScript,
   GoogleTagManagerNoscript,
 } from "@/components/analytics/GoogleTagManager";
+import { FirebasePerformanceInit } from "@/components/analytics/FirebasePerformanceInit";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <GoogleTagManagerNoscript />
+        <FirebasePerformanceInit />
         {children}
       </body>
     </html>

@@ -2,6 +2,7 @@
 
 import { getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, type Auth } from "firebase/auth";
+import { getPerformance, type FirebasePerformance } from "firebase/performance";
 
 /**
  * Config pública do Firebase (apiKey aqui NÃO é segredo — é o
@@ -38,4 +39,22 @@ export function getFirebaseAuth(): Auth {
 
 export function createGoogleProvider(): GoogleAuthProvider {
   return new GoogleAuthProvider();
+}
+
+let cachedPerformance: FirebasePerformance | null = null;
+
+/**
+ * Inicializa o Firebase Performance Monitoring reaproveitando a mesma
+ * app do `getFirebaseApp()` acima (sem duplicar config). Estritamente
+ * client-side: `getPerformance()` depende de APIs do navegador (window,
+ * PerformanceObserver) que não existem durante SSR/build do Next.js, e
+ * chamá-la no servidor quebraria a geração estática. Por isso o guard
+ * de `typeof window` e o cache para não inicializar mais de uma vez.
+ */
+export function getFirebasePerformance(): FirebasePerformance | null {
+  if (typeof window === "undefined") return null;
+  if (!cachedPerformance) {
+    cachedPerformance = getPerformance(getFirebaseApp());
+  }
+  return cachedPerformance;
 }

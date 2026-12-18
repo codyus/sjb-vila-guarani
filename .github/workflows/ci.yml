@@ -1,0 +1,91 @@
+name: CI
+
+# Roda em toda PR que mexe no frontend: builda a app (`next build`), sobe a
+# build de produção localmente (`next start`) e roda testes e2e de "fumaça"
+# contra ela.
+#
+# Criado após o incidente de produção de 2026-12-18 (PR #132): a PR #131
+# (Firebase Performance Monitoring) foi aprovada e auto-mergeada/deployada
+# sem nenhum teste automatizado rodar antes — o crash client-side (SDK do
+# Firebase derrubando o root layout) só foi descoberto pelos usuários em
+# produção. Este workflow existe para que esse tipo de regressão (qualquer
+# SDK/script client-side que quebre o boot da aplicação) falhe a PR antes
+# de chegar perto de um merge/deploy.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/ci.yml"
+
+jobs:
+  frontend-boot-smoke:
+    runs-on: ubuntu-latest
+    env:
+      # Mesmos valores públicos (não-secretos) usados em apps/web/apphosting.yaml.
+      # Chaves client-side do Firebase Web são públicas por design (ficam
+      # expostas no bundle JS do navegador); não há risco em mantê-las aqui.
+      NEXT_PUBLIC_SITE_URL: https://saojoaobatistavilaguarani.com.br
+      NEXT_PUBLIC_API_URL: https://sjb-vila-guarani-api-451336205960.southamerica-east1.run.app
+      API_URL: https://sjb-vila-guarani-api-451336205960.southamerica-east1.run.app
+      NEXT_PUBLIC_FIREBASE_API_KEY: AIzaSyCNq1rpA8BKOL6tbmxAOAKnhBYM-gyBdRY
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: paroquia-sbj-vila-guarani.firebaseapp.com
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: paroquia-sbj-vila-guarani
+      NEXT_PUBLIC_FIREBASE_APP_ID: "1:451336205960:web:5a8e1a6c64101d0aa9113d"
+      PORT: "8080"
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Instala dependências do monorepo
+        run: npm install
+
+      - name: Instala o Chromium do Playwright
+        working-directory: apps/web
+        run: npx playwright install --with-deps chromium
+
+      - name: Builda a app (produção)
+        working-directory: apps/web
+        run: npm run build
+
+      - name: Sobe a build e roda o smoke test e2e de boot do frontend
+        working-directory: apps/web
+        run: |
+          npm run start &
+          SERVER_PID=$!
+
+          ready=""
+          for i in $(seq 1 30); do
+            if curl -sf "http://localhost:${PORT}" > /dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+
+          if [ -z "$ready" ]; then
+            echo "Servidor (next start) não respondeu em tempo hábil" >&2
+            kill "$SERVER_PID" 2>/dev/null || true
+            exit 1
+          fi
+
+          set +e
+          npx playwright test e2e/frontend-boot-smoke.spec.ts
+          EXIT_CODE=$?
+          set -e
+
+          kill "$SERVER_PID" 2>/dev/null || true
+          exit $EXIT_CODE
+        env:
+          E2E_SMOKE_BASE_URL: http://localhost:8080
+
+      - name: Upload do relatório do Playwright (em caso de falha)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+          retention-days: 7

@@ -15,7 +15,13 @@ import { getFirebasePerformance } from "@/lib/firebaseClient";
  */
 export function FirebasePerformanceInit(): null {
   useEffect(() => {
-    getFirebasePerformance();
+    try {
+      getFirebasePerformance();
+    } catch (error) {
+      // Defesa extra: mesmo se getFirebasePerformance() lançar por algum
+      // motivo inesperado, isso nunca pode derrubar o root layout.
+      console.error("FirebasePerformanceInit falhou:", error);
+    }
   }, []);
 
   return null;

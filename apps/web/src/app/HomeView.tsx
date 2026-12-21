@@ -67,17 +67,11 @@ export default async function HomeView() {
         )}
         <BannerSlider banners={home.banners} />
         <ParishIntro title={content.intro.title} paragraphs={[content.intro.text]} />
-        {home.carousels.map((carousel, index) => (
-          <PhotoCarousel
-            key={carousel.id}
-            title={carousel.title || (index === 0 ? content.gallery.title : undefined)}
-            subtitle={carousel.subtitle || undefined}
-            eventDates={index === 0 ? content.gallery.eventDates : undefined}
-            images={carousel.images}
-          />
-        ))}
+        {/* Título fixo: "Sobre o Pároco" substitui o conteúdo editável
+            (content.priests.title / home.sobrePadres.title), a pedido
+            explícito do usuário na reordenação da home de 21/12/2026. */}
         <PriestsSection
-          title={content.priests.title}
+          title="Sobre o Pároco"
           subtitle={content.priests.subtitle}
           bio={content.priests.bio}
           imageUrl={home.sobrePadres?.imageUrl.startsWith("http") ? home.sobrePadres.imageUrl : mediaUrl(home.sobrePadres?.imageUrl ?? "home/padres-sjb.jpg")}
@@ -89,6 +83,15 @@ export default async function HomeView() {
         >
           <ChristmasHighlight />
         </MassSchedule>
+        {home.carousels.map((carousel, index) => (
+          <PhotoCarousel
+            key={carousel.id}
+            title={carousel.title || (index === 0 ? content.gallery.title : undefined)}
+            subtitle={carousel.subtitle || undefined}
+            eventDates={index === 0 ? content.gallery.eventDates : undefined}
+            images={carousel.images}
+          />
+        ))}
       </main>
       <SiteFooter menu={menu} copyright={content.footer.copyright} />
     </>

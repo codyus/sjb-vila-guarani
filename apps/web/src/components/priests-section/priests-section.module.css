@@ -18,12 +18,13 @@
 
 .textBox {
   position: absolute;
-  right: 5%;
+  left: 50%;
   bottom: 7%;
-  width: 300px;
-  max-width: 40%;
+  width: 80%;
+  max-width: 80%;
+  transform: translateX(-50%);
   box-sizing: border-box;
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.76);
   backdrop-filter: blur(3px);
   border-radius: 14px;
   padding: 20px 22px;
@@ -34,7 +35,7 @@
 
 .title {
   font-family: var(--font-playfair), serif;
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 700;
   text-transform: none;
   color: var(--color-primary-dark);
@@ -42,7 +43,7 @@
 }
 
 .subtitle {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--color-primary);
   margin-bottom: 10px;

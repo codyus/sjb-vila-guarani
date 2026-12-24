@@ -26,7 +26,7 @@ function buildLlmsTxt(): string {
     "## Páginas principais",
     "",
     `- [Início](${canonicalUrl("/")}): apresentação da paróquia, horário de missas e padres responsáveis.`,
-    `- [Missa Presencial](${canonicalUrl("/missa-presencial")}): horários completos das missas de segunda a domingo e da Adoração ao Santíssimo.`,
+    `- [Missa](${canonicalUrl("/missa")}): horários completos das missas de segunda a domingo e da Adoração ao Santíssimo.`,
     `- [Sacramentos](${canonicalUrl("/sacramentos")}): Batismo, Primeira Eucaristia, Crisma, Matrimônio e Confissão — o que é cada sacramento, requisitos e como se inscrever.`,
     `- [Pastorais](${canonicalUrl("/pastorais")}): lista das pastorais e movimentos da comunidade (Ação Social, Catequese, Pastoral do Batismo, Pastoral da Criança, Legião de Maria, RCC, Bazar Solidário, entre outras).`,
     `- [Acontece na Paróquia](${canonicalUrl("/acontece-na-paroquia")}): notícias e eventos da comunidade.`,

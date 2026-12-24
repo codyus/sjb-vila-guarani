@@ -26,7 +26,7 @@ const BASE_URL = process.env.E2E_SMOKE_BASE_URL ?? "http://localhost:8080";
 // Páginas centrais: todas passam pelo root layout compartilhado (onde
 // vivem os SDKs de analytics/performance) e são rotas públicas estáticas,
 // sem depender de dados dinâmicos/seed específicos de ambiente.
-const PAGES_TO_CHECK = ["/", "/pastorais", "/sacramentos", "/missa-presencial", "/bazar-solidario"];
+const PAGES_TO_CHECK = ["/", "/pastorais", "/sacramentos", "/missa", "/bazar-solidario"];
 
 for (const path of PAGES_TO_CHECK) {
   test(`página ${path} carrega sem erro de boot no navegador`, async ({ page }) => {

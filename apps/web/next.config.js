@@ -6,6 +6,18 @@ const apiProtocol = new URL(apiUrl).protocol.replace(":", "");
 
 const nextConfig = {
   reactStrictMode: true,
+  async redirects() {
+    return [
+      {
+        // URL antiga /missa-presencial renomeada para /missa (pedido do
+        // Alexandre, 21/12/2026). Redirect permanente preserva SEO/links
+        // externos já indexados.
+        source: "/missa-presencial",
+        destination: "/missa",
+        permanent: true,
+      },
+    ];
+  },
   images: {
     // Dados da API continuam vindo só do back-end próprio (nunca do
     // domínio antigo saojoaobatistavilaguarani.com.br). Mídia (fotos,

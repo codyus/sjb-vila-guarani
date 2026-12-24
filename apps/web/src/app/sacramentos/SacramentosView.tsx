@@ -168,7 +168,7 @@ export default async function SacramentosView() {
           </p>
           <p>
             Muitos sacramentos são celebrados durante a{" "}
-            <Link href="/missa-presencial">Missa Presencial</Link>: confira os
+            <Link href="/missa">Missa</Link>: confira os
             horários. E se você quer se aprofundar na vida da comunidade entre
             uma preparação e outra, conheça também as nossas{" "}
             <Link href="/pastorais">Pastorais e Movimentos</Link>.

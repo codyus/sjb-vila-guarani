@@ -39,7 +39,7 @@ export default async function PastoraisView() {
           Conheça também o{" "}
           <Link href="/bazar-solidario">Bazar Solidário</Link>, nossa ação de
           partilha com a comunidade, e confira os horários da{" "}
-          <Link href="/missa-presencial">Missa Presencial</Link>.
+          <Link href="/missa">Missa</Link>.
         </p>
       </main>
       <SiteFooter menu={menu} />

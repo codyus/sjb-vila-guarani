@@ -10,8 +10,11 @@
 
 .sidebar {
   position: sticky;
-  top: 24px;
-  max-height: calc(100vh - 48px);
+  /* Antes era "top: 24px" fixo, menor que a altura do header sticky
+     (--site-header-height, calculado dinamicamente em SiteHeader.tsx),
+     então o header ficava por cima da busca ao rolar a página. */
+  top: calc(var(--site-header-height, 100px) + 24px);
+  max-height: calc(100vh - var(--site-header-height, 100px) - 48px);
   overflow-y: auto;
   border-right: 1px solid #ececec;
   padding-right: 16px;

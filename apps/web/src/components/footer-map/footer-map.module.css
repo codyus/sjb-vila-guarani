@@ -26,6 +26,9 @@
   display: inline-block;
   margin-top: 8px;
   font-size: 13px;
-  color: var(--color-accent);
+  /* rgb(210, 195, 195): mesma cor dos demais links do footer, com
+     contraste 4.74:1 sobre o fundo rgb(120, 64, 63) — passa WCAG AA
+     (var(--color-accent) anterior dava só 3.87:1). */
+  color: rgb(210, 195, 195);
   text-decoration: underline;
 }

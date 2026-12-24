@@ -71,3 +71,17 @@
 .timeDescription {
   font-weight: 400;
 }
+
+.groupHeader {
+  grid-column: 1 / -1;
+  font-family: var(--font-playfair), serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: left;
+  margin: 16px 0 -4px;
+}
+
+.groupHeader:first-child {
+  margin-top: 0;
+}

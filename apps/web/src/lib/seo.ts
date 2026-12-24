@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { mediaUrl } from "@/lib/media";
 
 // Production custom domain. NEXT_PUBLIC_SITE_URL/SITE_URL take precedence when
 // set (see getSiteUrl below); this is only the last-resort fallback and must
@@ -53,14 +54,17 @@ interface PageMetadataOptions {
 export function pageMetadata(pathname: string, options?: PageMetadataOptions): Metadata {
   const title = options?.title ?? siteName;
   const description = options?.description ?? siteDescription;
-  const image = options?.image;
+  // Fallback para og:image/twitter:image: sem isso, páginas que não
+  // passam "image" explicitamente (ex.: home) ficam sem preview ao
+  // compartilhar em redes sociais/WhatsApp.
+  const image = options?.image ?? mediaUrl("site/logo-sjb-header.jpg");
   const openGraph = {
     type: "website" as const,
     url: canonicalUrl(pathname),
     title,
     description,
     siteName,
-    ...(image ? { images: [{ url: image, alt: title }] } : {}),
+    images: [{ url: image, alt: title }],
   };
 
   return {
@@ -69,10 +73,10 @@ export function pageMetadata(pathname: string, options?: PageMetadataOptions): M
     description,
     openGraph,
     twitter: {
-      card: image ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title,
       description,
-      ...(image ? { images: [image] } : {}),
+      images: [image],
     },
   };
 }

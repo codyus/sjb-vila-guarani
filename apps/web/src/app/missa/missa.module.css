@@ -7,4 +7,7 @@
 .subtitle { margin: 0 0 16px; color: #635c56; font-weight: 600; }
 .relatedLinks { max-width: 1100px; margin: 0 auto; padding: 0 24px 48px; color: #635c56; }
 .relatedLinks a { text-decoration: underline; font-weight: 600; }
-@media (max-width: 640px) { .header, .groups { padding-left: 16px; padding-right: 16px; } .header { padding-top: 32px; } .groups { grid-template-columns: 1fr; } .relatedLinks { padding-left: 16px; padding-right: 16px; } }
+.extraInfoBlock { max-width: 1100px; margin: 0 auto 32px; padding: 0 24px; color: #635c56; }
+.extraInfoBlock h2 { margin: 0 0 8px; color: var(--color-primary); font-size: 1.45rem; }
+.extraInfoSubtitle { margin: 0 0 12px; font-weight: 600; }
+@media (max-width: 640px) { .header, .groups { padding-left: 16px; padding-right: 16px; } .header { padding-top: 32px; } .groups { grid-template-columns: 1fr; } .relatedLinks { padding-left: 16px; padding-right: 16px; } .extraInfoBlock { padding-left: 16px; padding-right: 16px; } }

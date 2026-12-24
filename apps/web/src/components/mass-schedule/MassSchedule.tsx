@@ -3,6 +3,13 @@ import styles from "./mass-schedule.module.css";
 import { splitScheduleLine } from "@/lib/splitScheduleLine";
 import ScheduleTime from "./ScheduleTime";
 
+// Linhas de `schedule` com este texto exato (sem horário) são cabeçalhos de
+// grupo, não um card de dia/horário — convenção definida no admin a partir
+// de dez/2026 (issue #144): um parágrafo com apenas um <b>título</b> em
+// negrito, sem texto depois, vira uma dessas linhas (ver
+// `htmlToScheduleLines` em apps/api/src/services/scheduleHtml.ts).
+const GROUP_HEADERS = new Set(["Durante a semana", "Finais de semana"]);
+
 interface MassScheduleProps {
   title?: string;
   description?: string;
@@ -37,6 +44,14 @@ export default function MassSchedule({
       {description && <p className={styles.description}>{description}</p>}
       <div className={styles.grid}>
         {schedule.map((line, index) => {
+          const trimmedLine = line.trim();
+          if (GROUP_HEADERS.has(trimmedLine)) {
+            return (
+              <h3 className={styles.groupHeader} key={index}>
+                {trimmedLine}
+              </h3>
+            );
+          }
           const { day, time, weekdayLabel } = splitScheduleLine(line);
           return (
             <div className={styles.card} key={index}>

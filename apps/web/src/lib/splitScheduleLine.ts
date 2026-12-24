@@ -34,6 +34,14 @@ export function splitScheduleLine(line: string): ScheduleLine {
     }
   }
 
+  // Formato novo (dez/2026): "Dia: horário(s)", ex: "Sábado: 17h" ou
+  // "Terça a sexta-feira: 19h". Checado antes do formato legado "Dia às
+  // horário" porque as linhas atuais não usam mais "às".
+  const colonMatch = normalizedLine.match(/^([^:]+):\s*(.+)$/);
+  if (colonMatch) {
+    return { day: colonMatch[1].trim(), time: colonMatch[2].trim() };
+  }
+
   const match = normalizedLine.match(/^(.+?)\s+([Àà]s\s.+)$/);
   if (!match) {
     return { day: null, time: normalizedLine };

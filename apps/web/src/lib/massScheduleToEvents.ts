@@ -21,6 +21,16 @@ export interface MassScheduleEvent {
 
 const DAY_OF_WEEK_BASE = "https://schema.org/";
 
+const WEEKDAY_ORDER = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+
 const ORDINAL_TO_DAY: Record<string, string> = {
   "2": "Monday",
   "3": "Tuesday",
@@ -64,6 +74,37 @@ function extractKeywordDays(text: string): string[] {
 }
 
 /**
+ * Reconhece intervalos escritos por extenso, ex: "Terça a sexta-feira"
+ * (issue #144 — antes o conteúdo listava cada dia com ordinal "3° Feira –
+ * 4° Feira – ...", capturado por `extractOrdinalDays`; o texto novo só
+ * cita o primeiro e o último dia do intervalo). Sem isso, dias no meio do
+ * intervalo (quarta e quinta, no exemplo) ficariam de fora dos dados
+ * estruturados do evento.
+ */
+function extractWeekdayRange(text: string): string[] {
+  const dayAlternation = KEYWORD_TO_DAY.map(({ pattern }) => pattern.source).join("|");
+  const rangeRegex = new RegExp(
+    `(${dayAlternation})[^a-zà-ú]+a[^a-zà-ú]+(${dayAlternation})`,
+    "i",
+  );
+  const rangeMatch = text.match(rangeRegex);
+  if (!rangeMatch) {
+    return [];
+  }
+  const startDay = KEYWORD_TO_DAY.find(({ pattern }) => pattern.test(rangeMatch[1]))?.day;
+  const endDay = KEYWORD_TO_DAY.find(({ pattern }) => pattern.test(rangeMatch[2]))?.day;
+  if (!startDay || !endDay) {
+    return [];
+  }
+  const startIndex = WEEKDAY_ORDER.indexOf(startDay);
+  const endIndex = WEEKDAY_ORDER.indexOf(endDay);
+  if (startIndex === -1 || endIndex === -1 || endIndex < startIndex) {
+    return [];
+  }
+  return WEEKDAY_ORDER.slice(startIndex, endIndex + 1);
+}
+
+/**
  * Deriva os dias da semana (schema.org) a partir da linha original completa
  * (não apenas do rótulo de dia já separado pela UI), porque o padrão
  * "Durante a Semana 3° Feira – 4° Feira ..." só tem os ordinais "N° Feira"
@@ -71,6 +112,10 @@ function extractKeywordDays(text: string): string[] {
  * feira") e perderia o ordinal de cada dia individual.
  */
 function resolveDayOfWeek(rawLine: string): string[] {
+  const rangeDays = extractWeekdayRange(rawLine);
+  if (rangeDays.length > 0) {
+    return rangeDays.map((day) => `${DAY_OF_WEEK_BASE}${day}`);
+  }
   const ordinalDays = extractOrdinalDays(rawLine);
   if (ordinalDays.length > 0) {
     return ordinalDays.map((day) => `${DAY_OF_WEEK_BASE}${day}`);

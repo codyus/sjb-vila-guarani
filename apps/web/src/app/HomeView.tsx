@@ -65,7 +65,6 @@ export default async function HomeView() {
             ))}
           </PageHero>
         )}
-        <BannerSlider banners={home.banners} />
         <ParishIntro title={content.intro.title} paragraphs={[content.intro.text]} />
         {/* Título fixo: "Sobre o Pároco" substitui o conteúdo editável
             (content.priests.title / home.sobrePadres.title), a pedido
@@ -83,6 +82,11 @@ export default async function HomeView() {
         >
           <ChristmasHighlight />
         </MassSchedule>
+        {/* Carrossel de banners movido para depois de "Missa" (issue #139,
+            pedido do Alexandre 24/12/2026): ordem final = Hero, Nossa
+            paróquia, Sobre o Pároco, Missa, carrossel de banners, Festa do
+            Padroeiro, rodapé. */}
+        <BannerSlider banners={home.banners} />
         {home.carousels.map((carousel, index) => (
           <PhotoCarousel
             key={carousel.id}

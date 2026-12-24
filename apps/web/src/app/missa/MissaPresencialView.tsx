@@ -39,6 +39,17 @@ export default async function MissaPresencialView() {
         >
           <ChristmasHighlight />
         </MassSchedule>
+        {missaPresencial.groups
+          ?.filter((group) => !group.hidden && group.id !== "horarios-das-missas")
+          .sort((a, b) => a.order - b.order)
+          .map((group) => (
+            <section key={group.id} className={styles.extraInfoBlock}>
+              <h2>{group.title}</h2>
+              {group.subtitle && <p className={styles.extraInfoSubtitle}>{group.subtitle}</p>}
+              {/* eslint-disable-next-line react/no-danger */}
+              <div dangerouslySetInnerHTML={{ __html: group.contentHtml }} />
+            </section>
+          ))}
         <PhotoCarousel images={missaPresencial.images} />
         <p className={styles.relatedLinks}>
           Quer se preparar para receber um sacramento? Veja{" "}

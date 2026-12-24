@@ -1,33 +1,42 @@
 .wrapper {
   background-color: #f3ece9;
+  padding: 48px 20px;
 }
 
 .frame {
   position: relative;
   max-width: 1100px;
   margin: 0 auto;
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--font-montserrat), sans-serif;
+}
+
+.photoWrap {
+  position: relative;
+  z-index: 1;
+  width: 62%;
 }
 
 .photo {
   display: block;
   width: 100%;
-  height: auto;
+  height: 340px;
+  object-fit: cover;
+  border-radius: 10px;
 }
 
 .textBox {
-  position: absolute;
-  left: 50%;
-  bottom: 7%;
-  width: 80%;
-  max-width: 80%;
-  transform: translateX(-50%);
+  position: relative;
+  z-index: 2;
+  width: 42%;
+  margin-right: -60px;
   box-sizing: border-box;
-  background: rgba(255, 255, 255, 0.76);
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(3px);
   border-radius: 14px;
-  padding: 20px 22px;
+  padding: 28px 30px;
   box-shadow: 0 16px 36px rgba(59, 59, 66, 0.22);
   border: 1px solid rgba(255, 255, 255, 0.6);
   text-align: left;
@@ -57,11 +66,27 @@
 }
 
 @media (max-width: 720px) {
+  .frame {
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .photoWrap {
+    order: 1;
+    width: 80%;
+    margin: 0 auto;
+  }
+
+  .photo {
+    height: 220px;
+  }
+
   .textBox {
+    order: 2;
     position: static;
     width: auto;
     max-width: none;
-    margin: -24px 16px 24px;
+    margin: 16px 16px 0;
     border-radius: 12px;
     text-align: center;
   }

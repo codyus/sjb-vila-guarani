@@ -73,12 +73,24 @@
 
   .photoWrap {
     order: 1;
-    width: 80%;
+    /* Antes 80% + .photo com height fixa: como a foto (960x1280, retrato)
+       é bem mais estreita que esse quadro (largo/baixo), o object-fit:cover
+       cortava só verticalmente (topo/base) e mostrava a largura inteira —
+       incluindo o fundo decorativo vazio à esquerda do padre, deixando-o
+       visualmente descentralizado. Reduzindo a largura do quadro força o
+       corte a acontecer na horizontal em vez da vertical. */
+    width: 55%;
     margin: 0 auto;
   }
 
   .photo {
-    height: 220px;
+    /* 9:20 é a proporção exata que, com object-fit:cover e
+       object-position ancorado 100% à direita (onde está o padre),
+       corta exatamente 40% da largura original a partir da esquerda —
+       o mínimo pedido — sem cortar nada na vertical. */
+    height: auto;
+    aspect-ratio: 9 / 20;
+    object-position: 100% center;
   }
 
   .textBox {

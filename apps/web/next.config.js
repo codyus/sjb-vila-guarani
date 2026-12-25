@@ -36,6 +36,16 @@ const nextConfig = {
         pathname: "/paroquia-sbj-vila-guarani-media/**",
       },
     ],
+    // O otimizador nativo do Next (`/_next/image`) é desabilitado por
+    // design pelo adapter do Firebase App Hosting em produção (retorna
+    // 404 sempre — não é bug do repo, ver issue #154). Em vez de depender
+    // dele, as imagens já são pré-otimizadas na origem: uploads novos do
+    // admin passam por `uploadAdminImage` (conversão para WebP + mini via
+    // sharp) e o histórico já existente no bucket é reprocessado pelo
+    // script `apps/api/scripts/optimize_existing_media.ts`. Com
+    // `unoptimized: true`, o <Image> do Next serve a `src` direto, sem
+    // tentar (e falhar) passar pelo otimizador em produção.
+    unoptimized: true,
   },
 };
 

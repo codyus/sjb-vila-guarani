@@ -23,6 +23,17 @@ const nextConfig = {
     // domínio antigo saojoaobatistavilaguarani.com.br). Mídia (fotos,
     // logos) vem de um bucket público dedicado no Google Cloud Storage
     // (ver apps/web/src/lib/media.ts).
+    //
+    // unoptimized: true — o otimizador nativo do Next (`/_next/image`) é
+    // desabilitado por design em produção no Firebase App Hosting (ver
+    // issue #154: 404 sempre, comportamento documentado do adapter, não é
+    // bug deste repo). Decisão (opção 2 da issue): não depender do
+    // otimizador do Next em produção; a otimização acontece antes, no
+    // pipeline de upload (`uploadAdminImage`, converte para WebP + gera
+    // versão "mini") e no backfill do histórico
+    // (`apps/api/scripts/optimize_existing_media.ts`). Com isso o Next
+    // serve a `src` direto, sem passar pelo otimizador — elimina o 404.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: apiProtocol,

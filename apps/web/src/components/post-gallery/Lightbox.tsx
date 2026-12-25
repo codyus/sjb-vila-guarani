@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Image from "next/image";
 import { usePostGallery } from "./post-gallery-context";
 import styles from "./lightbox.module.css";
@@ -11,6 +12,35 @@ import styles from "./lightbox.module.css";
  */
 export default function Lightbox() {
   const { images, activeIndex, lightboxOpen, closeLightbox, goTo } = usePostGallery();
+
+  useEffect(() => {
+    if (!lightboxOpen) {
+      return;
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeLightbox();
+        return;
+      }
+
+      if (images.length <= 1) {
+        return;
+      }
+
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        goTo(activeIndex - 1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        goTo(activeIndex + 1);
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [lightboxOpen, images.length, activeIndex, closeLightbox, goTo]);
 
   if (!lightboxOpen || images.length === 0) {
     return null;

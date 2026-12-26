@@ -1,0 +1,87 @@
+name: Otimizar mídia legada (manual)
+
+# Único jeito de rodar apps/api/scripts/optimize_existing_media.ts com
+# credenciais reais: localmente o script falha por falta de Application
+# Default Credentials do Google Cloud, e o login interativo (`gcloud auth
+# application-default login`) não é viável fora de um ambiente com browser.
+# Aqui reusamos o MESMO padrão de autenticação via Workload Identity
+# Federation já usado em `deploy.yml` e `migrate-legacy-media.yml` (sem
+# gerar/baixar nenhuma chave de service account).
+#
+# Issue #154 (opção 2): compensa o otimizador nativo do Next
+# (`/_next/image`), desabilitado por design pelo adapter do Firebase App
+# Hosting em produção, pré-otimizando as imagens na origem. Uploads novos
+# já passam por `uploadAdminImage`; este workflow cobre o backfill do
+# HISTÓRICO migrado do site antigo.
+#
+# Sempre disparado manualmente (nunca em push/PR), com `execute=false`
+# por padrão (dry-run: só mostra o que faria, não sobrescreve nada no
+# bucket). Só rode com `execute=true` depois que o dono do projeto
+# autorizar explicitamente a gravação real, separadamente da aprovação
+# do código.
+on:
+  workflow_dispatch:
+    inputs:
+      execute:
+        description: "Gravação real (sobrescreve os objetos otimizados no bucket). Deixe 'false' para dry-run (padrão, seguro)."
+        type: boolean
+        default: false
+      limit:
+        description: "Limite opcional de objetos candidatos a processar nesta execução (vazio = todos)."
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write # necessário para o login via Workload Identity Federation (sem chave)
+
+concurrency:
+  group: optimize-legacy-media
+  cancel-in-progress: false # nunca cancela uma gravação real em andamento
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Instala dependências (monorepo)
+        run: npm ci
+
+      - name: Roda o script de otimização de mídia legada (dry-run por padrão)
+        env:
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          FIREBASE_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          BACKFILL_MANIFEST_PATH: ${{ github.workspace }}/data/.media-backfill-manifest.json
+        run: |
+          ARGS=()
+          if [ "${{ inputs.execute }}" = "true" ]; then
+            ARGS+=(--execute)
+          fi
+          if [ -n "${{ inputs.limit }}" ]; then
+            ARGS+=(--limit=${{ inputs.limit }})
+          fi
+          echo "Rodando com args: ${ARGS[*]}"
+          npx tsx apps/api/scripts/optimize_existing_media.ts "${ARGS[@]}"
+
+      - name: Publica o manifesto de objetos reprocessados como artefato
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: optimize-legacy-media-manifest
+          path: data/.media-backfill-manifest.json
+          if-no-files-found: ignore
+          retention-days: 30

@@ -27,10 +27,36 @@
   text-align: center;
 }
 
-.grid {
+.columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.scheduleColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+}
+
+.groupHeader {
+  font-family: var(--font-playfair), serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #ffffff;
+  margin: 0;
+}
+
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
 }
 
 .card {
@@ -38,16 +64,51 @@
   backdrop-filter: blur(6px);
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 10px;
-  padding: 20px;
+  padding: 18px 20px;
   text-align: left;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cardIcon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(32, 199, 202, 0.18);
+}
+
+.cardIcon svg {
+  width: 13px;
+  height: 13px;
+  color: var(--color-accent);
+}
+
+.cardBody {
+  min-width: 0;
+  padding-left: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .day {
   font-weight: 700;
   color: var(--color-accent);
   font-size: 15px;
-  margin-bottom: 8px;
   line-height: 1.4;
+  margin: 0;
 }
 
 .weekdayLabel {
@@ -55,13 +116,14 @@
   font-size: 14px;
   font-weight: 700;
   line-height: 1.6;
-  margin-bottom: 4px;
+  margin: 0;
 }
 
 .time {
   color: rgba(255, 255, 255, 0.85);
   font-size: 14px;
   line-height: 1.6;
+  margin: 0;
 }
 
 .timeSegment {
@@ -70,18 +132,4 @@
 
 .timeDescription {
   font-weight: 400;
-}
-
-.groupHeader {
-  grid-column: 1 / -1;
-  font-family: var(--font-playfair), serif;
-  font-size: 20px;
-  font-weight: 700;
-  color: #ffffff;
-  text-align: left;
-  margin: 16px 0 -4px;
-}
-
-.groupHeader:first-child {
-  margin-top: 0;
 }

@@ -5,9 +5,83 @@
 .group { padding: 24px; border: 1px solid #e7e0d8; border-radius: 12px; background: #fffaf5; }
 .group h2 { margin: 0 0 8px; color: var(--color-primary); font-size: 1.45rem; }
 .subtitle { margin: 0 0 16px; color: #635c56; font-weight: 600; }
-.relatedLinks { max-width: 1100px; margin: 0 auto; padding: 0 24px 48px; color: #635c56; }
-.relatedLinks a { text-decoration: underline; font-weight: 600; }
+.relatedLinks { max-width: 900px; margin: 40px auto 0; padding: 0 24px; color: rgba(255, 255, 255, 0.85); text-align: center; line-height: 1.7; }
+.relatedLinks a { color: #ffffff; text-decoration: underline; font-weight: 600; }
 .extraInfoBlock { max-width: 1100px; margin: 0 auto 32px; padding: 0 24px; color: #635c56; }
 .extraInfoBlock h2 { margin: 0 0 8px; color: var(--color-primary); font-size: 1.45rem; }
 .extraInfoSubtitle { margin: 0 0 12px; font-weight: 600; }
-@media (max-width: 640px) { .header, .groups { padding-left: 16px; padding-right: 16px; } .header { padding-top: 32px; } .groups { grid-template-columns: 1fr; } .relatedLinks { padding-left: 16px; padding-right: 16px; } .extraInfoBlock { padding-left: 16px; padding-right: 16px; } }
+
+/* Card "Horário da Secretaria" + banner de Natal, dentro da própria seção
+   escura de horários de missa (ver MassSchedule), com a largura das duas
+   colunas de horário somadas — feedback do Alexandre, dez/2026. */
+.extras {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  max-width: 900px;
+  margin: 32px auto 0;
+  text-align: left;
+}
+
+.sidebarCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background-color: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+
+.sidebarHeader {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sidebarIcon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(32, 199, 202, 0.18);
+}
+
+.sidebarIcon svg {
+  width: 13px;
+  height: 13px;
+  color: var(--color-accent);
+}
+
+.sidebarTitle {
+  font-family: var(--font-playfair), serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #ffffff;
+  margin: 0;
+}
+
+.sidebarContent {
+  padding-left: 36px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.sidebarContent p {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .header, .groups { padding-left: 16px; padding-right: 16px; }
+  .header { padding-top: 32px; }
+  .groups { grid-template-columns: 1fr; }
+  .relatedLinks { padding-left: 16px; padding-right: 16px; }
+  .extraInfoBlock { padding-left: 16px; padding-right: 16px; }
+}

@@ -5,6 +5,7 @@ import Image from "next/image";
 import styles from "./christmas-highlight.module.css";
 
 const FULL_IMAGE_SRC = "/images/natal-fim-de-ano-2026.jpg";
+const GENERIC_THUMB_SRC = "/images/natal-decoracao-generica.jpg";
 const IMAGE_ALT = "Programação de Natal e Fim de Ano 2026 da Paróquia São João Batista";
 
 export default function ChristmasHighlight() {
@@ -16,8 +17,24 @@ export default function ChristmasHighlight() {
   return (
     <div className={styles.wrap}>
       <button type="button" className={styles.card} onClick={openModal} aria-haspopup="dialog">
-        <span className={styles.cardTitle}>Programação de Natal e Fim de Ano 2026</span>
-        <span className={styles.cardHint}>Toque para ver em tamanho grande e salvar</span>
+        <span className={styles.cardBg}>
+          {/* Imagem decorativa genérica, não o flyer em si: o flyer foi
+              desenhado para impressão (texto denso) e fica ilegível numa
+              miniatura — feedback do Alexandre em dez/2026. O flyer real
+              continua acessível em tamanho grande no modal ao clicar. */}
+          <Image
+            src={GENERIC_THUMB_SRC}
+            alt=""
+            aria-hidden="true"
+            fill
+            sizes="(min-width: 640px) 420px, 100vw"
+            className={styles.cardBgImage}
+          />
+        </span>
+        <span className={styles.cardOverlay}>
+          <span className={styles.cardTitle}>Programação de Natal e Fim de Ano 2026</span>
+          <span className={styles.cardHint}>Toque para ver em tamanho grande e salvar</span>
+        </span>
       </button>
 
       {isOpen && (

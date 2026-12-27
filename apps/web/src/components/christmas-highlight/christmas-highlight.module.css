@@ -1,24 +1,48 @@
 .wrap {
-  margin-top: 40px;
   display: flex;
   justify-content: center;
 }
 
 .card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
+  position: relative;
+  display: block;
   width: 100%;
   max-width: 420px;
-  padding: 16px 24px;
+  aspect-ratio: 3 / 1;
+  padding: 0;
   border: none;
   border-radius: 12px;
+  overflow: hidden;
   background-color: #ffffff;
   cursor: pointer;
   text-align: center;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cardBg {
+  position: absolute;
+  inset: 0;
+}
+
+.cardBgImage {
+  object-fit: cover;
+}
+
+.cardOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 20px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 255, 255, 0.55) 100%
+  );
 }
 
 .card:hover,
@@ -31,17 +55,18 @@
 
 .cardTitle {
   font-size: 16px;
-  font-weight: 700;
-  /* Darkened from var(--color-accent) #20c7ca (contrast 2.08:1 on
-     white) to meet WCAG AA 4.5:1 for normal text (now ~5.33:1). */
-  color: #137779;
+  font-weight: 800;
+  /* Texto escuro com sombra clara (alpha) para manter contraste sobre a
+     imagem de fundo variável, sem precisar de um overlay opaco. */
+  color: #1a1a18;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9), 0 0 10px rgba(255, 255, 255, 0.6);
 }
 
 .cardHint {
   font-size: 13px;
-  /* Darkened from var(--color-text-muted) #9fa0a3 (contrast 2.61:1 on
-     white) to meet WCAG AA 4.5:1 for normal text (now ~5.58:1). */
-  color: rgb(103, 104, 105);
+  font-weight: 600;
+  color: #1a1a18;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9), 0 0 10px rgba(255, 255, 255, 0.6);
 }
 
 /* Modal: visualização ampliada da programação, com opção de salvar. */

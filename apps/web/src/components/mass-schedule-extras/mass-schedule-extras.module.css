@@ -1,0 +1,69 @@
+/* Card "Horário da Secretaria" + banner de Natal, dentro da própria seção
+   escura de horários de missa (ver MassSchedule), com a largura das duas
+   colunas de horário somadas — feedback do Alexandre, dez/2026.
+   Extraído de app/missa/missa.module.css para ser reaproveitado também na
+   home, com os mesmos textos e espaçamentos (pedido do Alexandre,
+   28/12/2026). */
+.extras {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  max-width: 900px;
+  margin: 32px auto 0;
+  text-align: left;
+}
+
+.sidebarCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background-color: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+
+.sidebarHeader {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sidebarIcon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(32, 199, 202, 0.18);
+}
+
+.sidebarIcon svg {
+  width: 13px;
+  height: 13px;
+  color: var(--color-accent);
+}
+
+.sidebarTitle {
+  font-family: var(--font-playfair), serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #ffffff;
+  margin: 0;
+}
+
+.sidebarContent {
+  padding-left: 36px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.sidebarContent p {
+  margin: 0;
+}

@@ -11,7 +11,7 @@ import ParishIntro from "@/components/parish-intro/ParishIntro";
 import PriestsSection from "@/components/priests-section/PriestsSection";
 import MassSchedule from "@/components/mass-schedule/MassSchedule";
 import BannerSlider from "@/components/banner-slider/BannerSlider";
-import ChristmasHighlight from "@/components/christmas-highlight/ChristmasHighlight";
+import MassScheduleExtras from "@/components/mass-schedule-extras/MassScheduleExtras";
 import OrganizationSchema from "@/components/structured-data/OrganizationSchema";
 
 /**
@@ -32,6 +32,12 @@ export default async function HomeView() {
     .filter((cta) => !cta.hidden)
     .slice()
     .sort((a, b) => a.order - b.order);
+
+  // Mesmo card "Horário da Secretaria" usado em /missa, com os mesmos
+  // textos e espaçamentos (pedido do Alexandre, 28/12/2026).
+  const secretariaGroup = missaPresencial.groups
+    ?.filter((group) => !group.hidden)
+    .find((group) => group.id === "horario-secretaria");
 
   return (
     <>
@@ -80,7 +86,7 @@ export default async function HomeView() {
           description={missaPresencial.body}
           schedule={home.horarioMissas?.schedule ?? []}
         >
-          <ChristmasHighlight />
+          <MassScheduleExtras secretariaGroup={secretariaGroup} />
         </MassSchedule>
         {/* Carrossel de banners movido para depois de "Missa" (issue #139,
             pedido do Alexandre 24/12/2026): ordem final = Hero, Nossa

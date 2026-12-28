@@ -73,24 +73,22 @@
 
   .photoWrap {
     order: 1;
-    /* Antes 80% + .photo com height fixa: como a foto (960x1280, retrato)
-       é bem mais estreita que esse quadro (largo/baixo), o object-fit:cover
-       cortava só verticalmente (topo/base) e mostrava a largura inteira —
-       incluindo o fundo decorativo vazio à esquerda do padre, deixando-o
-       visualmente descentralizado. Reduzindo a largura do quadro força o
-       corte a acontecer na horizontal em vez da vertical. */
-    width: 55%;
+    /* Este campo é editável pelo admin (/admin/sobre-padres) e pode
+       receber fotos com qualquer proporção/composição — retrato ou
+       paisagem, pessoa centralizada ou deslocada. Por isso o corte
+       abaixo é deliberadamente suave (não calibrado para uma foto
+       específica): aspect-ratio próximo de um retrato comum de busto
+       + object-position central, que evita cortar a pessoa fora do
+       quadro na maioria dos enquadramentos sem precisar reajustar o
+       CSS toda vez que o admin trocar a imagem. */
+    width: 78%;
     margin: 0 auto;
   }
 
   .photo {
-    /* 9:20 é a proporção exata que, com object-fit:cover e
-       object-position ancorado 100% à direita (onde está o padre),
-       corta exatamente 40% da largura original a partir da esquerda —
-       o mínimo pedido — sem cortar nada na vertical. */
     height: auto;
-    aspect-ratio: 9 / 20;
-    object-position: 100% center;
+    aspect-ratio: 4 / 5;
+    object-position: center 25%;
   }
 
   .textBox {

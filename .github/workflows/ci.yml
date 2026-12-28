@@ -40,6 +40,24 @@ jobs:
         with:
           node-version: 22
 
+      # Firebase App Hosting builda SÓ o diretório apps/web (zip isolado,
+      # sem o resto do monorepo) e roda `npm ci` ali dentro, contra o
+      # package-lock.json standalone desse diretório — não o lockfile da
+      # raiz do workspace. `npm install`/`npm ci` rodado a partir da raiz
+      # (step seguinte) não valida esse lockfile standalone, então um
+      # package.json de apps/web alterado sem regenerar seu próprio
+      # package-lock.json passa no CI mas quebra o deploy (incidente de
+      # 2026-12-28: PRs #165/#166/#167 com deploy falhando em produção
+      # por causa disso). Este step reproduz a condição exata do Cloud
+      # Build pra pegar esse tipo de skew antes do merge.
+      - name: Valida build isolado de apps/web (como o Firebase App Hosting)
+        run: |
+          rm -rf /tmp/web-isolated-ci
+          cp -r apps/web /tmp/web-isolated-ci
+          rm -rf /tmp/web-isolated-ci/node_modules
+          cd /tmp/web-isolated-ci
+          npm ci
+
       - name: Instala dependências do monorepo
         run: npm install
 

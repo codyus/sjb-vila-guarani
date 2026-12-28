@@ -3,7 +3,7 @@ import { getHome, getMenu, getMissaPresencial } from "@/lib/api";
 import SiteHeader from "@/components/site-header/SiteHeader";
 import SiteFooter from "@/components/site-footer/SiteFooter";
 import MassSchedule from "@/components/mass-schedule/MassSchedule";
-import ChristmasHighlight from "@/components/christmas-highlight/ChristmasHighlight";
+import MassScheduleExtras from "@/components/mass-schedule-extras/MassScheduleExtras";
 import BreadcrumbSchema from "@/components/structured-data/BreadcrumbSchema";
 import styles from "./missa.module.css";
 import EventSchema from "@/components/structured-data/EventSchema";
@@ -47,27 +47,7 @@ export default async function MissaPresencialView() {
           schedule={home.horarioMissas?.schedule ?? []}
           headingLevel="h1"
         >
-          <div className={styles.extras}>
-            {secretariaGroup && (
-              <div className={styles.sidebarCard}>
-                <div className={styles.sidebarHeader}>
-                  <span className={styles.sidebarIcon} aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <circle cx="12" cy="12" r="9" />
-                      <path d="M12 7v5l3 3" />
-                    </svg>
-                  </span>
-                  <h3 className={styles.sidebarTitle}>{secretariaGroup.title}</h3>
-                </div>
-                {/* eslint-disable-next-line react/no-danger */}
-                <div
-                  className={styles.sidebarContent}
-                  dangerouslySetInnerHTML={{ __html: secretariaGroup.contentHtml }}
-                  />
-              </div>
-            )}
-            <ChristmasHighlight />
-          </div>
+          <MassScheduleExtras secretariaGroup={secretariaGroup} />
           <p className={styles.relatedLinks}>
             Quer se preparar para receber um sacramento? Veja{" "}
             <Link href="/sacramentos">Batismo, Primeira Eucaristia, Crisma,

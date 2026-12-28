@@ -8,6 +8,8 @@
  * instâncias escrevendo em arquivo local.
  */
 import { firestore } from "../firebaseAdmin";
+import { setCustomPostHiddenMirror } from "./customPosts";
+import { invalidatePostsListCache } from "../services/postsListCache";
 
 const COLLECTION = "postMeta";
 
@@ -41,6 +43,13 @@ export async function getAllPostMeta(): Promise<Record<string, PostMeta>> {
 
 export async function setPostMeta(id: string, data: PostMeta): Promise<void> {
   await firestore.collection(COLLECTION).doc(id).set(data, { merge: true });
+  invalidatePostsListCache();
+  // Mantém customPosts.hidden em sincronia (usado pela query de
+  // relacionadas sem precisar ler postMeta de cada candidato — ver
+  // data/customPosts.ts).
+  if (id.startsWith("custom-") && data.hidden !== undefined) {
+    await setCustomPostHiddenMirror(id.slice("custom-".length), data.hidden);
+  }
 }
 
 /**
@@ -50,4 +59,5 @@ export async function setPostMeta(id: string, data: PostMeta): Promise<void> {
  */
 export async function deletePostMeta(id: string): Promise<void> {
   await firestore.collection(COLLECTION).doc(id).delete();
+  invalidatePostsListCache();
 }

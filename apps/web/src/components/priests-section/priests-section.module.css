@@ -73,22 +73,20 @@
 
   .photoWrap {
     order: 1;
-    /* Este campo é editável pelo admin (/admin/sobre-padres) e pode
-       receber fotos com qualquer proporção/composição — retrato ou
-       paisagem, pessoa centralizada ou deslocada. Por isso o corte
-       abaixo é deliberadamente suave (não calibrado para uma foto
-       específica): aspect-ratio próximo de um retrato comum de busto
-       + object-position central, que evita cortar a pessoa fora do
-       quadro na maioria dos enquadramentos sem precisar reajustar o
-       CSS toda vez que o admin trocar a imagem. */
+    /* Este campo é editável pelo admin (/admin/sobre-padres). Os
+       valores de aspect-ratio/object-position abaixo foram calibrados
+       visualmente para a foto atual (paisagem, pessoa deslocada à
+       direita do quadro) — se o admin trocar a foto por uma de
+       proporção/composição bem diferente, pode ser necessário
+       reajustar esses valores de novo. */
     width: 78%;
     margin: 0 auto;
   }
 
   .photo {
     height: auto;
-    aspect-ratio: 4 / 5;
-    object-position: center 25%;
+    aspect-ratio: 16 / 20;
+    object-position: 71% center;
   }
 
   .textBox {

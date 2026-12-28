@@ -2,7 +2,16 @@ import { Router } from "express";
 import { getBlogPostBySlug, getBlogPosts } from "../data/repository";
 import { getAllPostMeta, getPostMeta } from "../data/postMeta";
 import { getPostContent } from "../data/postContent";
-import { listAllCustomPosts, resolveSlugRedirect } from "../data/customPosts";
+import {
+  CustomPostDoc,
+  getCustomPost,
+  getCustomPostBySlug,
+  getRelatedCandidates,
+  incrementRelatedCount,
+  listAllCustomPosts,
+  resolveSlugRedirect,
+} from "../data/customPosts";
+import { getCachedPostsList, setCachedPostsList } from "../services/postsListCache";
 import { plainTextToPostHtml } from "../services/postHtml";
 import { toMediaUrl, toMediaUrls } from "../utils/mediaUrl";
 import { formatLegacyDate, toRelativeText } from "../utils/dateFormat";
@@ -39,12 +48,14 @@ function legacyToSummary(
   };
 }
 
-/** Posts criados pelo admin (não vêm do scraping) convertidos para o mesmo formato público. */
-async function customToSummary(
-  p: Awaited<ReturnType<typeof listAllCustomPosts>>[number],
-  summary: string | null
-): Promise<PostSummary> {
-  const content = await getPostContent(`custom-${p.id}`);
+/**
+ * Posts criados pelo admin (não vêm do scraping) convertidos para o
+ * mesmo formato público. Diferente da versão antiga, não lê
+ * postContent: usa o campo `excerpt`, mantido em sincronia em toda
+ * escrita de conteúdo (ver setCustomPostExcerpt em data/customPosts.ts),
+ * o que elimina 1 leitura de Firestore por notícia aqui.
+ */
+function customToSummary(p: CustomPostDoc, summary: string | null): PostSummary {
   // Bug anterior: dateRelative repetia o mesmo texto de dateText (mostrava
   // "18 de novembro de 2026 · 18 de novembro de 2026" nos cards). Devia ser
   // a versão relativa ("há 3 anos"), igual ao que já acontece nos posts
@@ -58,13 +69,82 @@ async function customToSummary(
     dateText: p.dateText,
     dateRelative,
     dateISO: p.dateISO,
-    excerpt: (content?.contentHtml ?? "").replace(/<[^>]+>/g, " ").slice(0, 220).trim(),
+    excerpt: p.excerpt ?? "",
     summary,
     image: p.image ?? null,
   };
 }
 
+/** Resolve um id de relacionada manual (relatedIds) — custom-* ou legado — sem listar tudo. */
+async function resolveSummaryById(id: string): Promise<PostSummary | null> {
+  if (id.startsWith("custom-")) {
+    const customId = id.slice("custom-".length);
+    const doc = await getCustomPost(customId);
+    if (!doc) return null;
+    const meta = await getPostMeta(id);
+    return customToSummary(doc, meta?.summary ?? null);
+  }
+  const legacy = getBlogPosts().find((p) => p.id === id);
+  if (!legacy) return null;
+  const meta = await getPostMeta(id);
+  return legacyToSummary(legacy, meta?.summary ?? null);
+}
+
+/**
+ * Escolhe até 2 notícias relacionadas para `excludeId` (custom-* ou
+ * legado). Se `manualRelatedIds` tiver algo, só resolve esses ids
+ * direto (sem contar/incrementar rodízio). Caso contrário, usa o
+ * rodízio por relatedCount entre customPosts publicadas e não ocultas
+ * (ver getRelatedCandidates) e soma 1 no relatedCount das escolhidas —
+ * exceto em prévia de rascunho (isPreview), para não distorcer o
+ * rodízio com acessos de quem ainda está revisando o rascunho.
+ *
+ * Nunca lança: falha ao incrementar é capturada e logada dentro de
+ * incrementRelatedCount, sem derrubar a resposta.
+ */
+async function pickRelatedPosts(
+  excludeId: string,
+  manualRelatedIds: string[] | undefined,
+  isPreview: boolean
+): Promise<PostSummary[]> {
+  if (manualRelatedIds && manualRelatedIds.length > 0) {
+    const ids = manualRelatedIds.filter((id) => id !== excludeId);
+    const resolved = await Promise.all(ids.map(resolveSummaryById));
+    return resolved.filter((s): s is PostSummary => s !== null);
+  }
+
+  // Busca 3 candidatas (menos escolhidas primeiro) e descarta a própria
+  // notícia, ficando com as 2 primeiras restantes — ver getRelatedCandidates.
+  const candidates = await getRelatedCandidates(3);
+  const chosen = candidates.filter((c) => `custom-${c.id}` !== excludeId).slice(0, 2);
+
+  if (chosen.length > 0 && !isPreview) {
+    await incrementRelatedCount(chosen.map((c) => c.id));
+  }
+
+  const metas = await Promise.all(chosen.map((c) => getPostMeta(`custom-${c.id}`)));
+  const summaries = chosen.map((c, i) => customToSummary(c, metas[i]?.summary ?? null));
+
+  // Menos de 2 candidatas em customPosts (coleção pequena, ainda sem
+  // backfill, ou tudo oculto): completa com posts legados em memória,
+  // sem custo de Firestore.
+  if (summaries.length < 2) {
+    const legacyPool = getBlogPosts().filter((p) => p.id !== excludeId);
+    const needed = 2 - summaries.length;
+    const picks = [...legacyPool].sort(() => Math.random() - 0.5).slice(0, needed);
+    summaries.push(...picks.map((p) => legacyToSummary(p, null)));
+  }
+
+  return summaries;
+}
+
 router.get("/", async (_req, res) => {
+  const cached = getCachedPostsList<PostSummary[]>();
+  if (cached) {
+    res.json(cached);
+    return;
+  }
+
   const posts = getBlogPosts();
   const customPosts = await listAllCustomPosts();
   const metaById = await getAllPostMeta();
@@ -72,22 +152,26 @@ router.get("/", async (_req, res) => {
   const visibleLegacyPosts = posts.filter((p) => !metaById[p.id]?.hidden);
   // Rascunhos (published:false) nunca aparecem na listagem pública —
   // só são visíveis via link de prévia com token (ver GET /:slug).
-  const visibleCustomPosts = customPosts.filter((p) => p.published && !metaById[`custom-${p.id}`]?.hidden);
+  const visibleCustomPosts = customPosts.filter((p) => p.published && !p.hidden);
   const legacySummaries = visibleLegacyPosts.map((p) => legacyToSummary(p, metaById[p.id]?.summary ?? null));
-  const customSummaries = await Promise.all(
-    visibleCustomPosts.map((p) => customToSummary(p, metaById[`custom-${p.id}`]?.summary ?? null))
+  // Sem leitura de postContent por item: usa customPosts.excerpt
+  // (mantido em sincronia em toda escrita — ver data/postContent.ts).
+  const customSummaries = visibleCustomPosts.map((p) =>
+    customToSummary(p, metaById[`custom-${p.id}`]?.summary ?? null)
   );
 
   const merged = [...legacySummaries, ...customSummaries].sort((a, b) =>
     (a.dateISO ?? "") < (b.dateISO ?? "") ? 1 : -1
   );
+  setCachedPostsList(merged);
   res.json(merged);
 });
 
 router.get("/:slug", async (req, res) => {
   const legacyPost = getBlogPostBySlug(req.params.slug);
-  const customPosts = await listAllCustomPosts();
-  const customMatch = customPosts.find((p) => p.slug === req.params.slug);
+  // Busca direta por slug (where + limit(1)) em vez de listar toda a
+  // coleção — era a principal causa das ~2000 leituras por requisição.
+  const customMatch = await getCustomPostBySlug(req.params.slug);
 
   // Notícia em rascunho: só é visível com o token de prévia correto na
   // query string (?preview=<token>) — qualquer outro acesso trata como
@@ -111,34 +195,20 @@ router.get("/:slug", async (req, res) => {
     return;
   }
 
-  const metaById = await getAllPostMeta();
   const postId = customMatch ? `custom-${customMatch.id}` : legacyPost!.id;
-  if (metaById[postId]?.hidden) {
+  // Lê só o meta/conteúdo da própria notícia — nunca getAllPostMeta()
+  // nem listAllCustomPosts() nesta rota.
+  const meta = await getPostMeta(postId);
+  if (meta?.hidden) {
     res.status(404).json({ error: "Notícia não encontrada" });
     return;
   }
 
-  const allLegacy = getBlogPosts().filter((p) => !metaById[p.id]?.hidden);
-  const allCustom = customPosts.filter((p) => p.published && !metaById[`custom-${p.id}`]?.hidden);
-  const allSummaries = [
-    ...allLegacy.map((p) => legacyToSummary(p, metaById[p.id]?.summary ?? null)),
-    ...(await Promise.all(allCustom.map((p) => customToSummary(p, metaById[`custom-${p.id}`]?.summary ?? null)))),
-  ];
-
   if (customMatch) {
     const id = `custom-${customMatch.id}`;
     const content = await getPostContent(id);
-    const meta = await getPostMeta(id);
-    const relatedIds = meta?.relatedIds?.filter((rid) => rid !== id) ?? [];
-    let relatedPosts: PostSummary[];
-    if (relatedIds.length > 0) {
-      relatedPosts = relatedIds
-        .map((rid) => allSummaries.find((s) => s.id === rid))
-        .filter((s): s is PostSummary => Boolean(s));
-    } else {
-      const others = allSummaries.filter((s) => s.id !== id);
-      relatedPosts = [...others].sort(() => Math.random() - 0.5).slice(0, 2);
-    }
+    const relatedIds = meta?.relatedIds?.filter((rid) => rid !== id);
+    const relatedPosts = await pickRelatedPosts(id, relatedIds, isAuthorizedPreview);
 
     res.json({
       id,
@@ -164,19 +234,10 @@ router.get("/:slug", async (req, res) => {
 
   const post = legacyPost!;
   const { dateText, dateRelative, dateISO } = formatLegacyDate(post.dateText);
-  const meta = await getPostMeta(post.id);
   const content = await getPostContent(post.id);
 
-  let relatedPosts: PostSummary[];
-  const relatedIds = meta?.relatedIds?.filter((id) => id !== post.id) ?? [];
-  if (relatedIds.length > 0) {
-    relatedPosts = relatedIds
-      .map((id) => allSummaries.find((s) => s.id === id))
-      .filter((s): s is PostSummary => Boolean(s));
-  } else {
-    const others = allSummaries.filter((s) => s.id !== post.id);
-    relatedPosts = [...others].sort(() => Math.random() - 0.5).slice(0, 2);
-  }
+  const relatedIds = meta?.relatedIds?.filter((rid) => rid !== post.id);
+  const relatedPosts = await pickRelatedPosts(post.id, relatedIds, false);
 
   res.json({
     id: post.id,

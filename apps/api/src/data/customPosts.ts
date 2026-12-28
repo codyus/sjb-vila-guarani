@@ -6,9 +6,11 @@
  * merge nas rotas públicas e de admin seja transparente.
  */
 import crypto from "crypto";
+import { FieldValue } from "firebase-admin/firestore";
 import { firestore } from "../firebaseAdmin";
 import { findSlugRedirect, listAllRedirectSlugs, setSlugRedirect } from "./postSlugRedirects";
 import { getBlogPosts } from "./repository";
+import { invalidatePostsListCache } from "../services/postsListCache";
 
 const COLLECTION = "customPosts";
 
@@ -36,6 +38,30 @@ export interface CustomPostDoc {
   /** Token opaco usado no link de prévia pública (`?preview=<token>`), gerado uma vez por post. */
   previewToken: string;
   createdAtMs: number;
+  /**
+   * Quantas vezes esta notícia já foi escolhida automaticamente como
+   * "relacionada" em outra notícia (rodízio — ver getRelatedCandidates
+   * e incrementRelatedCount). Notícias novas começam com o menor valor
+   * já existente na coleção (não com 0), para não monopolizar a seção de
+   * relacionadas assim que são publicadas. Usado num índice composto
+   * (published, hidden, relatedCount) — ver firestore.indexes.json.
+   */
+  relatedCount: number;
+  /**
+   * Espelho de postMeta.hidden, mantido em sincronia em toda escrita
+   * (ver setCustomPostHiddenMirror, chamado por data/postMeta.ts). Existe
+   * só para permitir a query de relacionadas (published, hidden,
+   * relatedCount) sem precisar ler postMeta de cada candidato.
+   */
+  hidden: boolean;
+  /**
+   * Resumo em texto plano (sem HTML) do conteúdo, até 220 caracteres.
+   * Mantido em sincronia em toda escrita de postContent (ver
+   * setCustomPostExcerpt, chamado por data/postContent.ts). Existe para a
+   * listagem (GET /api/posts) e para montar notícias relacionadas sem
+   * precisar ler postContent de cada uma.
+   */
+  excerpt: string;
 }
 
 export function slugify(title: string): string {
@@ -68,7 +94,94 @@ function fromSnapshot(doc: FirebaseFirestore.DocumentSnapshot): CustomPostDoc | 
     published: typeof data.published === "boolean" ? data.published : true,
     previewToken: typeof data.previewToken === "string" ? data.previewToken : "",
     createdAtMs: typeof data.createdAtMs === "number" ? data.createdAtMs : 0,
+    // Docs criados antes da migração de backfill (ver
+    // scripts/backfill_custom_post_fields.ts) ainda não têm estes 3
+    // campos — aqui tratamos como "sem rodízio ainda"/"visível"/"sem
+    // resumo" para nunca quebrar a leitura; a query de relacionadas
+    // (orderBy relatedCount) continua precisando do backfill rodar para
+    // incluir esses docs nos resultados (campo ausente = fora do orderBy).
+    relatedCount: typeof data.relatedCount === "number" ? data.relatedCount : 0,
+    hidden: typeof data.hidden === "boolean" ? data.hidden : false,
+    excerpt: typeof data.excerpt === "string" ? data.excerpt : "",
   };
+}
+
+/**
+ * Menor relatedCount já existente na coleção (0 se vazia ou se nenhum
+ * doc ainda tem o campo). Usado para que notícias novas comecem
+ * "empatadas" com quem já está em último lugar no rodízio, em vez de
+ * começar em 0 e monopolizar a seção de relacionadas.
+ */
+async function getMinRelatedCount(): Promise<number> {
+  const snapshot = await firestore.collection(COLLECTION).orderBy("relatedCount", "asc").limit(1).get();
+  if (snapshot.empty) return 0;
+  const data = snapshot.docs[0].data();
+  return typeof data.relatedCount === "number" ? data.relatedCount : 0;
+}
+
+/**
+ * Busca até `limitCount` candidatas a "relacionada" pelo rodízio:
+ * publicadas, não ocultas, ordenadas pela menos escolhida primeiro.
+ * O chamador é responsável por excluir a própria notícia do resultado
+ * (não filtramos aqui porque a query não sabe o id da notícia atual —
+ * ver uso em routes/posts.ts: busca 3, descarta a própria, fica com 2).
+ *
+ * NOTA: docs sem o campo `relatedCount` (anteriores ao backfill) não
+ * aparecem neste resultado — é uma limitação do Firestore (orderBy
+ * exige o campo presente). Decisão: aceitável como degradação graciosa
+ * até o backfill rodar (routes/posts.ts completa com posts legados do
+ * JSON estático quando sobram menos de 2 candidatas).
+ */
+export async function getRelatedCandidates(limitCount: number): Promise<CustomPostDoc[]> {
+  const snapshot = await firestore
+    .collection(COLLECTION)
+    .where("published", "==", true)
+    .where("hidden", "==", false)
+    .orderBy("relatedCount", "asc")
+    .limit(limitCount)
+    .get();
+  return snapshot.docs.map(fromSnapshot).filter((p): p is CustomPostDoc => p !== null);
+}
+
+/**
+ * Soma 1 ao relatedCount das notícias escolhidas pelo rodízio. Nunca
+ * lança: se a escrita falhar para algum id, loga e segue (a página já
+ * foi/será servida normalmente de qualquer forma — ver routes/posts.ts).
+ */
+export async function incrementRelatedCount(ids: string[]): Promise<void> {
+  await Promise.all(
+    ids.map(async (id) => {
+      try {
+        await firestore.collection(COLLECTION).doc(id).update({ relatedCount: FieldValue.increment(1) });
+      } catch (err) {
+        // eslint-disable-next-line no-console
+        console.error(`[customPosts] falha ao incrementar relatedCount de custom-${id}:`, err);
+      }
+    })
+  );
+}
+
+/** Espelha postMeta.hidden -> customPosts.hidden (ver data/postMeta.ts). Nunca lança. */
+export async function setCustomPostHiddenMirror(customId: string, hidden: boolean): Promise<void> {
+  try {
+    await firestore.collection(COLLECTION).doc(customId).update({ hidden });
+    invalidatePostsListCache();
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error(`[customPosts] falha ao espelhar hidden em custom-${customId}:`, err);
+  }
+}
+
+/** Recalcula e grava customPosts.excerpt a partir do contentHtml (ver data/postContent.ts). Nunca lança. */
+export async function setCustomPostExcerpt(customId: string, contentHtml: string): Promise<void> {
+  const excerpt = contentHtml.replace(/<[^>]+>/g, " ").slice(0, 220).trim();
+  try {
+    await firestore.collection(COLLECTION).doc(customId).update({ excerpt });
+    invalidatePostsListCache();
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error(`[customPosts] falha ao atualizar excerpt de custom-${customId}:`, err);
+  }
 }
 
 function generatePreviewToken(): string {
@@ -85,6 +198,18 @@ export async function listAllCustomPosts(): Promise<CustomPostDoc[]> {
 
 export async function getCustomPost(id: string): Promise<CustomPostDoc | null> {
   return fromSnapshot(await firestore.collection(COLLECTION).doc(id).get());
+}
+
+/**
+ * Busca uma única notícia pelo slug (where("slug","==",slug).limit(1)),
+ * sem listar a coleção inteira — usada por GET /api/posts/:slug (ver
+ * routes/posts.ts), que antes chamava listAllCustomPosts() e lia ~2000
+ * docs só para achar 1.
+ */
+export async function getCustomPostBySlug(slug: string): Promise<CustomPostDoc | null> {
+  const snapshot = await firestore.collection(COLLECTION).where("slug", "==", slug).limit(1).get();
+  if (snapshot.empty) return null;
+  return fromSnapshot(snapshot.docs[0]);
 }
 
 /**
@@ -117,6 +242,7 @@ export async function createCustomPost(input: {
 }): Promise<CustomPostDoc> {
   const ref = firestore.collection(COLLECTION).doc();
   const now = new Date();
+  const minRelatedCount = await getMinRelatedCount();
   const created: CustomPostDoc = {
     id: ref.id,
     slug: await generateUniqueSlug(input.title),
@@ -131,6 +257,12 @@ export async function createCustomPost(input: {
     published: false,
     previewToken: generatePreviewToken(),
     createdAtMs: now.getTime(),
+    // Começa empatada com a menos escolhida atualmente, não com 0 (ver
+    // getMinRelatedCount) — e espelhando hidden:false (postMeta ainda não
+    // existe para este post) e excerpt vazio (conteúdo ainda não escrito).
+    relatedCount: minRelatedCount,
+    hidden: false,
+    excerpt: "",
   };
   await ref.set({
     slug: created.slug,
@@ -143,7 +275,11 @@ export async function createCustomPost(input: {
     published: created.published,
     previewToken: created.previewToken,
     createdAtMs: created.createdAtMs,
+    relatedCount: created.relatedCount,
+    hidden: created.hidden,
+    excerpt: created.excerpt,
   });
+  invalidatePostsListCache();
   return created;
 }
 
@@ -154,6 +290,7 @@ export async function updateCustomPost(
   const ref = firestore.collection(COLLECTION).doc(id);
   if (!(await ref.get()).exists) return null;
   await ref.update(patch);
+  invalidatePostsListCache();
   return getCustomPost(id);
 }
 
@@ -174,6 +311,7 @@ export async function changeCustomPostSlug(id: string, desiredSlug: string): Pro
   await setSlugRedirect(current.slug, id);
   const ref = firestore.collection(COLLECTION).doc(id);
   await ref.update({ slug: nextSlug });
+  invalidatePostsListCache();
   return getCustomPost(id);
 }
 
@@ -181,6 +319,7 @@ export async function deleteCustomPost(id: string): Promise<boolean> {
   const ref = firestore.collection(COLLECTION).doc(id);
   if (!(await ref.get()).exists) return false;
   await ref.delete();
+  invalidatePostsListCache();
   return true;
 }
 
@@ -203,6 +342,7 @@ export async function createMigratedCustomPost(input: {
 }): Promise<CustomPostDoc> {
   const ref = firestore.collection(COLLECTION).doc();
   const now = new Date();
+  const minRelatedCount = await getMinRelatedCount();
   const created: CustomPostDoc = {
     id: ref.id,
     slug: input.slug,
@@ -218,6 +358,9 @@ export async function createMigratedCustomPost(input: {
     published: true,
     previewToken: generatePreviewToken(),
     createdAtMs: now.getTime(),
+    relatedCount: minRelatedCount,
+    hidden: false,
+    excerpt: "",
   };
   await ref.set({
     slug: created.slug,
@@ -231,7 +374,11 @@ export async function createMigratedCustomPost(input: {
     published: created.published,
     previewToken: created.previewToken,
     createdAtMs: created.createdAtMs,
+    relatedCount: created.relatedCount,
+    hidden: created.hidden,
+    excerpt: created.excerpt,
   });
+  invalidatePostsListCache();
   return created;
 }
 

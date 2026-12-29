@@ -17,6 +17,7 @@ export default function EditarNoticiaPage() {
   const id = decodeURIComponent(params.id);
 
   const [post, setPost] = useState<AdminPost | null>(null);
+  const [fetching, setFetching] = useState(true);
   const [content, setContent] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [summary, setSummary] = useState("");
@@ -48,6 +49,8 @@ export default function EditarNoticiaPage() {
         setSlug(found.slug);
       } catch {
         setFeedback("Não foi possível carregar esta notícia.");
+      } finally {
+        setFetching(false);
       }
     })();
   }, [user, isAdmin, id]);
@@ -162,6 +165,8 @@ export default function EditarNoticiaPage() {
       )}
 
       {feedback && !post && <p className={styles.error} role="alert">{feedback}</p>}
+
+      {fetching && <AdminPageSkeleton showHeading={false} rows={4} />}
 
       {post && (
         <section className={styles.card}>

@@ -8,7 +8,7 @@ interface PostCardProps {
 
 export default function PostCard({ post }: PostCardProps) {
   return (
-    <Link href={`/acontece-na-paroquia/${post.slug}`} className={styles.card}>
+    <Link href={`/acontece-na-paroquia/${post.slug}`} className={styles.card} prefetch={false}>
       <div className={styles.imageWrapper}>
         {post.image ? (
           // Imagens vêm da API própria (mídia já baixada localmente), nunca

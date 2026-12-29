@@ -124,9 +124,19 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      # firebase-tools@latest força o npx a resolver a versão mais nova no
+      # registry e baixar o pacote (~tar grande) do zero a cada deploy.
+      # Fixando a versão + cacheando ~/.npm por essa versão, o npx passa a
+      # instalar a partir do cache local depois do primeiro run (alguns
+      # segundos a menos por deploy; o grosso do tempo deste job é o build
+      # feito pelo próprio Firebase App Hosting, fora do nosso controle).
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-firebase-tools-16.0.1
       - name: Deploy no Firebase App Hosting
         run: |
-          npx --yes firebase-tools@latest deploy \
+          npx --yes firebase-tools@16.0.1 deploy \
             --only apphosting:sjb-vila-guarani-web \
             --project "${{ vars.GCP_PROJECT_ID }}" \
             --non-interactive

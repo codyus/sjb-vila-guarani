@@ -3,8 +3,8 @@ import { pageMetadata } from "@/lib/seo";
 import MissaPresencialView from "./MissaPresencialView";
 
 export const metadata: Metadata = {
-  ...pageMetadata("/missa", {
-    title: "Missa | Paróquia São João Batista da Vila Guarani",
+  ...pageMetadata("/missas", {
+    title: "Missas | Paróquia São João Batista da Vila Guarani",
   }),
 };
 export const dynamic = "force-dynamic";

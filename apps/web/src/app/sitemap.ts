@@ -4,7 +4,7 @@ import { canonicalUrl } from "@/lib/seo";
 
 const staticRoutes = [
   "/",
-  "/missa",
+  "/missas",
   "/pastorais",
   "/sacramentos",
   "/acontece-na-paroquia",

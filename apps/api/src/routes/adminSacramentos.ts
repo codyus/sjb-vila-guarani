@@ -9,6 +9,7 @@
 import { Router } from "express";
 import { requireAdmin, requireSuperAdmin, requireAuth } from "../middleware/auth";
 import { logAdminAction } from "../services/auditLog";
+import { hasUpdateConflict } from "../services/optimisticConcurrency";
 import {
   createSacramento,
   deleteSacramento,
@@ -82,12 +83,13 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
 
 /** Edita nome/slug/descrição/requisitos e/ou alterna visibilidade de um sacramento. */
 router.patch("/:id", requireAuth, requireAdmin, async (req, res) => {
-  const { nome, slug, descricao, requisitos, hidden } = req.body as {
+  const { nome, slug, descricao, requisitos, hidden, expectedUpdatedAt } = req.body as {
     nome?: unknown;
     slug?: unknown;
     descricao?: unknown;
     requisitos?: unknown;
     hidden?: unknown;
+    expectedUpdatedAt?: unknown;
   };
 
   if (nome !== undefined && !isNonEmptyString(nome)) {
@@ -117,15 +119,24 @@ router.patch("/:id", requireAuth, requireAdmin, async (req, res) => {
     return;
   }
 
-  const updated = await updateSacramento(req.params.id, {
-    ...(nome !== undefined ? { nome: (nome as string).trim() } : {}),
-    ...(slug !== undefined ? { slug: (slug as string).trim() } : {}),
-    ...(descricao !== undefined ? { descricao: (descricao as string).trim() } : {}),
-    ...(requisitos !== undefined
-      ? { requisitos: (requisitos as string[]).map((r) => r.trim()).filter(Boolean) }
-      : {}),
-    ...(hidden !== undefined ? { hidden: hidden as boolean } : {}),
-  });
+  if (hasUpdateConflict(before.updatedAt, expectedUpdatedAt)) {
+    res.status(409).json({ error: "conflict", latest: before });
+    return;
+  }
+
+  const updated = await updateSacramento(
+    req.params.id,
+    {
+      ...(nome !== undefined ? { nome: (nome as string).trim() } : {}),
+      ...(slug !== undefined ? { slug: (slug as string).trim() } : {}),
+      ...(descricao !== undefined ? { descricao: (descricao as string).trim() } : {}),
+      ...(requisitos !== undefined
+        ? { requisitos: (requisitos as string[]).map((r) => r.trim()).filter(Boolean) }
+        : {}),
+      ...(hidden !== undefined ? { hidden: hidden as boolean } : {}),
+    },
+    req.user!.email
+  );
 
   await logAdminAction({
     actor: req.user!.email,

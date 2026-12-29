@@ -26,6 +26,7 @@ import {
   type HomeCarouselDoc,
 } from "../data/carouselsRepository";
 import { logAdminAction } from "../services/auditLog";
+import { hasUpdateConflict } from "../services/optimisticConcurrency";
 import { toMediaUrl, toMediaUrls, toMediaUrlFromSourceUrl } from "../utils/mediaUrl";
 import { formatLegacyDate } from "../utils/dateFormat";
 
@@ -81,6 +82,8 @@ router.get("/posts", requireAuth, requireAdmin, async (_req, res) => {
       subtitle: null,
       summary: metaById[p.id]?.summary ?? null,
       contentHtml: contentById[p.id]?.contentHtml ?? plainTextToPostHtml(p.contentText),
+      metaUpdatedAt: metaById[p.id]?.updatedAt ?? null,
+      contentUpdatedAt: contentById[p.id]?.updatedAt ?? null,
       // Posts legados (scraping) não têm conceito de rascunho — sempre publicados, sem link de prévia.
       published: true,
       previewToken: null,
@@ -104,6 +107,8 @@ router.get("/posts", requireAuth, requireAdmin, async (_req, res) => {
       subtitle: p.subtitle ?? null,
       summary: metaById[`custom-${p.id}`]?.summary ?? null,
       contentHtml: contentById[`custom-${p.id}`]?.contentHtml ?? "",
+      metaUpdatedAt: metaById[`custom-${p.id}`]?.updatedAt ?? null,
+      contentUpdatedAt: contentById[`custom-${p.id}`]?.updatedAt ?? null,
       published: p.published,
       previewToken: await ensurePreviewToken(p),
     };
@@ -162,13 +167,14 @@ router.post("/posts", requireAuth, requireAdmin, async (req, res) => {
 
 /** Salva metadados editáveis (relacionadas, visibilidade, resumo, subtítulo, slug e/ou status de publicação) de um post. */
 router.patch("/posts/:id", requireAuth, requireAdmin, async (req, res) => {
-  const { relatedIds, hidden, summary, subtitle, slug, published } = req.body as {
+  const { relatedIds, hidden, summary, subtitle, slug, published, expectedUpdatedAt } = req.body as {
     relatedIds?: unknown;
     hidden?: unknown;
     summary?: unknown;
     subtitle?: unknown;
     slug?: unknown;
     published?: unknown;
+    expectedUpdatedAt?: unknown;
   };
   const metaPatch: { relatedIds?: string[]; hidden?: boolean; summary?: string } = {};
 
@@ -247,8 +253,12 @@ router.patch("/posts/:id", requireAuth, requireAdmin, async (req, res) => {
   }
 
   const before = await getAllPostMeta().then((m) => m[req.params.id]);
+  if (hasUpdateConflict(before?.updatedAt, expectedUpdatedAt)) {
+    res.status(409).json({ error: "conflict", latest: before });
+    return;
+  }
   if (Object.keys(metaPatch).length > 0) {
-    await setPostMeta(req.params.id, metaPatch);
+    await setPostMeta(req.params.id, metaPatch, req.user!.email);
   }
   await logAdminAction({
     actor: req.user!.email,
@@ -332,8 +342,12 @@ router.patch("/posts/:id/content", requireAuth, requireAdmin, async (req, res) =
   }
 
   const before = await getPostContent(req.params.id);
+  if (hasUpdateConflict(before?.updatedAt, req.body?.expectedUpdatedAt)) {
+    res.status(409).json({ error: "conflict", latest: before });
+    return;
+  }
   const normalized = sanitizePostHtml(contentHtml);
-  await setPostContent(req.params.id, { contentHtml: normalized });
+  await setPostContent(req.params.id, { contentHtml: normalized }, req.user!.email);
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
@@ -343,7 +357,7 @@ router.patch("/posts/:id/content", requireAuth, requireAdmin, async (req, res) =
     before: before ?? null,
     after: { contentHtml: normalized },
   });
-  res.json({ contentHtml: normalized });
+  res.json(await getPostContent(req.params.id));
 });
 
 /** Valida o corpo recebido para salvar o hero da home. Retorna a mensagem de erro, ou null se válido. */
@@ -415,7 +429,11 @@ router.put("/home-hero", requireAuth, requireAdmin, async (req, res) => {
   };
 
   const before = await getHomeHero();
-  await setHomeHero(normalized);
+  if (hasUpdateConflict(before?.updatedAt, (req.body as Record<string, unknown>).expectedUpdatedAt)) {
+    res.status(409).json({ error: "conflict", latest: before });
+    return;
+  }
+  await setHomeHero(normalized, req.user!.email);
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
@@ -425,7 +443,7 @@ router.put("/home-hero", requireAuth, requireAdmin, async (req, res) => {
     before: before ?? null,
     after: normalized,
   });
-  res.json(normalized);
+  res.json(await getHomeHero());
 });
 
 function validateAboutPriestsBody(body: unknown): string | null {
@@ -459,7 +477,11 @@ router.put("/sobre-padres", requireAuth, requireAdmin, async (req, res) => {
     imageUrl: req.body.imageUrl.trim(),
   };
   const before = await getAboutPriests();
-  await setAboutPriests(aboutPriests);
+  if (hasUpdateConflict(before?.updatedAt, req.body?.expectedUpdatedAt)) {
+    res.status(409).json({ error: "conflict", latest: before });
+    return;
+  }
+  await setAboutPriests(aboutPriests, req.user!.email);
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
@@ -469,7 +491,7 @@ router.put("/sobre-padres", requireAuth, requireAdmin, async (req, res) => {
     before: before ?? null,
     after: aboutPriests,
   });
-  res.json(aboutPriests);
+  res.json(await getAboutPriests());
 });
 
 /** Lista e gerencia os banners legados que aparecem entre o hero novo e a galeria. */
@@ -506,6 +528,10 @@ router.patch("/home-banners/:id", requireAuth, requireAdmin, async (req, res) =>
     res.status(404).json({ error: "Banner não encontrado" });
     return;
   }
+  if (hasUpdateConflict(before.updatedAt, req.body?.expectedUpdatedAt)) {
+    res.status(409).json({ error: "conflict", latest: before });
+    return;
+  }
   const patch: Record<string, unknown> = {};
   if (req.body?.image !== undefined) {
     if (typeof req.body.image !== "string" || !req.body.image.trim()) {
@@ -528,7 +554,7 @@ router.patch("/home-banners/:id", requireAuth, requireAdmin, async (req, res) =>
     }
     patch.hidden = req.body.hidden;
   }
-  const updated = await updateHomeBanner(req.params.id, patch);
+  const updated = await updateHomeBanner(req.params.id, patch, req.user!.email);
   await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "update", entityType: "homeBanner", entityId: req.params.id, before, after: updated });
   res.json(updated);
 });
@@ -583,6 +609,10 @@ router.patch("/home-carousels/:id", requireAuth, requireAdmin, async (req, res) 
     res.status(404).json({ error: "Carrossel não encontrado" });
     return;
   }
+  if (hasUpdateConflict(before.updatedAt, req.body?.expectedUpdatedAt)) {
+    res.status(409).json({ error: "conflict", latest: before });
+    return;
+  }
   const patch: Partial<Pick<HomeCarouselDoc, "title" | "subtitle" | "images" | "order" | "hidden">> = {};
   if (req.body?.title !== undefined) {
     if (typeof req.body.title !== "string") {
@@ -630,7 +660,7 @@ router.patch("/home-carousels/:id", requireAuth, requireAdmin, async (req, res) 
     }
     patch.hidden = req.body.hidden;
   }
-  const updated = await updateHomeCarousel(req.params.id, patch);
+  const updated = await updateHomeCarousel(req.params.id, patch, req.user!.email);
   await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "update", entityType: "homeCarousel", entityId: req.params.id, before, after: updated });
   res.json(updated);
 });
@@ -704,15 +734,19 @@ router.put("/contacts", requireAuth, requireAdmin, async (req, res) => {
     return;
   }
   const before = await currentContacts();
+  if (hasUpdateConflict(before.updatedAt, req.body?.expectedUpdatedAt)) {
+    res.status(409).json({ error: "conflict", latest: before });
+    return;
+  }
   const after: SiteContacts = {
     ...before,
     whatsapp: req.body.whatsapp.trim(),
     facebookUrl: req.body.facebookUrl.trim(),
     instagramUrl: req.body.instagramUrl.trim(),
   };
-  await setContacts(after);
+  await setContacts(after, req.user!.email);
   await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "update", entityType: "contacts", entityId: "contacts", before, after });
-  res.json(after);
+  res.json(await currentContacts());
 });
 
 router.post("/contacts/phones", requireAuth, requireAdmin, async (req, res) => {

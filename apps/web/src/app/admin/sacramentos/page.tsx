@@ -4,6 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
 import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
+import { useEditingPresence } from "@/hooks/useEditingPresence";
+import { useConflictAwareSave } from "@/hooks/useConflictAwareSave";
+import EditingPresenceBanner from "@/components/editing-presence-banner/EditingPresenceBanner";
+import ConflictModal from "@/components/conflict-modal/ConflictModal";
 import styles from "./sacramentos.module.css";
 
 interface AdminSacramento {
@@ -14,6 +18,8 @@ interface AdminSacramento {
   requisitos: string[];
   order: number;
   hidden: boolean;
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -42,6 +48,8 @@ export default function AdminSacramentosPage() {
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [feedbackIsError, setFeedbackIsError] = useState(false);
+  const { others } = useEditingPresence("sacramento", creating ? null : selectedId);
+  const { conflict, runConflictAwareRequest, dismissConflict } = useConflictAwareSave<AdminSacramento>();
 
   useEffect(() => {
     if (!loading && (!user || isAdmin === false)) {
@@ -133,15 +141,19 @@ export default function AdminSacramentosPage() {
         setCreating(false);
         showFeedback("Sacramento criado.", false);
       } else if (selectedSacramento) {
-        const res = await authFetch(`/api/admin/sacramentos/${selectedSacramento.id}`, {
-          method: "PATCH",
-          body: JSON.stringify({
-            nome: draft.nome,
-            slug: draft.slug,
-            descricao: draft.descricao,
-            requisitos,
-          }),
-        });
+        const res = await runConflictAwareRequest(() =>
+          authFetch(`/api/admin/sacramentos/${selectedSacramento.id}`, {
+            method: "PATCH",
+            body: JSON.stringify({
+              nome: draft.nome,
+              slug: draft.slug,
+              descricao: draft.descricao,
+              requisitos,
+              expectedUpdatedAt: selectedSacramento.updatedAt,
+            }),
+          })
+        );
+        if (!res) return;
         if (!res.ok) throw new Error();
         await load();
         showFeedback("Salvo.", false);
@@ -291,6 +303,8 @@ export default function AdminSacramentosPage() {
                   {creating ? "Novo sacramento" : selectedSacramento?.nome}
                 </h2>
 
+                <EditingPresenceBanner others={others} />
+
                 <div className={styles.field}>
                   <label className={styles.label} htmlFor="sacramento-nome">
                     Nome
@@ -370,6 +384,18 @@ export default function AdminSacramentosPage() {
             )}
           </div>
         </div>
+      )}
+
+      {conflict && (
+        <ConflictModal
+          updatedBy={conflict.latest.updatedBy}
+          updatedAt={conflict.latest.updatedAt}
+          onReload={async () => {
+            dismissConflict();
+            await load();
+          }}
+          onCancel={dismissConflict}
+        />
       )}
     </div>
   );

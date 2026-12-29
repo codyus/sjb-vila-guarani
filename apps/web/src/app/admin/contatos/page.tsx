@@ -3,11 +3,15 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useAdminAuth } from "../AdminAuthContext";
 import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
+import { useEditingPresence } from "@/hooks/useEditingPresence";
+import { useConflictAwareSave } from "@/hooks/useConflictAwareSave";
+import EditingPresenceBanner from "@/components/editing-presence-banner/EditingPresenceBanner";
+import ConflictModal from "@/components/conflict-modal/ConflictModal";
 import styles from "./contatos.module.css";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 type Phone = { label: string; number: string; order: number; hidden: boolean };
-type Contacts = { phones: Phone[]; whatsapp: string; facebookUrl: string; instagramUrl: string };
+type Contacts = { phones: Phone[]; whatsapp: string; facebookUrl: string; instagramUrl: string; updatedAt?: string; updatedBy?: string };
 type NewPhone = { label: string; number: string };
 
 export default function ContatosAdminPage() {
@@ -18,6 +22,8 @@ export default function ContatosAdminPage() {
   const [addingPhone, setAddingPhone] = useState(false);
   const [message, setMessage] = useState("");
   const [newPhone, setNewPhone] = useState<NewPhone>({ label: "", number: "" });
+  const { others } = useEditingPresence("contacts", user ? "singleton" : null);
+  const { conflict, runConflictAwareRequest, dismissConflict } = useConflictAwareSave<Contacts>();
 
   async function authFetch(path: string, init: RequestInit = {}) {
     const token = await user!.getIdToken();
@@ -40,8 +46,11 @@ export default function ContatosAdminPage() {
     if (!contacts) return;
     setSavingLinks(true);
     setMessage("");
-    const response = await authFetch("/api/admin/contacts", { method: "PUT", body: JSON.stringify(contacts) });
+    const response = await runConflictAwareRequest(() =>
+      authFetch("/api/admin/contacts", { method: "PUT", body: JSON.stringify({ ...contacts, expectedUpdatedAt: contacts.updatedAt }) })
+    );
     setSavingLinks(false);
+    if (!response) return;
     if (!response.ok) {
       setMessage("Não foi possível salvar os dados fixos");
       return;
@@ -138,6 +147,8 @@ export default function ContatosAdminPage() {
         </div>
       </header>
 
+      <EditingPresenceBanner others={others} />
+
       <form className={styles.panel} onSubmit={saveLinks}>
         <div className={styles.panelHeader}>
           <div><span className={styles.panelKicker}>Bloco 1</span><h2>Dados fixos e redes sociais</h2><p>Esses links aparecem nas áreas institucionais e no rodapé do site.</p></div>
@@ -176,6 +187,18 @@ export default function ContatosAdminPage() {
         </form>
       </section>
       {message && <p className={styles.status} role="status">{message}</p>}
+      {conflict && (
+        <ConflictModal
+          updatedBy={conflict.latest.updatedBy}
+          updatedAt={conflict.latest.updatedAt}
+          onReload={async () => {
+            dismissConflict();
+            const response = await authFetch("/api/admin/contacts");
+            if (response.ok) setContacts(await response.json() as Contacts);
+          }}
+          onCancel={dismissConflict}
+        />
+      )}
     </section>
   );
 }

@@ -4,10 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
 import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
+import { useEditingPresence } from "@/hooks/useEditingPresence";
+import { useConflictAwareSave } from "@/hooks/useConflictAwareSave";
+import EditingPresenceBanner from "@/components/editing-presence-banner/EditingPresenceBanner";
+import ConflictModal from "@/components/conflict-modal/ConflictModal";
 import styles from "./home-carousels.module.css";
 
 type CarouselImage = { url: string; order: number; hidden: boolean };
-type Carousel = { id: string; title: string; subtitle: string; images: CarouselImage[]; order: number; hidden: boolean };
+type Carousel = { id: string; title: string; subtitle: string; images: CarouselImage[]; order: number; hidden: boolean; updatedAt?: string; updatedBy?: string };
 type CarouselDraft = Pick<Carousel, "title" | "subtitle">;
 type SaveState = { kind: "success" | "error"; message: string };
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -26,7 +30,10 @@ export default function AdminHomeCarouselsPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const { others } = useEditingPresence("home-carousel", activeId);
+  const { conflict, runConflictAwareRequest, dismissConflict } = useConflictAwareSave<Carousel>();
 
   useEffect(() => {
     if (!loading && (!user || isAdmin !== true)) router.replace("/admin/login");
@@ -70,11 +77,14 @@ export default function AdminHomeCarouselsPage() {
     setSaveStates((current) => ({ ...current, [id]: undefined }));
     try {
       const token = await user.getIdToken();
-      const response = await fetch(`${API_URL}/api/admin/home-carousels/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ title: draft.title, subtitle: draft.subtitle }),
-      });
+      const response = await runConflictAwareRequest(() =>
+        fetch(`${API_URL}/api/admin/home-carousels/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ title: draft.title, subtitle: draft.subtitle, expectedUpdatedAt: carousel.updatedAt }),
+        })
+      );
+      if (!response) return;
       if (response.ok) {
         const updated = (await response.json()) as Carousel;
         setCarousels((current) => current.map((item) => item.id === id ? updated : item));
@@ -285,6 +295,8 @@ export default function AdminHomeCarouselsPage() {
 
       {feedback && <div className={styles.feedback} onClick={() => setFeedback(null)}>{feedback}</div>}
 
+      <EditingPresenceBanner others={others} />
+
       {fetching ? (
         <AdminPageSkeleton showHeading={false} rows={3} />
       ) : (
@@ -300,6 +312,7 @@ export default function AdminHomeCarouselsPage() {
                     className={styles.input}
                     value={drafts[carousel.id]?.title ?? carousel.title}
                     onChange={(event) => updateDraft(carousel.id, "title", event.target.value)}
+                    onFocus={() => setActiveId(carousel.id)}
                     onKeyDown={(event) => {
                       if (event.key === "Enter") {
                         event.preventDefault();
@@ -316,6 +329,7 @@ export default function AdminHomeCarouselsPage() {
                     className={styles.input}
                     value={drafts[carousel.id]?.subtitle ?? carousel.subtitle}
                     onChange={(event) => updateDraft(carousel.id, "subtitle", event.target.value)}
+                    onFocus={() => setActiveId(carousel.id)}
                     onKeyDown={(event) => {
                       if (event.key === "Enter") {
                         event.preventDefault();
@@ -392,6 +406,17 @@ export default function AdminHomeCarouselsPage() {
           </article>
         ))}
       </div>
+      )}
+      {conflict && (
+        <ConflictModal
+          updatedBy={conflict.latest.updatedBy}
+          updatedAt={conflict.latest.updatedAt}
+          onReload={async () => {
+            dismissConflict();
+            await load();
+          }}
+          onCancel={dismissConflict}
+        />
       )}
     </main>
   );

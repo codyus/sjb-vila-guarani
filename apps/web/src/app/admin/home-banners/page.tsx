@@ -4,9 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
 import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
+import { useEditingPresence } from "@/hooks/useEditingPresence";
+import { useConflictAwareSave } from "@/hooks/useConflictAwareSave";
+import EditingPresenceBanner from "@/components/editing-presence-banner/EditingPresenceBanner";
+import ConflictModal from "@/components/conflict-modal/ConflictModal";
 import styles from "./home-banners.module.css";
 
-type Banner = { id: string; image: string; order: number; hidden: boolean };
+type Banner = { id: string; image: string; order: number; hidden: boolean; updatedAt?: string; updatedBy?: string };
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export default function AdminHomeBannersPage() {
@@ -22,6 +26,8 @@ export default function AdminHomeBannersPage() {
   const [dragOverId, setDragOverId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const { others } = useEditingPresence("home-banner", selectedId);
+  const { conflict, runConflictAwareRequest, dismissConflict } = useConflictAwareSave<Banner>();
 
   useEffect(() => {
     if (!loading && (!user || isAdmin !== true)) router.replace("/admin/login");
@@ -44,11 +50,15 @@ export default function AdminHomeBannersPage() {
   async function update(id: string, patch: Partial<Banner>) {
     if (!user) return;
     const token = await user.getIdToken();
-    const response = await fetch(`${API_URL}/api/admin/home-banners/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify(patch),
-    });
+    const current = banners.find((banner) => banner.id === id);
+    const response = await runConflictAwareRequest(() =>
+      fetch(`${API_URL}/api/admin/home-banners/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ ...patch, expectedUpdatedAt: current?.updatedAt }),
+      })
+    );
+    if (!response) return;
     if (response.ok) await load();
     else setFeedback("Não foi possível salvar o banner.");
   }
@@ -194,6 +204,7 @@ export default function AdminHomeBannersPage() {
         </div>
       </div>
       {feedback && <p>{feedback}</p>}
+      <EditingPresenceBanner others={others} />
       {fetching ? (
         <AdminPageSkeleton showHeading={false} rows={3} />
       ) : (
@@ -256,6 +267,17 @@ export default function AdminHomeBannersPage() {
           );
         })}
       </div>
+      )}
+      {conflict && (
+        <ConflictModal
+          updatedBy={conflict.latest.updatedBy}
+          updatedAt={conflict.latest.updatedAt}
+          onReload={async () => {
+            dismissConflict();
+            await load();
+          }}
+          onCancel={dismissConflict}
+        />
       )}
     </main>
   );

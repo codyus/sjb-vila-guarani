@@ -8,6 +8,7 @@
  * existia em SacramentosView.tsx.
  */
 import { firestore } from "../firebaseAdmin";
+import { nowIso } from "../services/optimisticConcurrency";
 
 const COLLECTION = "sacramentos";
 
@@ -19,6 +20,10 @@ export interface SacramentoDoc {
   requisitos: string[];
   order: number;
   hidden: boolean;
+  /** ISO string da última escrita — usado para detectar sobrescritas concorrentes. */
+  updatedAt?: string;
+  /** E-mail de quem fez a última escrita. */
+  updatedBy?: string;
 }
 
 type SacramentoInput = {
@@ -28,6 +33,8 @@ type SacramentoInput = {
   requisitos: string[];
   order: number;
   hidden: boolean;
+  updatedAt?: string;
+  updatedBy?: string;
 };
 
 /**
@@ -114,6 +121,8 @@ function fromSnapshot(
     requisitos,
     order: typeof data.order === "number" ? data.order : 0,
     hidden: Boolean(data.hidden),
+    updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : undefined,
+    updatedBy: typeof data.updatedBy === "string" ? data.updatedBy : undefined,
   };
 }
 
@@ -139,6 +148,7 @@ export async function seedSacramentosFromStatic(): Promise<SacramentoDoc[]> {
       requisitos: sacramento.requisitos,
       order: index,
       hidden: false,
+      updatedAt: nowIso(),
     });
   });
   await batch.commit();
@@ -176,6 +186,7 @@ export async function createSacramento(input: {
   slug: string;
   descricao: string;
   requisitos: string[];
+  updatedBy?: string;
 }): Promise<SacramentoDoc> {
   const order = await nextOrder();
   const docData: SacramentoInput = {
@@ -185,6 +196,8 @@ export async function createSacramento(input: {
     requisitos: input.requisitos,
     order,
     hidden: false,
+    updatedAt: nowIso(),
+    ...(input.updatedBy ? { updatedBy: input.updatedBy } : {}),
   };
   const ref = await firestore.collection(COLLECTION).add(docData);
   return { id: ref.id, ...docData };
@@ -192,7 +205,8 @@ export async function createSacramento(input: {
 
 export async function updateSacramento(
   id: string,
-  patch: Partial<Pick<SacramentoDoc, "nome" | "slug" | "descricao" | "requisitos" | "hidden" | "order">>
+  patch: Partial<Pick<SacramentoDoc, "nome" | "slug" | "descricao" | "requisitos" | "hidden" | "order">>,
+  updatedBy?: string
 ): Promise<SacramentoDoc | null> {
   const ref = firestore.collection(COLLECTION).doc(id);
   const existing = await ref.get();
@@ -205,6 +219,8 @@ export async function updateSacramento(
   if (patch.requisitos !== undefined) update.requisitos = patch.requisitos;
   if (patch.hidden !== undefined) update.hidden = patch.hidden;
   if (patch.order !== undefined) update.order = patch.order;
+  update.updatedAt = nowIso();
+  if (updatedBy) update.updatedBy = updatedBy;
 
   await ref.update(update);
   const updated = await ref.get();

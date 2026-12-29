@@ -4,6 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
 import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
+import { useEditingPresence } from "@/hooks/useEditingPresence";
+import { useConflictAwareSave } from "@/hooks/useConflictAwareSave";
+import EditingPresenceBanner from "@/components/editing-presence-banner/EditingPresenceBanner";
+import ConflictModal from "@/components/conflict-modal/ConflictModal";
 import styles from "./pastorais.module.css";
 
 interface AdminPastoral {
@@ -13,6 +17,8 @@ interface AdminPastoral {
   summary: string;
   order: number;
   hidden: boolean;
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -30,6 +36,8 @@ export default function AdminPastoraisPage() {
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [feedbackIsError, setFeedbackIsError] = useState(false);
+  const { others } = useEditingPresence("pastoral", creating ? null : selectedId);
+  const { conflict, runConflictAwareRequest, dismissConflict } = useConflictAwareSave<AdminPastoral>();
 
   useEffect(() => {
     if (!loading && (!user || isAdmin === false)) {
@@ -118,14 +126,18 @@ export default function AdminPastoraisPage() {
         setCreating(false);
         showFeedback("Pastoral criada.", false);
       } else if (selectedPastoral) {
-        const res = await authFetch(`/api/admin/pastorais/${selectedPastoral.id}`, {
-          method: "PATCH",
-          body: JSON.stringify({
-            title: draft.title,
-            subtitle: draft.subtitle || "",
-            summary: draft.summary,
-          }),
-        });
+        const res = await runConflictAwareRequest(() =>
+          authFetch(`/api/admin/pastorais/${selectedPastoral.id}`, {
+            method: "PATCH",
+            body: JSON.stringify({
+              title: draft.title,
+              subtitle: draft.subtitle || "",
+              summary: draft.summary,
+              expectedUpdatedAt: selectedPastoral.updatedAt,
+            }),
+          })
+        );
+        if (!res) return;
         if (!res.ok) throw new Error();
         await load();
         showFeedback("Salvo.", false);
@@ -272,6 +284,8 @@ export default function AdminPastoraisPage() {
                   {creating ? "Nova pastoral" : selectedPastoral?.title}
                 </h2>
 
+                <EditingPresenceBanner others={others} />
+
                 <div className={styles.field}>
                   <label className={styles.label} htmlFor="pastoral-title">
                     Título
@@ -337,6 +351,18 @@ export default function AdminPastoraisPage() {
             )}
           </div>
         </div>
+      )}
+
+      {conflict && (
+        <ConflictModal
+          updatedBy={conflict.latest.updatedBy}
+          updatedAt={conflict.latest.updatedAt}
+          onReload={async () => {
+            dismissConflict();
+            await load();
+          }}
+          onCancel={dismissConflict}
+        />
       )}
     </div>
   );

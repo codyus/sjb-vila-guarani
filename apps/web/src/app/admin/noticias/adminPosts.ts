@@ -16,6 +16,10 @@ export interface AdminPost {
   published: boolean;
   /** Token do link de prévia pública (`?preview=<token>`); `null` em posts legados, que não têm prévia. */
   previewToken: string | null;
+  /** `updatedAt` do documento de metadados (postMeta) — usado como expectedUpdatedAt no PATCH /posts/:id. */
+  metaUpdatedAt: string | null;
+  /** `updatedAt` do documento de conteúdo (postContent) — usado como expectedUpdatedAt no PATCH /posts/:id/content. */
+  contentUpdatedAt: string | null;
 }
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";

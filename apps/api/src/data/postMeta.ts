@@ -10,6 +10,7 @@
 import { firestore } from "../firebaseAdmin";
 import { setCustomPostHiddenMirror } from "./customPosts";
 import { invalidatePostsListCache } from "../services/postsListCache";
+import { nowIso } from "../services/optimisticConcurrency";
 
 const COLLECTION = "postMeta";
 
@@ -25,6 +26,8 @@ export interface PostMeta {
    * mais de 7 dias aqui — ver scripts/cleanup_trashed_posts.ts.
    */
   deletedAtMs?: number | null;
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
 export async function getPostMeta(id: string): Promise<PostMeta | undefined> {
@@ -41,8 +44,11 @@ export async function getAllPostMeta(): Promise<Record<string, PostMeta>> {
   return result;
 }
 
-export async function setPostMeta(id: string, data: PostMeta): Promise<void> {
-  await firestore.collection(COLLECTION).doc(id).set(data, { merge: true });
+export async function setPostMeta(id: string, data: PostMeta, updatedBy?: string): Promise<void> {
+  await firestore
+    .collection(COLLECTION)
+    .doc(id)
+    .set({ ...data, updatedAt: nowIso(), ...(updatedBy ? { updatedBy } : {}) }, { merge: true });
   invalidatePostsListCache();
   // Mantém customPosts.hidden em sincronia (usado pela query de
   // relacionadas sem precisar ler postMeta de cada candidato — ver

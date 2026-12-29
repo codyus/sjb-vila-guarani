@@ -2,11 +2,14 @@
 import { firestore } from "../firebaseAdmin";
 import { setCustomPostExcerpt } from "./customPosts";
 import { invalidatePostsListCache } from "../services/postsListCache";
+import { nowIso } from "../services/optimisticConcurrency";
 
 const COLLECTION = "postContent";
 
 export interface PostContent {
   contentHtml?: string;
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
 export async function getPostContent(id: string): Promise<PostContent | undefined> {
@@ -23,8 +26,11 @@ export async function getAllPostContent(): Promise<Record<string, PostContent>> 
   return result;
 }
 
-export async function setPostContent(id: string, data: PostContent): Promise<void> {
-  await firestore.collection(COLLECTION).doc(id).set(data, { merge: true });
+export async function setPostContent(id: string, data: PostContent, updatedBy?: string): Promise<void> {
+  await firestore
+    .collection(COLLECTION)
+    .doc(id)
+    .set({ ...data, updatedAt: nowIso(), ...(updatedBy ? { updatedBy } : {}) }, { merge: true });
   invalidatePostsListCache();
   // Mantém customPosts.excerpt em sincronia (usado pela listagem e por
   // notícias relacionadas sem precisar reler postContent — ver

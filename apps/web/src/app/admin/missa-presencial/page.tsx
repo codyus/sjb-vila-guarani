@@ -6,11 +6,15 @@ import { useAdminAuth } from "../AdminAuthContext";
 import RichTextEditor from "../noticias/RichTextEditor";
 import type { MissaPresencialGroup } from "@/lib/types";
 import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
+import { useEditingPresence } from "@/hooks/useEditingPresence";
+import { useConflictAwareSave } from "@/hooks/useConflictAwareSave";
+import EditingPresenceBanner from "@/components/editing-presence-banner/EditingPresenceBanner";
+import ConflictModal from "@/components/conflict-modal/ConflictModal";
 import styles from "./missa-presencial.module.css";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
-type Draft = { title: string; introHtml: string; groups: MissaPresencialGroup[] };
+type Draft = { title: string; introHtml: string; groups: MissaPresencialGroup[]; updatedAt?: string; updatedBy?: string };
 
 function newGroup(order: number): MissaPresencialGroup {
   return { id: `grupo-${Date.now()}`, title: "Novo grupo", subtitle: "", contentHtml: "<p></p>", order, hidden: false };
@@ -24,6 +28,8 @@ export default function AdminMissaPresencialPage() {
   const [fetching, setFetching] = useState(true);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const { others } = useEditingPresence("missa-presencial", user && isAdmin === true ? "singleton" : null);
+  const { conflict, runConflictAwareRequest, dismissConflict } = useConflictAwareSave<Draft>();
 
   useEffect(() => {
     if (!loading && (!user || isAdmin === false)) router.replace("/admin/login");
@@ -60,13 +66,16 @@ export default function AdminMissaPresencialPage() {
   async function save() {
     if (!draft) return;
     setSaving(true); setFeedback(null);
-    const response = await fetch(`${API_URL}/api/admin/missa-presencial`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify(draft),
-    });
-    if (response.ok) {
-      const saved = await response.json() as Draft;
+    const res = await runConflictAwareRequest(() =>
+      fetch(`${API_URL}/api/admin/missa-presencial`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ ...draft, expectedUpdatedAt: draft.updatedAt }),
+      })
+    );
+    if (!res) { setSaving(false); return; }
+    if (res.ok) {
+      const saved = await res.json() as Draft;
       setDraft({ ...saved, groups: [...saved.groups].sort((a, b) => a.order - b.order) });
       setFeedback("Conteúdo salvo.");
     } else setFeedback("Erro ao salvar. Verifique os campos e tente novamente.");
@@ -79,6 +88,7 @@ export default function AdminMissaPresencialPage() {
     <div className={styles.wrapper}>
       <h1>Valores de missa presencial</h1>
       <p className={styles.hint}>Edite a frase introdutória e organize grupos com título, subtítulo e texto formatado.</p>
+      <EditingPresenceBanner others={others} />
       <section className={styles.panel}>
         <label>Título da página<input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></label>
         <div className={styles.field}><span className={styles.label}>Frase introdutória</span><RichTextEditor value={draft.introHtml} token={token} onChange={(introHtml) => setDraft({ ...draft, introHtml })} /></div>
@@ -96,6 +106,22 @@ export default function AdminMissaPresencialPage() {
         ))}
       </div>
       <div className={styles.saveBar}><button type="button" className={styles.save} onClick={save} disabled={saving}>{saving ? "Salvando…" : "Salvar alterações"}</button>{feedback ? <span role="status">{feedback}</span> : null}</div>
+      {conflict && (
+        <ConflictModal
+          updatedBy={conflict.latest.updatedBy}
+          updatedAt={conflict.latest.updatedAt}
+          onReload={async () => {
+            dismissConflict();
+            const authToken = await user!.getIdToken();
+            const response = await fetch(`${API_URL}/api/admin/missa-presencial`, { headers: { Authorization: `Bearer ${authToken}` } });
+            if (response.ok) {
+              const data = await response.json() as Draft;
+              setDraft({ ...data, groups: [...data.groups].sort((a, b) => a.order - b.order) });
+            }
+          }}
+          onCancel={dismissConflict}
+        />
+      )}
     </div>
   );
 }

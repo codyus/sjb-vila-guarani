@@ -10,10 +10,16 @@ const nextConfig = {
     return [
       {
         // URL antiga /missa-presencial renomeada para /missa (pedido do
-        // Alexandre, 21/12/2026). Redirect permanente preserva SEO/links
+        // Alexandre, 21/12/2026) e depois para /missas (pedido do
+        // Alexandre, 29/12/2026). Redirect permanente preserva SEO/links
         // externos já indexados.
         source: "/missa-presencial",
-        destination: "/missa",
+        destination: "/missas",
+        permanent: true,
+      },
+      {
+        source: "/missa",
+        destination: "/missas",
         permanent: true,
       },
     ];

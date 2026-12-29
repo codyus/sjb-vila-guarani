@@ -101,7 +101,7 @@ export default async function BazarSolidarioView() {
         <p className={styles.relatedLinks}>
           Quer se envolver em outras frentes da nossa comunidade? Conheça
           nossas <Link href="/pastorais">Pastorais e Movimentos</Link> ou
-          confira os horários da <Link href="/missa">Missa</Link>.
+          confira os horários da <Link href="/missas">Missa</Link>.
         </p>
       </main>
       <SiteFooter menu={menu} />

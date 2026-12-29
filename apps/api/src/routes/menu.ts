@@ -11,7 +11,7 @@ const legacyMenu = {
   address: "Av. do Café, 688 - Vl Guarani - CEP 04311-001 - São Paulo",
   items: [
     { label: "Home", href: "/" },
-    { label: "Missa", href: "/missa" },
+    { label: "Missas", href: "/missas" },
     { label: "Acontece na Paróquia", href: "/acontece-na-paroquia" },
     { label: "Pastorais", href: "/pastorais" },
     { label: "Sacramentos", href: "/sacramentos" },

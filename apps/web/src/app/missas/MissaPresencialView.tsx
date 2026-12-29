@@ -17,7 +17,7 @@ export default async function MissaPresencialView() {
 
   const breadcrumbs = [
     { name: "Home", item: "/" },
-    { name: "Missa", item: "/missa" },
+    { name: "Missas", item: "/missas" },
   ];
 
   const visibleGroups =
@@ -37,7 +37,7 @@ export default async function MissaPresencialView() {
       <EventSchema
         schedule={home.horarioMissas?.schedule ?? []}
         menu={menu}
-        pathname="/missa"
+        pathname="/missas"
       />
       <SiteHeader menu={menu} />
       <main>

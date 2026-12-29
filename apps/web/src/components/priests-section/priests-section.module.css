@@ -76,9 +76,9 @@
     /* Este campo é editável pelo admin (/admin/sobre-padres). Os
        valores de aspect-ratio/object-position abaixo foram calibrados
        visualmente para a foto atual (paisagem, pessoa deslocada à
-       direita do quadro) — se o admin trocar a foto por uma de
-       proporção/composição bem diferente, pode ser necessário
-       reajustar esses valores de novo. */
+       esquerda do quadro, gerada em 2026-12-28 a pedido da Pascom) —
+       se o admin trocar a foto por uma de proporção/composição bem
+       diferente, pode ser necessário reajustar esses valores de novo. */
     width: 78%;
     margin: 0 auto;
   }
@@ -86,7 +86,7 @@
   .photo {
     height: auto;
     aspect-ratio: 16 / 20;
-    object-position: 71% center;
+    object-position: 28% center;
   }
 
   .textBox {

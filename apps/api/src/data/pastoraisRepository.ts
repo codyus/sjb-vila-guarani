@@ -7,6 +7,7 @@
  */
 import { firestore } from "../firebaseAdmin";
 import { getPastorais } from "./repository";
+import { nowIso } from "../services/optimisticConcurrency";
 
 const COLLECTION = "pastorais";
 
@@ -17,6 +18,8 @@ export interface PastoralDoc {
   summary: string;
   order: number;
   hidden: boolean;
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
 type PastoralInput = {
@@ -25,6 +28,8 @@ type PastoralInput = {
   summary: string;
   order: number;
   hidden: boolean;
+  updatedAt?: string;
+  updatedBy?: string;
 };
 
 function fromSnapshot(doc: FirebaseFirestore.QueryDocumentSnapshot | FirebaseFirestore.DocumentSnapshot): PastoralDoc | null {
@@ -37,6 +42,8 @@ function fromSnapshot(doc: FirebaseFirestore.QueryDocumentSnapshot | FirebaseFir
     summary: String(data.summary ?? ""),
     order: typeof data.order === "number" ? data.order : 0,
     hidden: Boolean(data.hidden),
+    updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : undefined,
+    updatedBy: typeof data.updatedBy === "string" ? data.updatedBy : undefined,
   };
 }
 
@@ -62,6 +69,7 @@ export async function seedPastoraisFromExtracted(): Promise<PastoralDoc[]> {
       summary: pastoral.description,
       order: index,
       hidden: false,
+      updatedAt: nowIso(),
     });
   });
   await batch.commit();
@@ -98,6 +106,7 @@ export async function createPastoral(input: {
   title: string;
   subtitle?: string;
   summary: string;
+  updatedBy?: string;
 }): Promise<PastoralDoc> {
   const order = await nextOrder();
   const docData: PastoralInput = {
@@ -105,7 +114,9 @@ export async function createPastoral(input: {
     summary: input.summary,
     order,
     hidden: false,
+    updatedAt: nowIso(),
     ...(input.subtitle ? { subtitle: input.subtitle } : {}),
+    ...(input.updatedBy ? { updatedBy: input.updatedBy } : {}),
   };
   const ref = await firestore.collection(COLLECTION).add(docData);
   return { id: ref.id, ...docData };
@@ -113,7 +124,8 @@ export async function createPastoral(input: {
 
 export async function updatePastoral(
   id: string,
-  patch: Partial<Pick<PastoralDoc, "title" | "subtitle" | "summary" | "hidden" | "order">>
+  patch: Partial<Pick<PastoralDoc, "title" | "subtitle" | "summary" | "hidden" | "order">>,
+  updatedBy?: string
 ): Promise<PastoralDoc | null> {
   const ref = firestore.collection(COLLECTION).doc(id);
   const existing = await ref.get();
@@ -127,6 +139,8 @@ export async function updatePastoral(
   if (patch.subtitle !== undefined) {
     update.subtitle = patch.subtitle;
   }
+  update.updatedAt = nowIso();
+  if (updatedBy) update.updatedBy = updatedBy;
 
   await ref.update(update);
   const updated = await ref.get();

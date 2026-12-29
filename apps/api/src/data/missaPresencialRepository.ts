@@ -2,6 +2,7 @@
 import { firestore } from "../firebaseAdmin";
 import { getHome, getMissaPresencial as getExtractedMissa } from "./repository";
 import { plainTextToPostHtml } from "../services/postHtml";
+import { nowIso } from "../services/optimisticConcurrency";
 
 const COLLECTION = "siteConfig";
 const DOCUMENT_ID = "missaPresencial";
@@ -20,6 +21,8 @@ export interface MissaPresencialConfig {
   title: string;
   introHtml: string;
   groups: MissaPresencialGroup[];
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
 export function fallbackMissaPresencial(): MissaPresencialConfig {
@@ -54,6 +57,9 @@ export async function getMissaPresencialConfig(): Promise<MissaPresencialConfig>
   }
 }
 
-export async function setMissaPresencialConfig(config: MissaPresencialConfig): Promise<void> {
-  await firestore.collection(COLLECTION).doc(DOCUMENT_ID).set(config);
+export async function setMissaPresencialConfig(config: MissaPresencialConfig, updatedBy?: string): Promise<void> {
+  await firestore
+    .collection(COLLECTION)
+    .doc(DOCUMENT_ID)
+    .set({ ...config, updatedAt: nowIso(), ...(updatedBy ? { updatedBy } : {}) });
 }

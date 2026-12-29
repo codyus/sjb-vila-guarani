@@ -8,6 +8,10 @@ import RichTextEditor from "../RichTextEditor";
 import { API_URL, fetchPosts, type AdminPost } from "../adminPosts";
 import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
 import { canonicalUrl } from "@/lib/seo";
+import { useEditingPresence } from "@/hooks/useEditingPresence";
+import { useConflictAwareSave } from "@/hooks/useConflictAwareSave";
+import EditingPresenceBanner from "@/components/editing-presence-banner/EditingPresenceBanner";
+import ConflictModal from "@/components/conflict-modal/ConflictModal";
 import styles from "../noticias.module.css";
 
 export default function EditarNoticiaPage() {
@@ -26,6 +30,8 @@ export default function EditarNoticiaPage() {
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const { others } = useEditingPresence("post", id);
+  const { conflict, runConflictAwareRequest, dismissConflict } = useConflictAwareSave<{ updatedBy?: string; updatedAt?: string }>();
 
   useEffect(() => {
     if (!loading && (!user || isAdmin === false)) {
@@ -61,33 +67,42 @@ export default function EditarNoticiaPage() {
     setFeedback(null);
     try {
       const authToken = await user.getIdToken();
-      const contentResponse = await fetch(`${API_URL}/api/admin/posts/${post.id}/content`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${authToken}`,
-        },
-        body: JSON.stringify({ contentHtml: content }),
-      });
+      const contentResponse = await runConflictAwareRequest(() =>
+        fetch(`${API_URL}/api/admin/posts/${post.id}/content`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${authToken}`,
+          },
+          body: JSON.stringify({ contentHtml: content, expectedUpdatedAt: post.contentUpdatedAt }),
+        })
+      );
+      if (!contentResponse) return;
 
       // Subtítulo e slug só são editáveis em notícias criadas pelo admin
       // (custom-*); posts legados do scraping não têm onde persistir esses
       // campos no backend.
-      const metaPayload: { summary: string; subtitle?: string; slug?: string } = { summary: summary.trim() };
+      const metaPayload: { summary: string; subtitle?: string; slug?: string; expectedUpdatedAt?: string | null } = {
+        summary: summary.trim(),
+        expectedUpdatedAt: post.metaUpdatedAt,
+      };
       if (post.id.startsWith("custom-")) {
         metaPayload.subtitle = subtitle.trim();
         if (slug.trim() && slug.trim() !== post.slug) {
           metaPayload.slug = slug.trim();
         }
       }
-      const metaResponse = await fetch(`${API_URL}/api/admin/posts/${post.id}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${authToken}`,
-        },
-        body: JSON.stringify(metaPayload),
-      });
+      const metaResponse = await runConflictAwareRequest(() =>
+        fetch(`${API_URL}/api/admin/posts/${post.id}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${authToken}`,
+          },
+          body: JSON.stringify(metaPayload),
+        })
+      );
+      if (!metaResponse) return;
 
       if (contentResponse.ok && metaResponse.ok) {
         const metaResult = (await metaResponse.json()) as { slug?: string };
@@ -104,6 +119,10 @@ export default function EditarNoticiaPage() {
         } else {
           setFeedback("Conteúdo salvo.");
         }
+        // Recarrega para capturar os novos updatedAt (necessários para o próximo save sem conflito).
+        const refreshed = await fetchPosts(authToken);
+        const refreshedPost = refreshed.find((item) => item.id === post.id);
+        if (refreshedPost) setPost(refreshedPost);
       } else {
         setFeedback("Erro ao salvar o conteúdo.");
       }
@@ -165,6 +184,8 @@ export default function EditarNoticiaPage() {
       )}
 
       {feedback && !post && <p className={styles.error} role="alert">{feedback}</p>}
+
+      <EditingPresenceBanner others={others} />
 
       {fetching && <AdminPageSkeleton showHeading={false} rows={4} />}
 
@@ -249,6 +270,28 @@ export default function EditarNoticiaPage() {
             {feedback && <p className={styles.feedback} role="status">{feedback}</p>}
           </div>
         </section>
+      )}
+
+      {conflict && (
+        <ConflictModal
+          updatedBy={conflict.latest.updatedBy}
+          updatedAt={conflict.latest.updatedAt}
+          onReload={async () => {
+            dismissConflict();
+            if (!user) return;
+            const authToken = await user.getIdToken();
+            const data = await fetchPosts(authToken);
+            const found = data.find((item) => item.id === id);
+            if (found) {
+              setPost(found);
+              setContent(found.contentHtml);
+              setSubtitle(found.subtitle ?? "");
+              setSummary(found.summary ?? "");
+              setSlug(found.slug);
+            }
+          }}
+          onCancel={dismissConflict}
+        />
       )}
     </div>
   );

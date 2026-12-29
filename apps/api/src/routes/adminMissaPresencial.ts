@@ -8,6 +8,7 @@ import {
 } from "../data/missaPresencialRepository";
 import { sanitizePostHtml } from "../services/postHtml";
 import { logAdminAction } from "../services/auditLog";
+import { hasUpdateConflict } from "../services/optimisticConcurrency";
 
 const router = Router();
 
@@ -64,8 +65,14 @@ router.put("/", requireAuth, requireAdmin, async (req, res) => {
   }
 
   const before = await getMissaPresencialConfig();
-  const config = normalize(req.body as Record<string, unknown>);
-  await setMissaPresencialConfig(config);
+  const body = req.body as Record<string, unknown>;
+  if (hasUpdateConflict(before.updatedAt, body.expectedUpdatedAt)) {
+    res.status(409).json({ error: "conflict", latest: before });
+    return;
+  }
+
+  const config = normalize(body);
+  await setMissaPresencialConfig(config, req.user!.email);
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
@@ -75,7 +82,7 @@ router.put("/", requireAuth, requireAdmin, async (req, res) => {
     before,
     after: config,
   });
-  res.json(config);
+  res.json(await getMissaPresencialConfig());
 });
 
 export default router;

@@ -12,4 +12,6 @@ export interface HomeHeroDraft {
   summary: string;
   featured: boolean;
   ctas: HomeHeroCtaDraft[];
+  updatedAt?: string;
+  updatedBy?: string;
 }

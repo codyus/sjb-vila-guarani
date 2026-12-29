@@ -2,6 +2,7 @@
  * Persistência administrativa dos carrosséis da Home.
  */
 import { firestore } from "../firebaseAdmin";
+import { nowIso } from "../services/optimisticConcurrency";
 
 const COLLECTION = "homeCarousels";
 
@@ -18,6 +19,8 @@ export interface HomeCarouselDoc {
   images: HomeCarouselImage[];
   order: number;
   hidden: boolean;
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
 export function normalizeCarouselImages(input: unknown[]): HomeCarouselImage[] {
@@ -48,6 +51,8 @@ function fromSnapshot(doc: FirebaseFirestore.DocumentSnapshot): HomeCarouselDoc 
     images: normalizeCarouselImages(data.images),
     order: typeof data.order === "number" ? data.order : 0,
     hidden: data.hidden === true,
+    updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : undefined,
+    updatedBy: typeof data.updatedBy === "string" ? data.updatedBy : undefined,
   };
 }
 
@@ -77,23 +82,44 @@ export async function setHomeCarousels(carousels: HomeCarouselDoc[]): Promise<vo
   await batch.commit();
 }
 
-export async function createHomeCarousel(input: { title: string; subtitle: string; images: unknown[] }): Promise<HomeCarouselDoc> {
+export async function createHomeCarousel(
+  input: { title: string; subtitle: string; images: unknown[] },
+  updatedBy?: string
+): Promise<HomeCarouselDoc> {
   const current = await listAllHomeCarousels();
   const order = current.length === 0 ? 0 : Math.max(...current.map((c) => c.order)) + 1;
   const ref = firestore.collection(COLLECTION).doc();
-  const created = { id: ref.id, title: input.title, subtitle: input.subtitle, images: normalizeCarouselImages(input.images), order, hidden: false };
-  await ref.set({ title: created.title, subtitle: created.subtitle, images: created.images, order: created.order, hidden: created.hidden });
+  const created: HomeCarouselDoc = {
+    id: ref.id,
+    title: input.title,
+    subtitle: input.subtitle,
+    images: normalizeCarouselImages(input.images),
+    order,
+    hidden: false,
+    updatedAt: nowIso(),
+    ...(updatedBy ? { updatedBy } : {}),
+  };
+  await ref.set({
+    title: created.title,
+    subtitle: created.subtitle,
+    images: created.images,
+    order: created.order,
+    hidden: created.hidden,
+    updatedAt: created.updatedAt,
+    ...(updatedBy ? { updatedBy } : {}),
+  });
   return created;
 }
 
 export async function updateHomeCarousel(
   id: string,
-  patch: Partial<Pick<HomeCarouselDoc, "title" | "subtitle" | "images" | "order" | "hidden">>
+  patch: Partial<Pick<HomeCarouselDoc, "title" | "subtitle" | "images" | "order" | "hidden">>,
+  updatedBy?: string
 ): Promise<HomeCarouselDoc | null> {
   const ref = firestore.collection(COLLECTION).doc(id);
   if (!(await ref.get()).exists) return null;
   const storedPatch = patch.images ? { ...patch, images: normalizeCarouselImages(patch.images) } : patch;
-  await ref.update(storedPatch);
+  await ref.update({ ...storedPatch, updatedAt: nowIso(), ...(updatedBy ? { updatedBy } : {}) });
   return getHomeCarousel(id);
 }
 

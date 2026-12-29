@@ -9,6 +9,7 @@
  * removida da lista.
  */
 import { firestore } from "../firebaseAdmin";
+import { nowIso } from "../services/optimisticConcurrency";
 
 const COLLECTION = "siteConfig";
 const HOME_HERO_DOC_ID = "homeHero";
@@ -26,6 +27,8 @@ export interface HomeHero {
   summary: string;
   featured: boolean;
   ctas: HomeHeroCta[];
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
 export interface ContactPhone {
@@ -40,6 +43,8 @@ export interface SiteContacts {
   whatsapp: string;
   facebookUrl: string;
   instagramUrl: string;
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
 const CONTACTS_DOC_ID = "contacts";
@@ -51,6 +56,8 @@ export interface AboutPriests {
   subtitle: string;
   bio: string;
   imageUrl: string;
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
 /**
@@ -75,8 +82,11 @@ export async function getAboutPriests(): Promise<AboutPriests | undefined> {
 }
 
 /** Sobrescreve o singleton de Sobre os Padres. */
-export async function setAboutPriests(aboutPriests: AboutPriests): Promise<void> {
-  await firestore.collection(COLLECTION).doc(ABOUT_PRIESTS_DOC_ID).set(aboutPriests);
+export async function setAboutPriests(aboutPriests: AboutPriests, updatedBy?: string): Promise<void> {
+  await firestore
+    .collection(COLLECTION)
+    .doc(ABOUT_PRIESTS_DOC_ID)
+    .set({ ...aboutPriests, updatedAt: nowIso(), ...(updatedBy ? { updatedBy } : {}) });
 }
 
 /** Legacy values shown until an admin saves the singleton override. */
@@ -96,8 +106,11 @@ export async function getContacts(): Promise<SiteContacts | undefined> {
 }
 
 /** Sobrescreve o documento singleton de contatos. */
-export async function setContacts(contacts: SiteContacts): Promise<void> {
-  await firestore.collection(COLLECTION).doc(CONTACTS_DOC_ID).set(contacts);
+export async function setContacts(contacts: SiteContacts, updatedBy?: string): Promise<void> {
+  await firestore
+    .collection(COLLECTION)
+    .doc(CONTACTS_DOC_ID)
+    .set({ ...contacts, updatedAt: nowIso(), ...(updatedBy ? { updatedBy } : {}) });
 }
 
 /** Lê o documento salvo no Firestore, ou `undefined` se nunca foi criado. */
@@ -107,8 +120,11 @@ export async function getHomeHero(): Promise<HomeHero | undefined> {
 }
 
 /** Sobrescreve o documento inteiro — a tela de admin edita o hero como um todo. */
-export async function setHomeHero(hero: HomeHero): Promise<void> {
-  await firestore.collection(COLLECTION).doc(HOME_HERO_DOC_ID).set(hero);
+export async function setHomeHero(hero: HomeHero, updatedBy?: string): Promise<void> {
+  await firestore
+    .collection(COLLECTION)
+    .doc(HOME_HERO_DOC_ID)
+    .set({ ...hero, updatedAt: nowIso(), ...(updatedBy ? { updatedBy } : {}) });
 }
 
 /**

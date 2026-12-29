@@ -4,6 +4,7 @@
  * a API pública usa os banners extraídos do conteúdo legado.
  */
 import { firestore } from "../firebaseAdmin";
+import { nowIso } from "../services/optimisticConcurrency";
 
 const COLLECTION = "homeBanners";
 
@@ -12,6 +13,8 @@ export interface HomeBannerDoc {
   image: string;
   order: number;
   hidden: boolean;
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
 function fromSnapshot(doc: FirebaseFirestore.DocumentSnapshot): HomeBannerDoc | null {
@@ -22,6 +25,8 @@ function fromSnapshot(doc: FirebaseFirestore.DocumentSnapshot): HomeBannerDoc | 
     image: data.image,
     order: typeof data.order === "number" ? data.order : 0,
     hidden: data.hidden === true,
+    updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : undefined,
+    updatedBy: typeof data.updatedBy === "string" ? data.updatedBy : undefined,
   };
 }
 
@@ -49,22 +54,23 @@ export async function setHomeBanners(banners: HomeBannerDoc[]): Promise<void> {
   await batch.commit();
 }
 
-export async function createHomeBanner(input: { image: string }): Promise<HomeBannerDoc> {
+export async function createHomeBanner(input: { image: string }, updatedBy?: string): Promise<HomeBannerDoc> {
   const current = await listAllHomeBanners();
   const order = current.length === 0 ? 0 : Math.max(...current.map((banner) => banner.order)) + 1;
   const ref = firestore.collection(COLLECTION).doc();
-  const created = { id: ref.id, image: input.image, order, hidden: false };
-  await ref.set({ image: created.image, order: created.order, hidden: created.hidden });
+  const created: HomeBannerDoc = { id: ref.id, image: input.image, order, hidden: false, updatedAt: nowIso(), ...(updatedBy ? { updatedBy } : {}) };
+  await ref.set({ image: created.image, order: created.order, hidden: created.hidden, updatedAt: created.updatedAt, ...(updatedBy ? { updatedBy } : {}) });
   return created;
 }
 
 export async function updateHomeBanner(
   id: string,
-  patch: Partial<Pick<HomeBannerDoc, "image" | "order" | "hidden">>
+  patch: Partial<Pick<HomeBannerDoc, "image" | "order" | "hidden">>,
+  updatedBy?: string
 ): Promise<HomeBannerDoc | null> {
   const ref = firestore.collection(COLLECTION).doc(id);
   if (!(await ref.get()).exists) return null;
-  await ref.update(patch);
+  await ref.update({ ...patch, updatedAt: nowIso(), ...(updatedBy ? { updatedBy } : {}) });
   return getHomeBanner(id);
 }
 

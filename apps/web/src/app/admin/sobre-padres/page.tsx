@@ -5,6 +5,10 @@ import { useRouter } from "next/navigation";
 import { useAdminAuth } from "../AdminAuthContext";
 import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
 import { mediaUrl } from "@/lib/media";
+import { useEditingPresence } from "@/hooks/useEditingPresence";
+import { useConflictAwareSave } from "@/hooks/useConflictAwareSave";
+import EditingPresenceBanner from "@/components/editing-presence-banner/EditingPresenceBanner";
+import ConflictModal from "@/components/conflict-modal/ConflictModal";
 import styles from "./sobre-padres.module.css";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -14,6 +18,8 @@ type AboutPriests = {
   subtitle: string;
   bio: string;
   imageUrl: string;
+  updatedAt?: string;
+  updatedBy?: string;
 };
 
 const EMPTY: AboutPriests = { title: "", subtitle: "", bio: "", imageUrl: "" };
@@ -28,6 +34,8 @@ export default function AdminAboutPriestsPage() {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const { others } = useEditingPresence("sobre-padres", user && isAdmin === true ? "singleton" : null);
+  const { conflict, runConflictAwareRequest, dismissConflict } = useConflictAwareSave<AboutPriests>();
 
   useEffect(() => {
     if (!loading && (!user || isAdmin !== true)) router.replace("/admin/login");
@@ -85,11 +93,14 @@ export default function AdminAboutPriestsPage() {
     setFeedback(null);
     try {
       const token = await user.getIdToken();
-      const response = await fetch(`${API_URL}/api/admin/sobre-padres`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify(draft),
-      });
+      const response = await runConflictAwareRequest(() =>
+        fetch(`${API_URL}/api/admin/sobre-padres`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ ...draft, expectedUpdatedAt: draft.updatedAt }),
+        })
+      );
+      if (!response) return;
       const result = await response.json() as AboutPriests | { error?: string };
       if (!response.ok) throw new Error("error" in result ? result.error : undefined);
       setDraft(result as AboutPriests);
@@ -107,6 +118,7 @@ export default function AdminAboutPriestsPage() {
     <section className={styles.wrapper}>
       <h1>Sobre os Padres</h1>
       <p className={styles.hint}>Edite o texto e a imagem exibidos na home. PNG transparente é preservado exatamente como enviado.</p>
+      <EditingPresenceBanner others={others} />
       {fetching ? <AdminPageSkeleton showHeading={false} rows={3} /> : <div className={styles.form}>
         <label>Título<input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></label>
         <label>Subtítulo<input value={draft.subtitle} onChange={(event) => setDraft({ ...draft, subtitle: event.target.value })} /></label>
@@ -123,6 +135,20 @@ export default function AdminAboutPriestsPage() {
         <button className={styles.save} type="button" onClick={() => void save()} disabled={saving || uploading}>{saving ? "Salvando…" : "Salvar alterações"}</button>
         {feedback && <p className={styles.feedback} role="status">{feedback}</p>}
       </div>}
+      {conflict && (
+        <ConflictModal
+          updatedBy={conflict.latest.updatedBy}
+          updatedAt={conflict.latest.updatedAt}
+          onReload={async () => {
+            dismissConflict();
+            if (!user) return;
+            const token = await user.getIdToken();
+            const response = await fetch(`${API_URL}/api/admin/sobre-padres`, { headers: { Authorization: `Bearer ${token}` } });
+            if (response.ok) setDraft(await response.json() as AboutPriests);
+          }}
+          onCancel={dismissConflict}
+        />
+      )}
     </section>
   );
 }

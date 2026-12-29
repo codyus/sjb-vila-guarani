@@ -7,6 +7,7 @@
 import { Router } from "express";
 import { requireAdmin, requireSuperAdmin, requireAuth } from "../middleware/auth";
 import { logAdminAction } from "../services/auditLog";
+import { hasUpdateConflict } from "../services/optimisticConcurrency";
 import {
   createPastoral,
   deletePastoral,
@@ -70,11 +71,12 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
 
 /** Edita título/subtítulo/resumo e/ou alterna visibilidade de uma pastoral. */
 router.patch("/:id", requireAuth, requireAdmin, async (req, res) => {
-  const { title, subtitle, summary, hidden } = req.body as {
+  const { title, subtitle, summary, hidden, expectedUpdatedAt } = req.body as {
     title?: unknown;
     subtitle?: unknown;
     summary?: unknown;
     hidden?: unknown;
+    expectedUpdatedAt?: unknown;
   };
 
   if (title !== undefined && !isNonEmptyString(title)) {
@@ -100,12 +102,21 @@ router.patch("/:id", requireAuth, requireAdmin, async (req, res) => {
     return;
   }
 
-  const updated = await updatePastoral(req.params.id, {
-    ...(title !== undefined ? { title: (title as string).trim() } : {}),
-    ...(summary !== undefined ? { summary: (summary as string).trim() } : {}),
-    ...(subtitle !== undefined ? { subtitle: (subtitle as string).trim() } : {}),
-    ...(hidden !== undefined ? { hidden: hidden as boolean } : {}),
-  });
+  if (hasUpdateConflict(before.updatedAt, expectedUpdatedAt)) {
+    res.status(409).json({ error: "conflict", latest: before });
+    return;
+  }
+
+  const updated = await updatePastoral(
+    req.params.id,
+    {
+      ...(title !== undefined ? { title: (title as string).trim() } : {}),
+      ...(summary !== undefined ? { summary: (summary as string).trim() } : {}),
+      ...(subtitle !== undefined ? { subtitle: (subtitle as string).trim() } : {}),
+      ...(hidden !== undefined ? { hidden: hidden as boolean } : {}),
+    },
+    req.user!.email
+  );
 
   await logAdminAction({
     actor: req.user!.email,

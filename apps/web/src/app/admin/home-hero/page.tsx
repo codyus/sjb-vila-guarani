@@ -6,6 +6,10 @@ import { useAdminAuth } from "../AdminAuthContext";
 import CtaListEditor from "./CtaListEditor";
 import type { HomeHeroDraft } from "./types";
 import AdminPageSkeleton from "@/components/admin-page-skeleton/AdminPageSkeleton";
+import { useEditingPresence } from "@/hooks/useEditingPresence";
+import { useConflictAwareSave } from "@/hooks/useConflictAwareSave";
+import EditingPresenceBanner from "@/components/editing-presence-banner/EditingPresenceBanner";
+import ConflictModal from "@/components/conflict-modal/ConflictModal";
 import styles from "./home-hero.module.css";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -32,6 +36,8 @@ export default function AdminHomeHeroPage() {
   const [fetching, setFetching] = useState(true);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const { others } = useEditingPresence("home-hero", user && isAdmin === true ? "singleton" : null);
+  const { conflict, runConflictAwareRequest, dismissConflict } = useConflictAwareSave<HomeHeroDraft>();
 
   useEffect(() => {
     if (!loading && (!user || isAdmin !== true)) {
@@ -58,15 +64,18 @@ export default function AdminHomeHeroPage() {
     setSaving(true);
     setFeedback(null);
     const token = await user.getIdToken();
-    const res = await fetch(`${API_URL}/api/admin/home-hero`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(draft),
-    });
+    const res = await runConflictAwareRequest(() =>
+      fetch(`${API_URL}/api/admin/home-hero`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ ...draft, expectedUpdatedAt: draft.updatedAt }),
+      })
+    );
     setSaving(false);
+    if (!res) return;
     if (res.ok) {
       const saved = (await res.json()) as HomeHeroDraft;
       setDraft(saved);
@@ -87,6 +96,8 @@ export default function AdminHomeHeroPage() {
         Título, subtítulo, resumo e botões de ação exibidos no topo da página
         inicial.
       </p>
+
+      <EditingPresenceBanner others={others} />
 
       {fetching ? (
         <AdminPageSkeleton showHeading={false} rows={3} />
@@ -147,6 +158,26 @@ export default function AdminHomeHeroPage() {
           </button>
           {feedback && <p className={styles.feedback}>{feedback}</p>}
         </div>
+      )}
+
+      {conflict && (
+        <ConflictModal
+          updatedBy={conflict.latest.updatedBy}
+          updatedAt={conflict.latest.updatedAt}
+          onReload={async () => {
+            dismissConflict();
+            if (!user) return;
+            const token = await user.getIdToken();
+            const res = await fetch(`${API_URL}/api/admin/home-hero`, {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            if (res.ok) {
+              const data = (await res.json()) as HomeHeroDraft;
+              setDraft({ ...data, featured: data.featured ?? true });
+            }
+          }}
+          onCancel={dismissConflict}
+        />
       )}
     </div>
   );

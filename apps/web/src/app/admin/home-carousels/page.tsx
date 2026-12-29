@@ -16,6 +16,7 @@ export default function AdminHomeCarouselsPage() {
   const { user, loading, isAdmin, isSuperAdmin } = useAdminAuth();
   const router = useRouter();
   const [carousels, setCarousels] = useState<Carousel[]>([]);
+  const [fetching, setFetching] = useState(true);
   const [drafts, setDrafts] = useState<Record<string, CarouselDraft>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
   const [saveStates, setSaveStates] = useState<Record<string, SaveState | undefined>>({});
@@ -48,6 +49,7 @@ export default function AdminHomeCarouselsPage() {
         return next;
       });
     }
+    setFetching(false);
   }
 
   useEffect(() => {
@@ -283,6 +285,9 @@ export default function AdminHomeCarouselsPage() {
 
       {feedback && <div className={styles.feedback} onClick={() => setFeedback(null)}>{feedback}</div>}
 
+      {fetching ? (
+        <AdminPageSkeleton showHeading={false} rows={3} />
+      ) : (
       <div className={styles.list}>
         {carousels.map((carousel) => (
           <article className={styles.card} key={carousel.id}>
@@ -387,6 +392,7 @@ export default function AdminHomeCarouselsPage() {
           </article>
         ))}
       </div>
+      )}
     </main>
   );
 }

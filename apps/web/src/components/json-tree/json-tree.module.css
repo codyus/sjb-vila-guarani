@@ -1,0 +1,62 @@
+.leaf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 3px 0;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.key {
+  color: #9a6a55;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.value {
+  color: #302e2d;
+  overflow-wrap: anywhere;
+}
+
+.node {
+  margin: 1px 0;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  cursor: pointer;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #9a6a55;
+  list-style: none;
+}
+.summary::-webkit-details-marker { display: none; }
+.summary::before {
+  content: "▸";
+  display: inline-block;
+  color: #b89085;
+  transition: transform .12s;
+}
+.node[open] > .summary::before {
+  transform: rotate(90deg);
+}
+
+.badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #f5ece8;
+  color: #78403f;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.children {
+  margin-left: 16px;
+  padding-left: 10px;
+  border-left: 1px dashed #e0d6cf;
+}

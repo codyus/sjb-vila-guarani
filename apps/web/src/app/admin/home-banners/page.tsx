@@ -13,6 +13,7 @@ export default function AdminHomeBannersPage() {
   const { user, loading, isAdmin, isSuperAdmin } = useAdminAuth();
   const router = useRouter();
   const [banners, setBanners] = useState<Banner[]>([]);
+  const [fetching, setFetching] = useState(true);
   const [image, setImage] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -33,6 +34,7 @@ export default function AdminHomeBannersPage() {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (response.ok) setBanners(await response.json());
+    setFetching(false);
   }
 
   useEffect(() => {
@@ -192,6 +194,9 @@ export default function AdminHomeBannersPage() {
         </div>
       </div>
       {feedback && <p>{feedback}</p>}
+      {fetching ? (
+        <AdminPageSkeleton showHeading={false} rows={3} />
+      ) : (
       <div className={styles.list}>
         {banners.map((banner, index) => {
           const isSelected = selectedId === banner.id;
@@ -251,6 +256,7 @@ export default function AdminHomeBannersPage() {
           );
         })}
       </div>
+      )}
     </main>
   );
 }

@@ -17,6 +17,7 @@ export default function RelacionarNoticiasPage() {
   const id = decodeURIComponent(params.id);
 
   const [posts, setPosts] = useState<AdminPost[]>([]);
+  const [fetching, setFetching] = useState(true);
   const [selected, setSelected] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -40,6 +41,8 @@ export default function RelacionarNoticiasPage() {
         setSelected(current.relatedIds);
       } catch {
         setFeedback("Não foi possível carregar os relacionamentos.");
+      } finally {
+        setFetching(false);
       }
     })();
   }, [user, isAdmin, id]);
@@ -101,6 +104,8 @@ export default function RelacionarNoticiasPage() {
       )}
 
       {feedback && !current && <p className={styles.error} role="alert">{feedback}</p>}
+
+      {fetching && <AdminPageSkeleton showHeading={false} rows={4} />}
 
       {current && (
         <section className={styles.card}>

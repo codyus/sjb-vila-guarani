@@ -26,6 +26,10 @@ export default function SiteFooter({ menu, copyright }: SiteFooterProps) {
             src={mediaUrl("site/logo-sjb.png")}
             alt="Paróquia São João Batista - Vila Guarani"
             className={`${styles.logoImage} u-logo`}
+            width={220}
+            height={36}
+            loading="lazy"
+            decoding="async"
           />
           <a className="u-url p-name" href={siteUrl} style={{ display: "none" }}>
             Paróquia São João Batista da Vila Guarani

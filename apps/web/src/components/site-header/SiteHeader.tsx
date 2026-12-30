@@ -61,6 +61,10 @@ export default function SiteHeader({ menu }: SiteHeaderProps) {
             src={mediaUrl("site/logo-sjb-header.jpg")}
             alt="Paróquia São João Batista - Vila Guarani"
             className={styles.logoImageFull}
+            width={296}
+            height={48}
+            decoding="async"
+            fetchPriority="high"
           />
         </Link>
         <button

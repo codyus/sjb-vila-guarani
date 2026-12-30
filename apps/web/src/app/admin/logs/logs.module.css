@@ -61,6 +61,14 @@
 
 .meta { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .actor { color: #687486; font-size: 12.5px; }
+.ip {
+  color: #9aa3ae;
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #f1f3f6;
+}
 .timestamp { color: #8792a2; font-size: 12px; white-space: nowrap; }
 
 .entryBody {

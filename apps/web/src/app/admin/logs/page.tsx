@@ -13,6 +13,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 interface LogPayload {
   actor?: string;
   role?: string;
+  ip?: string;
   action?: string;
   entityType?: string;
   entityId?: string;
@@ -83,6 +84,7 @@ function LogCard({ entry }: { entry: LogEntry }) {
         </span>
         <span className={styles.meta}>
           {payload.actor && <span className={styles.actor}>{payload.actor}</span>}
+          {payload.ip && <span className={styles.ip} title="IP do cliente">{payload.ip}</span>}
           <span className={styles.timestamp}>{formatTimestamp(entry.timestamp)}</span>
         </span>
       </summary>

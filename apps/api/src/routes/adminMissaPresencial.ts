@@ -76,6 +76,7 @@ router.put("/", requireAuth, requireAdmin, async (req, res) => {
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
+    ip: req.user!.ip,
     action: "update",
     entityType: "missaPresencial",
     entityId: config.id,

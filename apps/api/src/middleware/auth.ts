@@ -10,12 +10,25 @@ export interface AuthenticatedUser {
   role?: AdminRole;
   isSuperAdmin: boolean;
   isAdmin: boolean;
+  /** IP do cliente (via X-Forwarded-For, com "trust proxy" habilitado no Express). Usado nos logs de auditoria. */
+  ip: string;
 }
 
 declare module "express-serve-static-core" {
   interface Request {
     user?: AuthenticatedUser;
   }
+}
+
+/**
+ * IP real do cliente. Com `app.set("trust proxy", true)` no Express,
+ * `req.ip` já resolve o primeiro IP de `X-Forwarded-For` (o mais à
+ * esquerda, mais próximo do cliente, conforme o Cloud Run/Load
+ * Balancer do Google anexam); caímos pro IP da conexão TCP como
+ * último recurso (ex: ambiente local sem proxy).
+ */
+function getClientIp(req: Request): string {
+  return req.ip ?? req.socket.remoteAddress ?? "unknown";
 }
 
 /**
@@ -54,6 +67,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       role,
       isSuperAdmin: role === "superadmin",
       isAdmin: role === "admin" || role === "superadmin",
+      ip: getClientIp(req),
     };
     next();
   } catch (error) {

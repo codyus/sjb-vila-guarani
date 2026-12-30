@@ -42,6 +42,7 @@ router.get("/whoami", requireAuth, requireAdmin, (req, res) => {
   res.json({
     email: req.user!.email,
     role: req.user!.role,
+    ip: req.user!.ip,
     isSuperAdmin: req.user!.isSuperAdmin,
     isAdmin: req.user!.isAdmin,
   });
@@ -142,6 +143,7 @@ router.post("/posts", requireAuth, requireAdmin, async (req, res) => {
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
+    ip: req.user!.ip,
     action: "create",
     entityType: "post",
     entityId: id,
@@ -263,6 +265,7 @@ router.patch("/posts/:id", requireAuth, requireAdmin, async (req, res) => {
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
+    ip: req.user!.ip,
     action: newPublished !== undefined ? (newPublished ? "publish" : "unpublish") : hidden !== undefined ? "hide" : "update",
     entityType: "post",
     entityId: req.params.id,
@@ -299,6 +302,7 @@ router.patch("/posts/:id/trash", requireAuth, requireAdmin, async (req, res) => 
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
+    ip: req.user!.ip,
     action: "delete",
     entityType: "post",
     entityId: req.params.id,
@@ -324,6 +328,7 @@ router.patch("/posts/:id/restore", requireAuth, requireAdmin, async (req, res) =
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
+    ip: req.user!.ip,
     action: "update",
     entityType: "post",
     entityId: req.params.id,
@@ -351,6 +356,7 @@ router.patch("/posts/:id/content", requireAuth, requireAdmin, async (req, res) =
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
+    ip: req.user!.ip,
     action: "update",
     entityType: "postContent",
     entityId: req.params.id,
@@ -437,6 +443,7 @@ router.put("/home-hero", requireAuth, requireAdmin, async (req, res) => {
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
+    ip: req.user!.ip,
     action: "update",
     entityType: "homeHero",
     entityId: "homeHero",
@@ -485,6 +492,7 @@ router.put("/sobre-padres", requireAuth, requireAdmin, async (req, res) => {
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
+    ip: req.user!.ip,
     action: "update",
     entityType: "sobrePadres",
     entityId: "sobrePadres",
@@ -518,7 +526,7 @@ router.post("/home-banners", requireAuth, requireAdmin, async (req, res) => {
     return;
   }
   const created = await createHomeBanner({ image });
-  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "create", entityType: "homeBanner", entityId: created.id, after: created });
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, ip: req.user!.ip, action: "create", entityType: "homeBanner", entityId: created.id, after: created });
   res.status(201).json(created);
 });
 
@@ -555,7 +563,7 @@ router.patch("/home-banners/:id", requireAuth, requireAdmin, async (req, res) =>
     patch.hidden = req.body.hidden;
   }
   const updated = await updateHomeBanner(req.params.id, patch, req.user!.email);
-  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "update", entityType: "homeBanner", entityId: req.params.id, before, after: updated });
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, ip: req.user!.ip, action: "update", entityType: "homeBanner", entityId: req.params.id, before, after: updated });
   res.json(updated);
 });
 
@@ -566,7 +574,7 @@ router.delete("/home-banners/:id", requireAuth, requireSuperAdmin, async (req, r
     return;
   }
   await deleteHomeBanner(req.params.id);
-  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "delete", entityType: "homeBanner", entityId: req.params.id, before });
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, ip: req.user!.ip, action: "delete", entityType: "homeBanner", entityId: req.params.id, before });
   res.json({ ok: true });
 });
 
@@ -599,7 +607,7 @@ router.post("/home-carousels", requireAuth, requireAdmin, async (req, res) => {
   const title = typeof req.body?.title === "string" ? req.body.title.trim() : "";
   const subtitle = typeof req.body?.subtitle === "string" ? req.body.subtitle.trim() : "";
   const created = await createHomeCarousel({ title, subtitle, images });
-  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "create", entityType: "homeCarousel", entityId: created.id, after: created });
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, ip: req.user!.ip, action: "create", entityType: "homeCarousel", entityId: created.id, after: created });
   res.status(201).json(created);
 });
 
@@ -661,7 +669,7 @@ router.patch("/home-carousels/:id", requireAuth, requireAdmin, async (req, res) 
     patch.hidden = req.body.hidden;
   }
   const updated = await updateHomeCarousel(req.params.id, patch, req.user!.email);
-  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "update", entityType: "homeCarousel", entityId: req.params.id, before, after: updated });
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, ip: req.user!.ip, action: "update", entityType: "homeCarousel", entityId: req.params.id, before, after: updated });
   res.json(updated);
 });
 
@@ -685,7 +693,7 @@ router.delete("/home-carousels/:id/images/:imageIndex", requireAuth, requireSupe
     res.status(404).json({ error: "Foto não encontrada" });
     return;
   }
-  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "delete", entityType: "homeCarouselImage", entityId: `${req.params.id}:${imageIndex}`, before, after: updated });
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, ip: req.user!.ip, action: "delete", entityType: "homeCarouselImage", entityId: `${req.params.id}:${imageIndex}`, before, after: updated });
   res.json(updated);
 });
 
@@ -696,7 +704,7 @@ router.delete("/home-carousels/:id", requireAuth, requireSuperAdmin, async (req,
     return;
   }
   await deleteHomeCarousel(req.params.id);
-  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "delete", entityType: "homeCarousel", entityId: req.params.id, before });
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, ip: req.user!.ip, action: "delete", entityType: "homeCarousel", entityId: req.params.id, before });
   res.json({ ok: true });
 });
 
@@ -745,7 +753,7 @@ router.put("/contacts", requireAuth, requireAdmin, async (req, res) => {
     instagramUrl: req.body.instagramUrl.trim(),
   };
   await setContacts(after, req.user!.email);
-  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "update", entityType: "contacts", entityId: "contacts", before, after });
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, ip: req.user!.ip, action: "update", entityType: "contacts", entityId: "contacts", before, after });
   res.json(await currentContacts());
 });
 
@@ -768,7 +776,7 @@ router.post("/contacts/phones", requireAuth, requireAdmin, async (req, res) => {
   }
   const after = { ...before, phones: [...before.phones, created] };
   await setContacts(after);
-  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "create", entityType: "contactPhone", entityId: String(created.order), before: null, after: created });
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, ip: req.user!.ip, action: "create", entityType: "contactPhone", entityId: String(created.order), before: null, after: created });
   res.status(201).json(created);
 });
 
@@ -782,7 +790,7 @@ router.patch("/contacts/phones/reorder", requireAuth, requireAdmin, async (req, 
   }
   const after = { ...before, phones: indexes.map((index, order) => ({ ...before.phones[index], order })) };
   await setContacts(after);
-  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "reorder", entityType: "contactPhone", entityId: "contacts", before: before.phones, after: after.phones });
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, ip: req.user!.ip, action: "reorder", entityType: "contactPhone", entityId: "contacts", before: before.phones, after: after.phones });
   res.json(after.phones);
 });
 
@@ -802,7 +810,7 @@ router.patch("/contacts/phones/:index", requireAuth, requireAdmin, async (req, r
   phones[index] = { label: candidate.label.trim(), number: candidate.number.trim(), order: candidate.order, hidden: candidate.hidden };
   const after = { ...before, phones };
   await setContacts(after);
-  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: candidate.hidden !== before.phones[index].hidden ? "hide" : "update", entityType: "contactPhone", entityId: String(index), before: before.phones[index], after: phones[index] });
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, ip: req.user!.ip, action: candidate.hidden !== before.phones[index].hidden ? "hide" : "update", entityType: "contactPhone", entityId: String(index), before: before.phones[index], after: phones[index] });
   res.json(phones[index]);
 });
 
@@ -816,7 +824,7 @@ router.delete("/contacts/phones/:index", requireAuth, requireSuperAdmin, async (
   const removed = before.phones[index];
   const after = { ...before, phones: before.phones.filter((_phone, phoneIndex) => phoneIndex !== index).map((phone, order) => ({ ...phone, order })) };
   await setContacts(after);
-  await logAdminAction({ actor: req.user!.email, role: req.user!.role, action: "delete", entityType: "contactPhone", entityId: String(index), before: removed, after: null });
+  await logAdminAction({ actor: req.user!.email, role: req.user!.role, ip: req.user!.ip, action: "delete", entityType: "contactPhone", entityId: String(index), before: removed, after: null });
   res.json({ ok: true });
 });
 

@@ -72,6 +72,7 @@ router.post("/", requireAuth, requireAdmin, async (req, res) => {
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
+    ip: req.user!.ip,
     action: "create",
     entityType: "sacramento",
     entityId: created.id,
@@ -141,6 +142,7 @@ router.patch("/:id", requireAuth, requireAdmin, async (req, res) => {
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
+    ip: req.user!.ip,
     action: hidden !== undefined && Object.keys(req.body ?? {}).length === 1 ? "hide" : "update",
     entityType: "sacramento",
     entityId: req.params.id,
@@ -165,6 +167,7 @@ router.patch("/reorder/all", requireAuth, requireAdmin, async (req, res) => {
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
+    ip: req.user!.ip,
     action: "reorder",
     entityType: "sacramento",
     entityId: "all",
@@ -188,6 +191,7 @@ router.delete("/:id", requireAuth, requireSuperAdmin, async (req, res) => {
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
+    ip: req.user!.ip,
     action: "delete",
     entityType: "sacramento",
     entityId: req.params.id,

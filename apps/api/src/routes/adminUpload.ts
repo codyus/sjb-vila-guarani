@@ -53,6 +53,7 @@ router.post("/", requireAuth, requireAdmin, upload.single("file"), async (req, r
     await logAdminAction({
       actor: req.user!.email,
       role: req.user!.role,
+      ip: req.user!.ip,
       action: "create",
       entityType: "upload",
       entityId: objectPath,

@@ -18,6 +18,8 @@ const log = logging.log(AUDIT_LOG_NAME);
 export interface AdminActionLog {
   actor: string;
   role: AdminRole | undefined;
+  /** IP do cliente que executou a ação (ver middleware/auth.ts). */
+  ip?: string;
   action: "create" | "update" | "delete" | "hide" | "reorder" | "publish" | "unpublish";
   entityType: string;
   entityId: string;
@@ -39,6 +41,7 @@ export async function logAdminAction(entry: AdminActionLog): Promise<void> {
     const jsonPayload = {
       actor: entry.actor,
       role: entry.role ?? null,
+      ip: entry.ip ?? null,
       action: entry.action,
       entityType: entry.entityType,
       entityId: entry.entityId,

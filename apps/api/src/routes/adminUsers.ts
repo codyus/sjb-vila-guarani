@@ -77,6 +77,7 @@ router.post("/", async (req, res) => {
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
+    ip: req.user!.ip,
     action: "create",
     entityType: "adminUser",
     entityId: email,
@@ -120,6 +121,7 @@ router.patch("/:id", async (req, res) => {
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
+    ip: req.user!.ip,
     action: "update",
     entityType: "adminUser",
     entityId: email,
@@ -159,6 +161,7 @@ router.delete("/:id", async (req, res) => {
   await logAdminAction({
     actor: req.user!.email,
     role: req.user!.role,
+    ip: req.user!.ip,
     action: "delete",
     entityType: "adminUser",
     entityId: email,

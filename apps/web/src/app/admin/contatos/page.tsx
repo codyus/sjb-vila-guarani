@@ -15,7 +15,7 @@ type Contacts = { phones: Phone[]; whatsapp: string; facebookUrl: string; instag
 type NewPhone = { label: string; number: string };
 
 export default function ContatosAdminPage() {
-  const { user } = useAdminAuth();
+  const { user, isSuperAdmin } = useAdminAuth();
   const [contacts, setContacts] = useState<Contacts | null>(null);
   const [savingLinks, setSavingLinks] = useState(false);
   const [savingPhone, setSavingPhone] = useState<number | null>(null);
@@ -102,7 +102,8 @@ export default function ContatosAdminPage() {
   }
 
   async function deletePhone(index: number) {
-    if (!window.confirm("Excluir este telefone? Essa ação exige superadmin.")) return;
+    if (!isSuperAdmin) return;
+    if (!window.confirm("Excluir este telefone?")) return;
     const response = await authFetch(`/api/admin/contacts/phones/${index}`, { method: "DELETE" });
     if (!response.ok) {
       setMessage("Apenas superadmin pode excluir telefones");
@@ -177,7 +178,7 @@ export default function ContatosAdminPage() {
                 <label className={styles.field}><span>Número</span><input value={phone.number} onChange={(event) => updatePhone(index, { number: event.target.value })} /></label>
                 <label className={styles.checkField}><input type="checkbox" checked={!phone.hidden} onChange={(event) => updatePhone(index, { hidden: !event.target.checked })} /><span>Visível no site</span></label>
               </div>
-              <div className={styles.phoneActions}><button className={styles.smallButton} type="button" onClick={() => void movePhone(index, -1)} disabled={index === 0} aria-label="Mover para cima">↑</button><button className={styles.smallButton} type="button" onClick={() => void movePhone(index, 1)} disabled={index === contacts.phones.length - 1} aria-label="Mover para baixo">↓</button><button className={styles.secondaryButton} type="submit" disabled={savingPhone === index}>{savingPhone === index ? "Salvando…" : "Salvar"}</button><button className={styles.dangerButton} type="button" onClick={() => void deletePhone(index)}>Excluir</button></div>
+              <div className={styles.phoneActions}><button className={styles.smallButton} type="button" onClick={() => void movePhone(index, -1)} disabled={index === 0} aria-label="Mover para cima">↑</button><button className={styles.smallButton} type="button" onClick={() => void movePhone(index, 1)} disabled={index === contacts.phones.length - 1} aria-label="Mover para baixo">↓</button><button className={styles.secondaryButton} type="submit" disabled={savingPhone === index}>{savingPhone === index ? "Salvando…" : "Salvar"}</button>{isSuperAdmin && <button className={styles.dangerButton} type="button" onClick={() => void deletePhone(index)}>Excluir</button>}</div>
             </form>
           ))}
         </div>

@@ -23,6 +23,14 @@ import {
   marcarVistoPorSuperadmin,
 } from "../data/atendimentosRepository";
 import { logAdminAction } from "../services/auditLog";
+import { registerNoticiasTools } from "./tools/noticias";
+import { registerHomeTools } from "./tools/home";
+import { registerPastoraisTools } from "./tools/pastorais";
+import { registerSacramentosTools } from "./tools/sacramentos";
+import { registerMissaPresencialTools } from "./tools/missaPresencial";
+import { registerContatosTools } from "./tools/contatos";
+import { registerUsuariosTools } from "./tools/usuarios";
+import { registerLogsTools } from "./tools/logs";
 import type { AuthenticatedUser } from "../middleware/auth";
 
 function denied(message: string) {
@@ -145,6 +153,22 @@ export function createAdminMcpServer(user: AuthenticatedUser): McpServer {
       return { content: [{ type: "text", text: JSON.stringify(updated, null, 2) }] };
     }
   );
+
+  registerNoticiasTools(server, user);
+
+  registerHomeTools(server, user);
+
+  registerPastoraisTools(server, user);
+
+  registerSacramentosTools(server, user);
+
+  registerMissaPresencialTools(server, user);
+
+  registerContatosTools(server, user);
+
+  registerUsuariosTools(server, user);
+
+  registerLogsTools(server, user);
 
   return server;
 }

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { getFirebaseAuth } from "@/lib/firebaseClient";
 import { useAdminAuth } from "./AdminAuthContext";
+import AtendimentosWidget from "./AtendimentosWidget";
 import styles from "./admin-shell.module.css";
 
 const NAV_ITEMS = [
@@ -82,6 +83,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         </nav>
         <main className={styles.content}>{children}</main>
       </div>
+      <AtendimentosWidget />
     </div>
   );
 }

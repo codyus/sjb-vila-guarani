@@ -14,7 +14,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { verifyAccessToken } from "../services/mcpAccessToken";
 import { API_PUBLIC_URL } from "../config";
-import type { AuthenticatedUser } from "./auth";
+import { getClientIp, type AuthenticatedUser } from "./auth";
 
 const RESOURCE_METADATA_URL = `${API_PUBLIC_URL}/.well-known/oauth-protected-resource`;
 
@@ -36,6 +36,7 @@ export function requireMcpAuth(req: Request, res: Response, next: NextFunction) 
       role: payload.role,
       isAdmin: payload.role === "admin" || payload.role === "superadmin",
       isSuperAdmin: payload.role === "superadmin",
+      ip: getClientIp(req),
     };
     req.user = user;
     next();

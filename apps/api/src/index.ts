@@ -24,8 +24,14 @@ import sacramentosRouter from "./routes/sacramentos";
 import adminSacramentosRouter from "./routes/adminSacramentos";
 import adminEditingPresenceRouter from "./routes/adminEditingPresence";
 import adminUsersRouter from "./routes/adminUsers";
+import atendimentosRouter from "./routes/atendimentos";
+import oauthDiscoveryRouter from "./routes/oauthDiscovery";
+import oauthRouter from "./routes/oauth";
+import mcpConnectionsRouter from "./routes/mcpConnections";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createParishMcpServer } from "./mcp/server";
+import { createAdminMcpServer } from "./mcp/adminServer";
+import { requireMcpAuth } from "./middleware/mcpAuth";
 
 const app = express();
 
@@ -71,6 +77,36 @@ app.delete("/mcp", (_req, res) => {
   });
 });
 
+// Servidor MCP ADMINISTRATIVO — autenticado via OAuth 2.1 + PKCE próprio
+// (ver routes/oauth.ts, routes/oauthDiscovery.ts e middleware/mcpAuth.ts).
+// Pensado para conectar o Claude/ChatGPT ao admin com o usuário logado de
+// verdade: as tools operam em nome desse usuário, com as mesmas regras
+// de permissão (admin/superadmin) e o mesmo log de auditoria das rotas
+// REST.
+app.post("/mcp/admin", requireMcpAuth, async (req, res) => {
+  const server = createAdminMcpServer(req.user!);
+  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+  res.on("close", () => {
+    transport.close();
+    server.close();
+  });
+  await server.connect(transport);
+  await transport.handleRequest(req, res, req.body);
+});
+
+app.get("/mcp/admin", (_req, res) => {
+  res.status(405).json({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed." }, id: null });
+});
+
+app.delete("/mcp/admin", (_req, res) => {
+  res.status(405).json({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed." }, id: null });
+});
+
+// Metadados de descoberta OAuth (sem CORS restrito: são lidos por
+// clientes MCP, não por browser) — precisam ficar em /.well-known/*
+app.use(oauthDiscoveryRouter);
+app.use(cors(), oauthRouter);
+
 app.use("/api/home", homeRouter);
 app.use("/api/menu", menuRouter);
 app.use("/api/missa-presencial", missaPresencialRouter);
@@ -86,6 +122,8 @@ app.use("/api/admin/missa-presencial", adminMissaPresencialRouter);
 app.use("/api/admin/sacramentos", adminSacramentosRouter);
 app.use("/api/admin/editing", adminEditingPresenceRouter);
 app.use("/api/admin/users", adminUsersRouter);
+app.use("/api/admin/atendimentos", atendimentosRouter);
+app.use("/api/admin/mcp-conexoes", mcpConnectionsRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: "Rota não encontrada" });

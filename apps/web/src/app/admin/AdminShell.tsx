@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { getFirebaseAuth } from "@/lib/firebaseClient";
 import { useAdminAuth } from "./AdminAuthContext";
+import AtendimentosWidget from "./AtendimentosWidget";
 import styles from "./admin-shell.module.css";
 
 const NAV_ITEMS = [
@@ -19,6 +20,7 @@ const NAV_ITEMS = [
   { href: "/admin/contatos", label: "Contatos" },
   { href: "/admin/missa-presencial", label: "Missa presencial" },
   { href: "/admin/usuarios", label: "Usuários administrativos" },
+  { href: "/admin/conexoes-mcp", label: "Conexões MCP" },
   { href: "/admin/logs", label: "Logs administrativos" },
 ];
 
@@ -82,6 +84,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         </nav>
         <main className={styles.content}>{children}</main>
       </div>
+      <AtendimentosWidget />
     </div>
   );
 }

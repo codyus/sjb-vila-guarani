@@ -20,6 +20,7 @@ const NAV_ITEMS = [
   { href: "/admin/contatos", label: "Contatos" },
   { href: "/admin/missa-presencial", label: "Missa presencial" },
   { href: "/admin/usuarios", label: "Usuários administrativos" },
+  { href: "/admin/conexoes-mcp", label: "Conexões MCP" },
   { href: "/admin/logs", label: "Logs administrativos" },
 ];
 

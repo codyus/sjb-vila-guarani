@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAdminAuth } from "../AdminAuthContext";
@@ -106,31 +106,185 @@ function LogCard({ entry }: { entry: LogEntry }) {
   );
 }
 
+interface LogFiltersState {
+  search: string;
+  action: string;
+  from: string; // yyyy-mm-dd
+  to: string; // yyyy-mm-dd
+}
+
+const EMPTY_FILTERS: LogFiltersState = { search: "", action: "", from: "", to: "" };
+
+function buildQuery(filters: LogFiltersState, pageToken?: string): string {
+  const params = new URLSearchParams();
+  if (filters.search.trim()) params.set("search", filters.search.trim());
+  if (filters.action) params.set("action", filters.action);
+  if (filters.from) params.set("from", `${filters.from}T00:00:00.000Z`);
+  if (filters.to) params.set("to", `${filters.to}T23:59:59.999Z`);
+  if (pageToken) params.set("pageToken", pageToken);
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}
+
+/**
+ * Barra de filtros: busca livre (texto), intervalo de datas e tipo de
+ * log (ação). Debounce de 400ms no texto pra não disparar uma
+ * requisição a cada tecla; os outros campos filtram na hora — pedido
+ * do Alexandre em 30/12/2026.
+ */
+function LogsFilterBar({
+  filters,
+  onChange,
+  onClear,
+}: {
+  filters: LogFiltersState;
+  onChange: (next: LogFiltersState) => void;
+  onClear: () => void;
+}) {
+  const [searchDraft, setSearchDraft] = useState(filters.search);
+
+  useEffect(() => {
+    const handle = setTimeout(() => {
+      if (searchDraft !== filters.search) onChange({ ...filters, search: searchDraft });
+    }, 400);
+    return () => clearTimeout(handle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchDraft]);
+
+  const hasActiveFilters = filters.search || filters.action || filters.from || filters.to;
+
+  return (
+    <div className={styles.filterBar}>
+      <div className={styles.filterField}>
+        <label htmlFor="logs-search" className={styles.filterLabel}>Buscar</label>
+        <input
+          id="logs-search"
+          type="search"
+          className={styles.filterInput}
+          placeholder="Ator, tipo, id, ação..."
+          value={searchDraft}
+          onChange={(event) => setSearchDraft(event.target.value)}
+        />
+      </div>
+      <div className={styles.filterField}>
+        <label htmlFor="logs-type" className={styles.filterLabel}>Tipo de log</label>
+        <select
+          id="logs-type"
+          className={styles.filterSelect}
+          value={filters.action}
+          onChange={(event) => onChange({ ...filters, action: event.target.value })}
+        >
+          <option value="">Todos</option>
+          {Object.entries(ACTION_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>{label}</option>
+          ))}
+        </select>
+      </div>
+      <div className={styles.filterField}>
+        <label htmlFor="logs-from" className={styles.filterLabel}>De</label>
+        <input
+          id="logs-from"
+          type="date"
+          className={styles.filterInput}
+          value={filters.from}
+          max={filters.to || undefined}
+          onChange={(event) => onChange({ ...filters, from: event.target.value })}
+        />
+      </div>
+      <div className={styles.filterField}>
+        <label htmlFor="logs-to" className={styles.filterLabel}>Até</label>
+        <input
+          id="logs-to"
+          type="date"
+          className={styles.filterInput}
+          value={filters.to}
+          min={filters.from || undefined}
+          onChange={(event) => onChange({ ...filters, to: event.target.value })}
+        />
+      </div>
+      {hasActiveFilters && (
+        <button
+          type="button"
+          className={styles.filterClear}
+          onClick={() => {
+            setSearchDraft("");
+            onClear();
+          }}
+        >
+          Limpar filtros
+        </button>
+      )}
+    </div>
+  );
+}
+
 export default function AdminLogsPage() {
   const { user, loading, isAdmin, isSuperAdmin } = useAdminAuth();
   const router = useRouter();
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [fetching, setFetching] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [nextPageToken, setNextPageToken] = useState<string | null>(null);
+  const [filters, setFilters] = useState<LogFiltersState>(EMPTY_FILTERS);
 
   useEffect(() => {
     if (!loading && (!user || isAdmin === false)) router.replace("/admin/login");
   }, [loading, user, isAdmin, router]);
 
+  // Refaz a busca do zero sempre que os filtros mudam.
   useEffect(() => {
     if (!user || isSuperAdmin !== true) return;
+    let cancelled = false;
     setFetching(true);
+    setError(null);
     void user
       .getIdToken()
-      .then((token) => fetch(`${API_URL}/api/admin/logs`, { headers: { Authorization: `Bearer ${token}` } }))
+      .then((token) =>
+        fetch(`${API_URL}/api/admin/logs${buildQuery(filters)}`, { headers: { Authorization: `Bearer ${token}` } })
+      )
       .then(async (response) => {
         if (!response.ok) throw new Error("Falha ao carregar logs");
-        const body = (await response.json()) as { logs?: LogEntry[]; entries?: LogEntry[] };
+        const body = (await response.json()) as { logs?: LogEntry[]; entries?: LogEntry[]; nextPageToken?: string | null };
+        if (cancelled) return;
         setLogs(body.logs ?? body.entries ?? []);
+        setNextPageToken(body.nextPageToken ?? null);
       })
-      .catch(() => setError("Não foi possível carregar os logs agora."))
-      .finally(() => setFetching(false));
-  }, [user, isSuperAdmin]);
+      .catch(() => {
+        if (!cancelled) setError("Não foi possível carregar os logs agora.");
+      })
+      .finally(() => {
+        if (!cancelled) setFetching(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, isSuperAdmin, filters.search, filters.action, filters.from, filters.to]);
+
+  const loadMore = async () => {
+    if (!user || !nextPageToken) return;
+    setLoadingMore(true);
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch(`${API_URL}/api/admin/logs${buildQuery(filters, nextPageToken)}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error("Falha ao carregar mais logs");
+      const body = (await response.json()) as { logs?: LogEntry[]; entries?: LogEntry[]; nextPageToken?: string | null };
+      setLogs((current) => [...current, ...(body.logs ?? body.entries ?? [])]);
+      setNextPageToken(body.nextPageToken ?? null);
+    } catch {
+      setError("Não foi possível carregar mais logs agora.");
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  const hasActiveFilters = useMemo(
+    () => Boolean(filters.search || filters.action || filters.from || filters.to),
+    [filters]
+  );
 
   if (loading || !user || isSuperAdmin === null) return <AdminPageSkeleton />;
 
@@ -156,17 +310,39 @@ export default function AdminLogsPage() {
         </p>
       </div>
 
+      <LogsFilterBar
+        filters={filters}
+        onChange={setFilters}
+        onClear={() => setFilters(EMPTY_FILTERS)}
+      />
+
       {fetching ? (
         <AdminPageSkeleton showHeading={false} rows={5} />
       ) : (
         <>
           {error && <p className={styles.error}>{error}</p>}
-          {!error && logs.length === 0 && <div className={styles.emptyState}>Nenhum log encontrado.</div>}
+          {!error && logs.length === 0 && (
+            <div className={styles.emptyState}>
+              {hasActiveFilters ? "Nenhum log encontrado para esses filtros." : "Nenhum log encontrado."}
+            </div>
+          )}
           {logs.length > 0 && (
             <div className={styles.list}>
               {logs.map((log, index) => (
                 <LogCard key={`${log.timestamp ?? "log"}-${index}`} entry={log} />
               ))}
+            </div>
+          )}
+          {nextPageToken && (
+            <div className={styles.pagination}>
+              <button
+                type="button"
+                className={styles.loadMoreButton}
+                onClick={loadMore}
+                disabled={loadingMore}
+              >
+                {loadingMore ? "Carregando..." : "Carregar mais"}
+              </button>
             </div>
           )}
         </>

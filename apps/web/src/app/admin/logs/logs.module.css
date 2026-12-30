@@ -15,6 +15,48 @@
 .error { margin-top: 24px; padding: 14px 16px; border-radius: 10px; background: #fdeeec; color: #a44e49; font-size: 14px; }
 .emptyState { margin-top: 24px; padding: 24px; border: 1px dashed #d9ccc4; border-radius: 10px; color: #8f8580; text-align: center; font-size: 13px; }
 
+.filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 14px;
+  margin-top: 24px;
+  padding: 16px 18px;
+  border: 1px solid #e7dfda;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(78, 41, 40, .04);
+}
+.filterField { display: flex; flex-direction: column; gap: 6px; min-width: 150px; }
+.filterField:first-child { flex: 1 1 220px; }
+.filterLabel { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #958e89; }
+.filterInput, .filterSelect {
+  padding: 9px 12px;
+  border: 1px solid #ddd1c9;
+  border-radius: 8px;
+  background: #fffaf7;
+  color: #4e2928;
+  font-size: 13.5px;
+}
+.filterInput:focus, .filterSelect:focus { outline: 2px solid #a15b3a; outline-offset: 1px; }
+.filterClear {
+  padding: 9px 14px;
+  border: 1px solid #cdbab0;
+  border-radius: 999px;
+  background: #fff;
+  color: #78403f;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.filterClear:hover { background: #f8f2ef; }
+
+@media (max-width: 560px) {
+  .filterBar { flex-direction: column; align-items: stretch; }
+  .filterField, .filterField:first-child { min-width: 0; flex: 0 1 auto; }
+}
+
 .list { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
 
 .entry {

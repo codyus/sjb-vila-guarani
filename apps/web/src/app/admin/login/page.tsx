@@ -1,7 +1,7 @@
 "use client";
 
 import { FirebaseError } from "firebase/app";
-import { signInWithEmailAndPassword, signInWithPopup, signOut } from "firebase/auth";
+import { sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createGoogleProvider, getFirebaseAuth } from "@/lib/firebaseClient";
@@ -18,7 +18,9 @@ export default function AdminLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [resetting, setResetting] = useState(false);
 
   useEffect(() => {
     if (!loading && user && isAdmin === true) {
@@ -52,6 +54,7 @@ export default function AdminLoginPage() {
   const handleEmailLogin = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
+    setInfo(null);
     setSubmitting(true);
     try {
       await signInWithEmailAndPassword(getFirebaseAuth(), email, password);
@@ -59,6 +62,28 @@ export default function AdminLoginPage() {
       setError("E-mail ou senha inválidos.");
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    setError(null);
+    setInfo(null);
+    if (!email.trim()) {
+      setError("Digite seu e-mail no campo acima e clique em \"Esqueci minha senha\" de novo.");
+      return;
+    }
+    setResetting(true);
+    try {
+      await sendPasswordResetEmail(getFirebaseAuth(), email.trim(), {
+        url: `${window.location.origin}/admin/reset-senha`,
+        handleCodeInApp: true,
+      });
+      setInfo("Se esse e-mail tiver uma conta administrativa, enviamos um link pra você definir uma nova senha. Confira a caixa de entrada (e o spam).");
+    } catch {
+      // Por segurança, não revelamos se o e-mail existe ou não.
+      setInfo("Se esse e-mail tiver uma conta administrativa, enviamos um link pra você definir uma nova senha. Confira a caixa de entrada (e o spam).");
+    } finally {
+      setResetting(false);
     }
   };
 
@@ -129,8 +154,17 @@ export default function AdminLoginPage() {
             />
           </label>
           {error && <p className={styles.error}>{error}</p>}
+          {info && <p className={styles.info}>{info}</p>}
           <button type="submit" className={styles.primaryButton} disabled={submitting}>
             Entrar
+          </button>
+          <button
+            type="button"
+            className={styles.linkButton}
+            onClick={handleForgotPassword}
+            disabled={resetting}
+          >
+            Esqueci minha senha
           </button>
         </form>
       </div>

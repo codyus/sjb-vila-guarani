@@ -25,6 +25,19 @@ const ROLE_LABELS: Record<AdminRole, string> = {
   superadmin: "Superadministrador",
 };
 
+interface BulkCreateResult {
+  email: string;
+  status: "created" | "granted_existing_account" | "already_exists" | "error";
+  message?: string;
+}
+
+const BULK_STATUS_LABELS: Record<BulkCreateResult["status"], string> = {
+  created: "Criado — e-mail de definição de senha enviado",
+  granted_existing_account: "Conta já existia — acesso concedido",
+  already_exists: "Já tinha acesso administrativo",
+  error: "Erro",
+};
+
 function formatDate(value?: string): string {
   if (!value) return "—";
   const date = new Date(value);
@@ -43,10 +56,13 @@ export default function AdminUsuariosPage() {
   const [feedbackIsError, setFeedbackIsError] = useState(false);
 
   const [showModal, setShowModal] = useState(false);
+  const [modalMode, setModalMode] = useState<"create" | "grant">("create");
   const [newEmail, setNewEmail] = useState("");
   const [newRole, setNewRole] = useState<AdminRole>("admin");
   const [creating, setCreating] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
+  const [bulkRows, setBulkRows] = useState<Array<{ email: string; name: string }>>([{ email: "", name: "" }]);
+  const [bulkResults, setBulkResults] = useState<BulkCreateResult[] | null>(null);
 
   const [savingId, setSavingId] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
@@ -99,7 +115,58 @@ export default function AdminUsuariosPage() {
     setNewEmail("");
     setNewRole("admin");
     setModalError(null);
+    setModalMode("create");
+    setBulkRows([{ email: "", name: "" }]);
+    setBulkResults(null);
     setShowModal(true);
+  }
+
+  function updateBulkRow(index: number, field: "email" | "name", value: string) {
+    setBulkRows((rows) => rows.map((row, i) => (i === index ? { ...row, [field]: value } : row)));
+  }
+
+  function addBulkRow() {
+    setBulkRows((rows) => [...rows, { email: "", name: "" }]);
+  }
+
+  function removeBulkRow(index: number) {
+    setBulkRows((rows) => (rows.length <= 1 ? rows : rows.filter((_, i) => i !== index)));
+  }
+
+  async function submitBulkCreate() {
+    const entries = bulkRows
+      .map((row) => ({ email: row.email.trim().toLowerCase(), name: row.name.trim() || undefined }))
+      .filter((row) => row.email);
+
+    if (entries.length === 0) {
+      setModalError("Informe pelo menos um e-mail.");
+      return;
+    }
+    const invalid = entries.find((row) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email));
+    if (invalid) {
+      setModalError(`E-mail inválido: ${invalid.email}`);
+      return;
+    }
+
+    setCreating(true);
+    setModalError(null);
+    setBulkResults(null);
+    try {
+      const res = await authFetch("/api/admin/users/bulk-create", {
+        method: "POST",
+        body: JSON.stringify({ role: newRole, users: entries }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { results?: BulkCreateResult[]; error?: string };
+      if (!res.ok && !body.results) {
+        throw new Error(body.error ?? "Erro ao criar usuários.");
+      }
+      setBulkResults(body.results ?? []);
+      await load();
+    } catch (err) {
+      setModalError(err instanceof Error ? err.message : "Erro ao criar usuários.");
+    } finally {
+      setCreating(false);
+    }
   }
 
   async function submitCreate() {
@@ -275,49 +342,165 @@ export default function AdminUsuariosPage() {
         <div className={styles.modalOverlay} role="dialog" aria-modal="true" aria-labelledby="add-admin-user-title">
           <div className={styles.modal}>
             <h2 id="add-admin-user-title" className={styles.modalTitle}>Adicionar usuário administrativo</h2>
-            <p className={styles.modalSubtitle}>
-              Informe o e-mail e o papel desejado. A pessoa passa a ter acesso ao painel
-              assim que fizer login com uma conta desse e-mail.
-            </p>
 
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="new-admin-email">E-mail</label>
-              <input
-                id="new-admin-email"
-                type="email"
-                className={styles.input}
-                value={newEmail}
+            <div className={styles.modalTabs} role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={modalMode === "create"}
+                className={modalMode === "create" ? styles.modalTabActive : styles.modalTab}
+                onClick={() => { setModalMode("create"); setModalError(null); setBulkResults(null); }}
                 disabled={creating}
-                onChange={(event) => setNewEmail(event.target.value)}
-                placeholder="pessoa@exemplo.com"
-              />
-            </div>
-
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="new-admin-role">Papel</label>
-              <select
-                id="new-admin-role"
-                className={styles.select}
-                value={newRole}
-                disabled={creating}
-                onChange={(event) => setNewRole(event.target.value as AdminRole)}
               >
-                <option value="admin">{ROLE_LABELS.admin}</option>
-                <option value="superadmin">{ROLE_LABELS.superadmin}</option>
-              </select>
-            </div>
-
-            {modalError && <p className={styles.feedbackError}>{modalError}</p>}
-
-            <div className={styles.modalActions}>
-              <button type="button" className={styles.secondaryButton} onClick={() => setShowModal(false)} disabled={creating}>
-                Cancelar
+                Criar conta nova
               </button>
-              <button type="button" className={styles.primaryButton} onClick={submitCreate} disabled={creating}>
-                {creating ? <span className={styles.spinner} /> : null}
-                {creating ? "Adicionando…" : "Adicionar"}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={modalMode === "grant"}
+                className={modalMode === "grant" ? styles.modalTabActive : styles.modalTab}
+                onClick={() => { setModalMode("grant"); setModalError(null); setBulkResults(null); }}
+                disabled={creating}
+              >
+                Conceder acesso a conta já existente
               </button>
             </div>
+
+            {modalMode === "create" ? (
+              <>
+                <p className={styles.modalSubtitle}>
+                  Cria uma conta nova no Firebase pra cada e-mail (com uma senha aleatória que
+                  ninguém usa) e envia por e-mail um link pra pessoa definir a própria senha —
+                  ela só consegue entrar depois de fazer isso, então já cumpre a troca obrigatória
+                  no primeiro acesso. O nome é opcional.
+                </p>
+
+                {bulkResults ? (
+                  <div className={styles.bulkResults}>
+                    {bulkResults.map((r) => (
+                      <div
+                        key={r.email}
+                        className={r.status === "error" ? styles.bulkResultError : styles.bulkResultOk}
+                      >
+                        <strong>{r.email}</strong> — {BULK_STATUS_LABELS[r.status]}
+                        {r.message && <div className={styles.bulkResultMessage}>{r.message}</div>}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <>
+                    <div className={styles.bulkRows}>
+                      {bulkRows.map((row, index) => (
+                        <div className={styles.bulkRow} key={index}>
+                          <input
+                            type="email"
+                            className={styles.input}
+                            placeholder="pessoa@exemplo.com"
+                            value={row.email}
+                            disabled={creating}
+                            onChange={(event) => updateBulkRow(index, "email", event.target.value)}
+                          />
+                          <input
+                            type="text"
+                            className={styles.input}
+                            placeholder="Nome (opcional)"
+                            value={row.name}
+                            disabled={creating}
+                            onChange={(event) => updateBulkRow(index, "name", event.target.value)}
+                          />
+                          <button
+                            type="button"
+                            className={styles.removeRowButton}
+                            onClick={() => removeBulkRow(index)}
+                            disabled={creating || bulkRows.length <= 1}
+                            aria-label="Remover linha"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    <button type="button" className={styles.secondaryButton} onClick={addBulkRow} disabled={creating}>
+                      + Adicionar outro
+                    </button>
+
+                    <div className={styles.field}>
+                      <label className={styles.label} htmlFor="bulk-admin-role">Papel</label>
+                      <select
+                        id="bulk-admin-role"
+                        className={styles.select}
+                        value={newRole}
+                        disabled={creating}
+                        onChange={(event) => setNewRole(event.target.value as AdminRole)}
+                      >
+                        <option value="admin">{ROLE_LABELS.admin}</option>
+                        <option value="superadmin">{ROLE_LABELS.superadmin}</option>
+                      </select>
+                    </div>
+                  </>
+                )}
+
+                {modalError && <p className={styles.feedbackError}>{modalError}</p>}
+
+                <div className={styles.modalActions}>
+                  <button type="button" className={styles.secondaryButton} onClick={() => setShowModal(false)} disabled={creating}>
+                    {bulkResults ? "Fechar" : "Cancelar"}
+                  </button>
+                  {!bulkResults && (
+                    <button type="button" className={styles.primaryButton} onClick={submitBulkCreate} disabled={creating}>
+                      {creating ? <span className={styles.spinner} /> : null}
+                      {creating ? "Criando…" : "Criar"}
+                    </button>
+                  )}
+                </div>
+              </>
+            ) : (
+              <>
+                <p className={styles.modalSubtitle}>
+                  Para quem já tem (ou vai criar) uma conta com login Google nesse e-mail —
+                  só concede o papel, não cria senha nem envia e-mail nenhum.
+                </p>
+
+                <div className={styles.field}>
+                  <label className={styles.label} htmlFor="new-admin-email">E-mail</label>
+                  <input
+                    id="new-admin-email"
+                    type="email"
+                    className={styles.input}
+                    value={newEmail}
+                    disabled={creating}
+                    onChange={(event) => setNewEmail(event.target.value)}
+                    placeholder="pessoa@exemplo.com"
+                  />
+                </div>
+
+                <div className={styles.field}>
+                  <label className={styles.label} htmlFor="new-admin-role">Papel</label>
+                  <select
+                    id="new-admin-role"
+                    className={styles.select}
+                    value={newRole}
+                    disabled={creating}
+                    onChange={(event) => setNewRole(event.target.value as AdminRole)}
+                  >
+                    <option value="admin">{ROLE_LABELS.admin}</option>
+                    <option value="superadmin">{ROLE_LABELS.superadmin}</option>
+                  </select>
+                </div>
+
+                {modalError && <p className={styles.feedbackError}>{modalError}</p>}
+
+                <div className={styles.modalActions}>
+                  <button type="button" className={styles.secondaryButton} onClick={() => setShowModal(false)} disabled={creating}>
+                    Cancelar
+                  </button>
+                  <button type="button" className={styles.primaryButton} onClick={submitCreate} disabled={creating}>
+                    {creating ? <span className={styles.spinner} /> : null}
+                    {creating ? "Adicionando…" : "Adicionar"}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

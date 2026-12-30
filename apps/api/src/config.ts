@@ -22,3 +22,14 @@ export const WEB_ORIGIN = process.env.WEB_ORIGIN ?? "http://localhost:3000";
 export const MEDIA_BASE_URL =
   process.env.MEDIA_BASE_URL ??
   "https://storage.googleapis.com/paroquia-sbj-vila-guarani-media";
+
+// Servidor OAuth 2.1 (MCP autenticado — ver routes/oauth.ts). Em produção
+// DEVE vir do Infisical/Secret Manager; o fallback abaixo só serve pra
+// dev local e testes, nunca pra deploy real.
+export const MCP_OAUTH_JWT_SECRET =
+  process.env.MCP_OAUTH_JWT_SECRET ?? "dev-only-insecure-secret-nao-usar-em-producao";
+
+// Origem pública onde fica a tela de login/consentimento (/oauth/authorize),
+// servida pelo apps/web — distinta de WEB_ORIGIN só por clareza semântica
+// (hoje é o mesmo valor).
+export const OAUTH_CONSENT_UI_ORIGIN = process.env.OAUTH_CONSENT_UI_ORIGIN ?? WEB_ORIGIN;

@@ -10,8 +10,10 @@
  * gerenciar outros usuários administrativos (inclusive promover
  * alguém a superadmin ou revogar acesso de outro admin).
  */
+import * as nodeCrypto from "node:crypto";
 import { Router } from "express";
 import { requireAuth, requireSuperAdmin } from "../middleware/auth";
+import { adminAuth } from "../firebaseAdmin";
 import {
   countSuperAdmins,
   createAdminUser,
@@ -22,6 +24,7 @@ import {
   type AdminRole,
 } from "../data/adminUsersRepository";
 import { logAdminAction } from "../services/auditLog";
+import { sendFirebasePasswordResetEmail } from "../services/firebaseAuthEmail";
 
 const router = Router();
 
@@ -29,6 +32,11 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function isValidRole(value: unknown): value is AdminRole {
   return value === "admin" || value === "superadmin";
+}
+
+/** Senha inicial aleatória: ninguém chega a usá-la de fato — ela só existe porque o Firebase Auth exige alguma senha ao criar a conta. A pessoa define a senha dela mesma pelo e-mail de "defina sua senha" disparado logo em seguida. */
+function randomInitialPassword(): string {
+  return nodeCrypto.randomBytes(24).toString("base64url");
 }
 
 router.use(requireAuth, requireSuperAdmin);
@@ -159,6 +167,102 @@ router.delete("/:id", async (req, res) => {
   });
 
   res.json({ ok: true });
+});
+
+/**
+ * Cria uma ou várias contas administrativas novas de uma vez: cada
+ * entrada cria o usuário no Firebase Auth (com uma senha aleatória
+ * que ninguém usa de verdade), concede o papel em `superadmins`, e
+ * dispara o e-mail de "defina sua senha" do próprio Firebase — a
+ * pessoa só consegue entrar depois de escolher a própria senha por
+ * esse link, o que já cumpre a exigência de troca obrigatória no
+ * primeiro acesso.
+ *
+ * Processa cada e-mail de forma independente: um erro num não
+ * derruba os outros, a resposta traz o resultado individual de cada
+ * item (created | granted_existing_account | already_exists | error).
+ */
+router.post("/bulk-create", async (req, res) => {
+  const role = req.body?.role;
+  const rawUsers = req.body?.users;
+
+  if (!isValidRole(role)) {
+    res.status(400).json({ error: "role deve ser 'admin' ou 'superadmin'" });
+    return;
+  }
+  if (!Array.isArray(rawUsers) || rawUsers.length === 0) {
+    res.status(400).json({ error: "users deve ser uma lista com pelo menos 1 item" });
+    return;
+  }
+  if (rawUsers.length > 25) {
+    res.status(400).json({ error: "no máximo 25 usuários por vez" });
+    return;
+  }
+
+  const results: Array<{
+    email: string;
+    status: "created" | "granted_existing_account" | "already_exists" | "error";
+    message?: string;
+  }> = [];
+
+  for (const raw of rawUsers) {
+    const email = typeof raw?.email === "string" ? raw.email.trim().toLowerCase() : "";
+    const name = typeof raw?.name === "string" && raw.name.trim() ? raw.name.trim() : undefined;
+
+    if (!email || !EMAIL_RE.test(email)) {
+      results.push({ email: email || "(vazio)", status: "error", message: "e-mail inválido" });
+      continue;
+    }
+
+    const existingRole = await getAdminUser(email);
+    if (existingRole) {
+      results.push({ email, status: "already_exists", message: "já tem acesso administrativo" });
+      continue;
+    }
+
+    let status: "created" | "granted_existing_account";
+    try {
+      await adminAuth.createUser({ email, password: randomInitialPassword(), displayName: name, emailVerified: false });
+      status = "created";
+    } catch (err) {
+      const code = (err as { code?: string }).code;
+      if (code === "auth/email-already-exists") {
+        // Já existe conta no Firebase Auth (ex: tentou entrar com Google antes) — só falta conceder o papel.
+        status = "granted_existing_account";
+      } else {
+        results.push({ email, status: "error", message: `Falha ao criar conta: ${(err as Error).message}` });
+        continue;
+      }
+    }
+
+    await createAdminUser({ email, role, createdBy: req.user!.email });
+
+    await logAdminAction({
+      actor: req.user!.email,
+      role: req.user!.role,
+      action: "create",
+      entityType: "adminUser",
+      entityId: email,
+      after: { email, role, name: name ?? null, status },
+    });
+
+    if (status === "created") {
+      try {
+        await sendFirebasePasswordResetEmail(email);
+      } catch (err) {
+        results.push({
+          email,
+          status: "created",
+          message: `Conta criada, mas o e-mail de definição de senha falhou (reenvie pelo botão "Esqueci minha senha" na tela de login): ${(err as Error).message}`,
+        });
+        continue;
+      }
+    }
+
+    results.push({ email, status });
+  }
+
+  res.status(207).json({ results });
 });
 
 export default router;

@@ -78,12 +78,58 @@
 
 .modal {
   width: 100%;
-  max-width: 420px;
+  max-width: 560px;
   background: #fff;
   border-radius: 16px;
   padding: 28px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, .25);
+  max-height: 86vh;
+  overflow-y: auto;
 }
+
+.modalTabs { display: flex; gap: 6px; margin-bottom: 18px; border-bottom: 1px solid #eee8e4; }
+.modalTab, .modalTabActive {
+  flex: 1;
+  padding: 10px 8px;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #958e89;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.modalTab:disabled, .modalTabActive:disabled { cursor: not-allowed; opacity: .6; }
+.modalTabActive { color: #78403f; border-bottom-color: #78403f; }
+
+.bulkRows { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.bulkRow { display: grid; grid-template-columns: 1.3fr 1fr auto; gap: 8px; align-items: center; }
+.bulkRow .input { min-height: 40px; }
+.removeRowButton {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #e2c7c4;
+  background: #fff;
+  color: #a44e49;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.removeRowButton:disabled { cursor: not-allowed; opacity: .4; }
+
+.bulkResults { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; max-height: 320px; overflow-y: auto; }
+.bulkResultOk, .bulkResultError {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.bulkResultOk { background: #eef7f1; color: #28643f; }
+.bulkResultError { background: #fdeeec; color: #a44e49; }
+.bulkResultMessage { margin-top: 2px; font-size: 12px; opacity: .85; }
 
 .modalTitle { margin: 0 0 6px; color: #4e2928; font-size: 19px; letter-spacing: -.02em; }
 .modalSubtitle { margin: 0 0 20px; color: #77716d; font-size: 13px; line-height: 1.55; }
@@ -129,6 +175,8 @@
   .page { padding: 28px 16px 48px; }
   .panelHeader { flex-direction: column; }
   .modal { padding: 22px; }
+  .bulkRow { grid-template-columns: 1fr; }
+  .removeRowButton { justify-self: end; }
 }
 
 /* Dark mode: segue o mesmo padrão de prefers-color-scheme usado no restante do admin. */
@@ -155,4 +203,10 @@
   .label { color: #d8cdc6; }
   .error, .feedbackError { background: #3a2622; color: #e08a83; }
   .feedback { background: #203328; color: #7fcf9d; }
+  .modalTabs { border-bottom-color: #3a302c; }
+  .modalTab { color: #a79890; }
+  .modalTabActive { color: #f0b98c; border-bottom-color: #f0b98c; }
+  .removeRowButton { background: #2b2422; border-color: #5a3330; color: #e08a83; }
+  .bulkResultOk { background: #203328; color: #7fcf9d; }
+  .bulkResultError { background: #3a2622; color: #e08a83; }
 }

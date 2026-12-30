@@ -97,3 +97,29 @@
   font-size: 13px;
   margin: 0;
 }
+
+.info {
+  color: #1d7a46;
+  font-size: 13px;
+  margin: 0;
+  background-color: #eaf7ef;
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.linkButton {
+  align-self: center;
+  margin-top: 2px;
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.linkButton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

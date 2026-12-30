@@ -23,6 +23,7 @@ import adminMissaPresencialRouter from "./routes/adminMissaPresencial";
 import sacramentosRouter from "./routes/sacramentos";
 import adminSacramentosRouter from "./routes/adminSacramentos";
 import adminEditingPresenceRouter from "./routes/adminEditingPresence";
+import adminUsersRouter from "./routes/adminUsers";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createParishMcpServer } from "./mcp/server";
 
@@ -82,6 +83,7 @@ app.use("/api/admin/pastorais", adminPastoraisRouter);
 app.use("/api/admin/missa-presencial", adminMissaPresencialRouter);
 app.use("/api/admin/sacramentos", adminSacramentosRouter);
 app.use("/api/admin/editing", adminEditingPresenceRouter);
+app.use("/api/admin/users", adminUsersRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: "Rota não encontrada" });

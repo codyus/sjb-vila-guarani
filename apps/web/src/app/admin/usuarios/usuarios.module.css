@@ -1,0 +1,158 @@
+.page {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 42px clamp(20px, 4vw, 56px) 72px;
+  color: #302e2d;
+}
+
+.pageHeader { margin-bottom: 28px; }
+.eyebrow { display: block; color: #9a6a55; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.pageHeader h1 { margin: 7px 0 10px; color: #4e2928; font-size: clamp(28px, 4vw, 42px); letter-spacing: -.03em; }
+.pageHeader p { max-width: 680px; margin: 0; color: #77716d; font-size: 14px; line-height: 1.65; }
+
+.permissionLink { display: inline-block; margin-top: 24px; padding: 11px 16px; border-radius: 8px; background: #a15b3a; color: #fff; font-weight: 700; text-decoration: none; }
+
+.topBar { display: flex; justify-content: flex-end; margin-bottom: 20px; }
+
+.primaryButton, .secondaryButton, .dangerButton {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.primaryButton { border: 1px solid #78403f; background: #78403f; color: #fff; }
+.primaryButton:hover { background: #4e2928; }
+.secondaryButton { border: 1px solid #cdbab0; background: #fff; color: #78403f; }
+.secondaryButton:hover { background: #f8f2ef; }
+.dangerButton { border: 1px solid #e2c7c4; background: #fff; color: #a44e49; }
+.dangerButton:hover { background: #fff3f2; }
+.primaryButton:disabled, .secondaryButton:disabled, .dangerButton:disabled { cursor: not-allowed; opacity: .55; }
+
+.panel { padding: clamp(20px, 3vw, 30px); background: #fff; border: 1px solid #e7dfda; border-radius: 16px; box-shadow: 0 10px 28px rgba(78, 41, 40, .06); }
+.panelHeader { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid #eee8e4; }
+.panelHeader h2 { margin: 0; color: #4e2928; font-size: 18px; letter-spacing: -.02em; }
+.countBadge { flex: 0 0 auto; padding: 8px 12px; border-radius: 999px; background: #f5ece8; color: #78403f; font-size: 12px; font-weight: 800; white-space: nowrap; }
+
+.emptyState { margin: 0; padding: 24px; border: 1px dashed #d9ccc4; border-radius: 10px; color: #8f8580; text-align: center; font-size: 13px; }
+
+.table { width: 100%; border-collapse: collapse; }
+.table th { text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #958e89; border-bottom: 1px solid #eee8e4; }
+.table td { padding: 12px; font-size: 13.5px; color: #302e2d; border-bottom: 1px solid #f3eeea; vertical-align: middle; }
+.table tr:last-child td { border-bottom: none; }
+
+.userEmailCell { font-weight: 700; color: #4e2928; overflow-wrap: anywhere; }
+.meta { color: #958e89; font-size: 12px; }
+
+.roleBadge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; }
+.roleAdmin { background: #eef1f6; color: #45506b; }
+.roleSuperadmin { background: #faf2e3; color: #946c26; }
+
+.roleSelect { min-height: 34px; padding: 0 10px; border: 1px solid #dcd3ce; border-radius: 8px; background: #fff; color: #302e2d; font: inherit; font-size: 12.5px; cursor: pointer; }
+.roleSelect:disabled { cursor: not-allowed; opacity: .55; }
+
+.rowActions { display: flex; justify-content: flex-end; gap: 8px; }
+
+.error { margin: 16px 0 0; padding: 12px 14px; border-radius: 8px; background: #fdeeec; color: #a44e49; font-size: 13px; }
+.feedback { margin: 16px 0 0; padding: 12px 14px; border-radius: 8px; background: #eef7f1; color: #28643f; font-size: 13px; }
+.feedbackError { margin: 16px 0 0; padding: 12px 14px; border-radius: 8px; background: #fdeeec; color: #a44e49; font-size: 13px; }
+
+/* Modal de adicionar usuário */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(39, 30, 28, .45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+.modal {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .25);
+}
+
+.modalTitle { margin: 0 0 6px; color: #4e2928; font-size: 19px; letter-spacing: -.02em; }
+.modalSubtitle { margin: 0 0 20px; color: #77716d; font-size: 13px; line-height: 1.55; }
+
+.field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; color: #4d4845; font-size: 13px; font-weight: 700; }
+.label { color: #4d4845; font-size: 13px; font-weight: 700; }
+.input, .select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid #dcd3ce; border-radius: 8px; background: #fff; color: #302e2d; font: inherit; font-weight: 400; outline: none; transition: border-color .15s, box-shadow .15s; }
+.input:focus, .select:focus { border-color: #a95c5b; box-shadow: 0 0 0 3px rgba(169, 92, 91, .12); }
+.input:disabled, .select:disabled { cursor: not-allowed; opacity: .6; }
+
+.modalActions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+
+.spinner {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .4);
+  border-top-color: #fff;
+  animation: spin .7s linear infinite;
+  display: inline-block;
+}
+.spinnerDark {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid rgba(120, 64, 63, .25);
+  border-top-color: #78403f;
+  animation: spin .7s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 720px) {
+  .table thead { display: none; }
+  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table tr { padding: 14px 0; border-bottom: 1px solid #f3eeea; }
+  .table td { padding: 4px 0; border-bottom: none; }
+  .rowActions { justify-content: flex-start; margin-top: 10px; }
+}
+
+@media (max-width: 560px) {
+  .page { padding: 28px 16px 48px; }
+  .panelHeader { flex-direction: column; }
+  .modal { padding: 22px; }
+}
+
+/* Dark mode: segue o mesmo padrão de prefers-color-scheme usado no restante do admin. */
+@media (prefers-color-scheme: dark) {
+  .page { color: #efe8e3; }
+  .pageHeader p { color: #b4aaa3; }
+  .panel { background: #241e1c; border-color: #3a302c; box-shadow: none; }
+  .panelHeader { border-bottom-color: #3a302c; }
+  .panelHeader h2 { color: #f2d9c9; }
+  .countBadge { background: #3a2a22; color: #f0b98c; }
+  .table th { color: #a79890; border-bottom-color: #3a302c; }
+  .table td { color: #efe8e3; border-bottom-color: #322925; }
+  .userEmailCell { color: #f2d9c9; }
+  .meta { color: #a79890; }
+  .emptyState { border-color: #4a3d36; color: #a79890; }
+  .secondaryButton { background: #2b2422; border-color: #4a3d36; color: #f0b98c; }
+  .secondaryButton:hover { background: #342b27; }
+  .dangerButton { background: #2b2422; border-color: #5a3330; color: #e08a83; }
+  .dangerButton:hover { background: #3a2622; }
+  .roleSelect, .input, .select { background: #2b2422; border-color: #4a3d36; color: #efe8e3; }
+  .modal { background: #241e1c; }
+  .modalTitle { color: #f2d9c9; }
+  .modalSubtitle { color: #b4aaa3; }
+  .label { color: #d8cdc6; }
+  .error, .feedbackError { background: #3a2622; color: #e08a83; }
+  .feedback { background: #203328; color: #7fcf9d; }
+}

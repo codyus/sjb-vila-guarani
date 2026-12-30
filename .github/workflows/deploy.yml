@@ -98,11 +98,16 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v2
       - name: Deploy no Cloud Run (usa o Dockerfile da raiz do repo)
         run: |
+          # FIREBASE_WEB_API_KEY: mesma Web API Key pública já usada pelo
+          # frontend (apps/web/apphosting.yaml, NEXT_PUBLIC_FIREBASE_API_KEY).
+          # Lida direto de lá em vez de duplicar o valor aqui, pra nunca
+          # ficar dessincronizada se a key for rotacionada algum dia.
+          FIREBASE_WEB_API_KEY=$(grep -A1 "variable: NEXT_PUBLIC_FIREBASE_API_KEY" apps/web/apphosting.yaml | tail -1 | sed 's/.*value: *//')
           gcloud run deploy sjb-vila-guarani-api \
             --source . \
             --region southamerica-east1 \
             --project "${{ vars.GCP_PROJECT_ID }}" \
-            --set-env-vars WEB_ORIGIN="${{ vars.WEB_ORIGIN }}" \
+            --set-env-vars WEB_ORIGIN="${{ vars.WEB_ORIGIN }}",FIREBASE_WEB_API_KEY="$FIREBASE_WEB_API_KEY" \
             --quiet
       - name: Marca este SHA como último deploy de backend bem-sucedido
         run: |

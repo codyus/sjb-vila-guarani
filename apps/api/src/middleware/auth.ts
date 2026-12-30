@@ -27,7 +27,7 @@ declare module "express-serve-static-core" {
  * Balancer do Google anexam); caímos pro IP da conexão TCP como
  * último recurso (ex: ambiente local sem proxy).
  */
-function getClientIp(req: Request): string {
+export function getClientIp(req: Request): string {
   return req.ip ?? req.socket.remoteAddress ?? "unknown";
 }
 

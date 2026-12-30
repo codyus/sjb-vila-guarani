@@ -23,6 +23,7 @@ import {
   marcarVistoPorSuperadmin,
 } from "../data/atendimentosRepository";
 import { logAdminAction } from "../services/auditLog";
+import { registerUsuariosTools } from "./tools/usuarios";
 import type { AuthenticatedUser } from "../middleware/auth";
 
 function denied(message: string) {
@@ -145,6 +146,8 @@ export function createAdminMcpServer(user: AuthenticatedUser): McpServer {
       return { content: [{ type: "text", text: JSON.stringify(updated, null, 2) }] };
     }
   );
+
+  registerUsuariosTools(server, user);
 
   return server;
 }

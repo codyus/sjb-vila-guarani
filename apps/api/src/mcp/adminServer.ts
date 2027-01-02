@@ -31,6 +31,7 @@ import { registerMissaPresencialTools } from "./tools/missaPresencial";
 import { registerContatosTools } from "./tools/contatos";
 import { registerUsuariosTools } from "./tools/usuarios";
 import { registerLogsTools } from "./tools/logs";
+import { registerConexoesMcpTools } from "./tools/conexoesMcp";
 import type { AuthenticatedUser } from "../middleware/auth";
 
 function denied(message: string) {
@@ -169,6 +170,8 @@ export function createAdminMcpServer(user: AuthenticatedUser): McpServer {
   registerUsuariosTools(server, user);
 
   registerLogsTools(server, user);
+
+  registerConexoesMcpTools(server, user);
 
   return server;
 }

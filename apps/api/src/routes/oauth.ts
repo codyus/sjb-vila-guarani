@@ -21,14 +21,22 @@
  *  5. Tokens podem ser revogados em POST /oauth/revoke.
  */
 import { createHash, randomBytes } from "crypto";
+import cors from "cors";
 import { Router } from "express";
+import { WEB_ORIGIN } from "../config";
 import { requireAuth } from "../middleware/auth";
+import { oauthLimiter } from "../middleware/rateLimit";
 import { getClient, registerClient } from "../data/oauthClientsRepository";
 import { redeemAuthCode, saveAuthCode } from "../data/oauthCodesRepository";
 import { createRefreshToken, revokeFamily, rotateRefreshToken } from "../data/oauthRefreshTokensRepository";
 import { signAccessToken } from "../services/mcpAccessToken";
 
 const router = Router();
+
+// Limite de tentativas em todo o router: registro de client, emissão/troca
+// de code, refresh e revogação de token — tudo aqui é alvo de brute-force
+// ou spam de registro se não tiver limite.
+router.use(oauthLimiter);
 
 function base64url(input: Buffer): string {
   return input.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -82,7 +90,7 @@ router.post("/oauth/register", async (req, res) => {
  * token do Firebase (Authorization: Bearer ...) — é o que garante que
  * o code emitido representa o usuário real, não um admin qualquer.
  */
-router.post("/api/oauth/authorize/complete", requireAuth, async (req, res) => {
+router.post("/api/oauth/authorize/complete", cors({ origin: WEB_ORIGIN }), requireAuth, async (req, res) => {
   const { client_id, redirect_uri, code_challenge, code_challenge_method } = req.body ?? {};
 
   if (code_challenge_method !== "S256" || typeof code_challenge !== "string" || !code_challenge) {

@@ -32,6 +32,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { createParishMcpServer } from "./mcp/server";
 import { createAdminMcpServer } from "./mcp/adminServer";
 import { requireMcpAuth } from "./middleware/mcpAuth";
+import { mcpAdminLimiter } from "./middleware/rateLimit";
 
 const app = express();
 
@@ -83,7 +84,7 @@ app.delete("/mcp", (_req, res) => {
 // verdade: as tools operam em nome desse usuário, com as mesmas regras
 // de permissão (admin/superadmin) e o mesmo log de auditoria das rotas
 // REST.
-app.post("/mcp/admin", requireMcpAuth, async (req, res) => {
+app.post("/mcp/admin", mcpAdminLimiter, requireMcpAuth, async (req, res) => {
   const server = createAdminMcpServer(req.user!);
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
   res.on("close", () => {
@@ -103,9 +104,13 @@ app.delete("/mcp/admin", (_req, res) => {
 });
 
 // Metadados de descoberta OAuth (sem CORS restrito: são lidos por
-// clientes MCP, não por browser) — precisam ficar em /.well-known/*
+// clientes MCP, não por browser) — precisam ficar em /.well-known/*.
+// O router de oauth já aplica CORS restrito (WEB_ORIGIN) só na rota de
+// consentimento (/api/oauth/authorize/complete); as demais (register,
+// token, revoke) ficam abertas de propósito — são chamadas pelo
+// próprio client MCP (Claude/ChatGPT), não pelo navegador do admin.
 app.use(oauthDiscoveryRouter);
-app.use(cors(), oauthRouter);
+app.use(oauthRouter);
 
 app.use("/api/home", homeRouter);
 app.use("/api/menu", menuRouter);

@@ -15,6 +15,8 @@
  *  - Claude: https://claude.com/docs/connectors/building/authentication
  *  - ChatGPT: https://developers.openai.com/siwc/chatgpt-plugin
  *  - Grok: https://grok.com/oauth/mcp-client.json (client metadata público)
+ *  - Muse (Meta): redirect_uri fixo https://agent.meta.ai/api/hatch/oauth/callback,
+ *    documentado em https://developers.facebook.com/documentation/mcp/connect-an-mcp-client
  *
  * NÃO incluídos de propósito (sem fonte oficial confiável pra consumer
  * Gemini app, nem callback documentado do Instinct) — esses ficam
@@ -32,6 +34,7 @@ export const KNOWN_OAUTH_HOSTS: KnownOAuthHost[] = [
   { host: "chatgpt.com", pathPrefix: "/connector", label: "ChatGPT" },
   { host: "grok.com", pathPrefix: "/connectors-oauth-exchange-code/", label: "Grok" },
   { host: "console.x.ai", pathPrefix: "/connectors-oauth-exchange-code/", label: "Grok" },
+  { host: "agent.meta.ai", pathPrefix: "/api/hatch/oauth/callback", label: "Muse" },
 ];
 
 export function isKnownRedirectUri(rawUri: string): boolean {

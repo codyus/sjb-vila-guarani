@@ -111,6 +111,15 @@ router.post("/api/oauth/authorize/complete", cors({ origin: WEB_ORIGIN }), requi
     res.status(400).json({ error: "invalid_request", error_description: "redirect_uri não registrada para este client" });
     return;
   }
+  if (client.status !== "approved") {
+    res.status(403).json({
+      error: "access_denied",
+      error_description:
+        `O client "${client.clientName}" ainda não foi aprovado por um superadmin. ` +
+        "Peça pra um superadmin aprovar (tool MCP 'listar_clientes_mcp_pendentes' / 'aprovar_cliente_mcp') antes de autorizar.",
+    });
+    return;
+  }
   if (!req.user?.isAdmin || !req.user.role) {
     res.status(403).json({ error: "access_denied", error_description: "Conta sem acesso administrativo" });
     return;
